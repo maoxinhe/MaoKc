@@ -1,0 +1,230 @@
+name: 发布 MaioKc-Desktop
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: # 允许手动触发
+
+permissions:
+  contents: write
+
+jobs:
+
+  build-frontend:
+    name: 编译网页控制台
+    runs-on: ubuntu-latest
+    steps:
+      - name: 签出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 编译网页控制台Release
+        run: |
+          pnpm --filter ./MaioKc.WebPanel install --no-frozen-lockfile
+          pnpm --filter ./MaioKc.WebPanel build
+
+      - name: 暂存前端产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: ./MaioKc.Daemon/Frontend/ 
+          retention-days: 1 
+
+  release:
+    needs: build-frontend
+    runs-on: ${{ matrix.runner }}
+    name: 构建并发布
+    
+    strategy:
+      matrix:
+        include:
+          # 定义输出的程序文件名
+          - { os: linux,   arch: x64,   rid: linux-x64,   bin: 'MaioKc-Desktop',     runner: ubuntu-latest }
+          - { os: linux,   arch: arm64, rid: linux-arm64, bin: 'MaioKc-Desktop',     runner: ubuntu-latest }
+
+    steps:
+      - name: 签出代码
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: 下载前端产物
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: ./MaioKc.Daemon/Frontend/ 
+          merge-multiple: true
+
+
+      - name: 设置 .NET 环境
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: 确定版本号 (Tag vs Manual)
+        id: version
+        shell: bash
+        run: |
+          # 判断触发类型
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            # 如果是 Tag 触发，使用 Tag 名称 (去掉 refs/tags/)
+            echo "VERSION_NAME=${{ github.ref_name }}" >> $GITHUB_ENV
+            echo "这是正式 Release 构建: ${{ github.ref_name }}"
+          else
+            # 如果是手动触发，强制使用 beta
+            echo "VERSION_NAME=beta" >> $GITHUB_ENV
+            echo "这是手动触发构建，使用版本号: beta"
+          fi
+
+      - name: 编译发布文件
+        run: |
+          set -euo pipefail
+
+          # 定义临时目录
+          PUBLISH_DIR="./publish_temp"
+          DIST_DIR="./dist"
+          mkdir -p $PUBLISH_DIR
+          mkdir -p $DIST_DIR
+          
+          # 执行 dotnet publish
+          dotnet publish ./MaioKc.Desktop/MaioKc.Desktop.csproj \
+            -c Release \
+            -r ${{ matrix.rid }} \
+            --no-self-contained \
+            -p:PublishSingleFile=true \
+            -p:DebugType=None \
+            -p:DebugSymbols=false \
+            -p:CopyContentFiles=false \
+            -o "$PUBLISH_DIR" \
+            -p:IncludeNativeLibrariesForSelfExtract=true
+
+          # 打包处理
+          BASE_NAME="MaioKc-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
+
+          ARCHIVE_NAME="$BASE_NAME.tar.gz"
+          cd "$PUBLISH_DIR"
+          chmod +x "${{ matrix.bin }}"
+          tar -czvf "../$DIST_DIR/$ARCHIVE_NAME" "${{ matrix.bin }}"
+
+          # 将生成的包路径保存到环境变量
+          echo "ASSET_PATH=./dist/$ARCHIVE_NAME" >> $GITHUB_ENV
+
+
+      - name: 上传到 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          # 指定上传的文件
+          files: ${{ env.ASSET_PATH }}
+          tag_name: ${{ env.VERSION_NAME }}
+          # 如果是 beta 版本，标记为预发布
+          prerelease: ${{ env.VERSION_NAME == 'beta' }}
+
+      - name: 同步上传到 CNB Release
+        env:
+          CNB_REPO_SLUG: "mslmc/maiokc"
+          CNB_TOKEN: ${{ secrets.CNB_MAIN_REPO_TOKEN }}
+          TAG_NAME: ${{ env.VERSION_NAME }}
+        run: |
+          echo "正在准备同步当前平台的产物到国内 CNB 主节点..."
+          
+          if [[ "$TAG_NAME" == "beta" ]]; then
+            echo "当前为手动测试构建，跳过 CNB 同步。"
+            exit 0
+          fi
+
+          if [ ! -f "${{ env.ASSET_PATH }}" ]; then
+            echo "❌ 错误：未找到生成的压缩包文件！"
+            exit 1
+          fi
+
+          FILE_NAME=$(basename "${{ env.ASSET_PATH }}")
+          FILE_SIZE=$(stat -c%s "${{ env.ASSET_PATH }}")
+
+          curl -s \
+            -H "Authorization: token $CNB_TOKEN" \
+            -H "Accept: application/json" \
+            "https://api.cnb.cool/${CNB_REPO_SLUG}/-/git/branches?page_size=1" > branches_res.json
+          
+          CNB_TARGET_BRANCH=$(jq -r 'if type == "array" then .[0].name else .data[0].name? // .items[0].name? // "main" end' branches_res.json)
+          
+          if [ -z "$CNB_TARGET_BRANCH" ] || [ "$CNB_TARGET_BRANCH" = "null" ]; then
+            CNB_TARGET_BRANCH="main" # 兜底安全分支
+          fi
+          echo "💡 锁定 CNB 侧分支为: $CNB_TARGET_BRANCH"
+
+          curl -s -X POST \
+            -H "Authorization: token $CNB_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d "{\"tag_name\": \"${TAG_NAME}\", \"target_commitish\": \"${CNB_TARGET_BRANCH}\", \"name\": \"Release ${TAG_NAME}\", \"body\": \"Synchronized from GitHub Main Repo\"}" \
+            "https://api.cnb.cool/${CNB_REPO_SLUG}/-/releases" > create_res.json
+
+          RELEASE_ID=$(jq -r '.id // empty' create_res.json)
+
+          # 并发矩阵节点查缺补漏列表反查
+          if [ -z "$RELEASE_ID" ] || [ "$RELEASE_ID" = "null" ]; then
+            echo "正在反查已存在的 Release 标识符..."
+            curl -s \
+              -H "Authorization: token $CNB_TOKEN" \
+              -H "Accept: application/json" \
+              "https://api.cnb.cool/${CNB_REPO_SLUG}/-/releases" > list_res.json
+            
+            RELEASE_ID=$(jq -r --arg tag "$TAG_NAME" 'if type == "array" then .[] else .data[]? // .items[]? // .[]? end | select(.tag_name==$tag) | .id' list_res.json | head -n 1)
+          fi
+
+          if [ -z "$RELEASE_ID" ] || [ "$RELEASE_ID" = "null" ]; then
+            echo "❌ 错误：未能获取到 CNB 的 Release ID。返回内容："
+            cat create_res.json
+            echo "列表反查内容："
+            cat list_res.json
+            exit 1
+          fi
+
+          echo "✅ 成功对接主仓 Release，ID 为: $RELEASE_ID"
+
+          # 获取附件上传地址
+          curl -s -X POST \
+            -H "Authorization: token $CNB_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d "{\"asset_name\": \"${FILE_NAME}\", \"size\": ${FILE_SIZE}, \"overwrite\": true}" \
+            "https://api.cnb.cool/${CNB_REPO_SLUG}/-/releases/${RELEASE_ID}/asset-upload-url" > url_res.json
+
+          UPLOAD_URL=$(jq -r '.upload_url // empty' url_res.json)
+          VERIFY_URL=$(jq -r '.verify_url // empty' url_res.json)
+
+          if [ -z "$UPLOAD_URL" ] || [ "$UPLOAD_URL" = "null" ]; then
+            echo "❌ 错误：无法获取上传地址。返回内容："
+            cat url_res.json
+            exit 1
+          fi
+
+          echo "正在把文件 $FILE_NAME 推送到预签名高速通道..."
+          curl -s -X PUT -T "${{ env.ASSET_PATH }}" "$UPLOAD_URL"
+
+          echo "正在确认附件上传状态..."
+          CONFIRM_CODE=$(curl -s -o confirm_res.json -w "%{http_code}" -X POST \
+            -H "Authorization: token $CNB_TOKEN" \
+            -H "Accept: application/json" \
+            "${VERIFY_URL}?ttl=0")
+
+          if [ "$CONFIRM_CODE" -eq 200 ] || [ "$CONFIRM_CODE" -eq 201 ]; then
+            echo "🎉 [${{ matrix.rid }}] 平台产物已关联到 CNB 主仓 Release 页面！"
+          else
+            echo "❌ 错误：确认附件失败。状态码: ${CONFIRM_CODE}，返回内容："
+            cat confirm_res.json
+            exit 1
+          fi

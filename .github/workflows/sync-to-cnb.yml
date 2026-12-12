@@ -21,7 +21,7 @@ jobs:
 
       - name: 推送当前分支到 CNB 对应分支
         env:
-          CNB_REPO_SLUG: "mslmc/mkc"
+          CNB_REPO_SLUG: "mslmc/maiokc"
           CNB_TOKEN: ${{ secrets.CNB_MAIN_REPO_TOKEN }}
         run: |
           echo "正在检查当前触发同步的分支状态..."
