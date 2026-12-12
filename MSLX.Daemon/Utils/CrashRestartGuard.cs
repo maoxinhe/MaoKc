@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 /// <summary>
 /// 崩溃重启熔断器：记录每个实例在滑动时间窗口内的崩溃次数，

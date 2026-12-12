@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MSLX.Desktop.Models
+namespace MKC.Desktop.Models
 {
     public class MSLFrpModel
     {

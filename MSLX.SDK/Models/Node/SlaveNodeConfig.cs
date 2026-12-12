@@ -1,6 +1,6 @@
 using System;
 
-namespace MSLX.SDK.Models.Node
+namespace MKC.SDK.Models.Node
 {
     public class SlaveNodeConfig
     {

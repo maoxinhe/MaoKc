@@ -8,7 +8,7 @@ using NetSparkleUpdater.Interfaces;
 using SukiUI.Controls;
 using System;
 
-namespace MSLX.Desktop.Views.NetSparkle;
+namespace MKC.Desktop.Views.NetSparkle;
 
 internal partial class DownloadProgressWindow : SukiWindow, IDownloadProgress
 {

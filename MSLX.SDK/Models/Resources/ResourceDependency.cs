@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MSLX.SDK.Models.Resources
+namespace MKC.SDK.Models.Resources
 {
     public enum DependencyType
     {

@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 using System.Text.Json;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Utils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/instance/players")]
 [ApiController]

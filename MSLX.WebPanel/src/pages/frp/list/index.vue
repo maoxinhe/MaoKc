@@ -42,12 +42,12 @@ const isError = ref(false);
 // ================= 视图模式切换 (平铺 / 分类) =================
 // 默认平铺视图 ('flat')，分类视图 ('category')
 const viewMode = ref<'flat' | 'category'>(
-  (localStorage.getItem('mslx_tunnel_view_mode') as 'flat' | 'category') || 'flat'
+  (localStorage.getItem('mkc_tunnel_view_mode') as 'flat' | 'category') || 'flat'
 );
 
 const toggleViewMode = () => {
   viewMode.value = viewMode.value === 'flat' ? 'category' : 'flat';
-  localStorage.setItem('mslx_tunnel_view_mode', viewMode.value);
+  localStorage.setItem('mkc_tunnel_view_mode', viewMode.value);
   MessagePlugin.info(viewMode.value === 'flat' ? '已切换为平铺视图' : '已切换为分类视图');
 };
 

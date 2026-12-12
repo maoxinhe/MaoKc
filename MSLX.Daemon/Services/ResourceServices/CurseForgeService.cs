@@ -5,10 +5,10 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Resources;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Resources;
 
-namespace MSLX.Daemon.Services.ResourceServices
+namespace MKC.Daemon.Services.ResourceServices
 {
     public class CurseForgeService : IResourceProvider
     {

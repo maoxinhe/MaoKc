@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.Loader;
 
-namespace MSLX.Daemon.Services.PluginsService;
+namespace MKC.Daemon.Services.PluginsService;
 
 public class PluginLoadContext : AssemblyLoadContext
 {
@@ -14,7 +14,7 @@ public class PluginLoadContext : AssemblyLoadContext
 
     protected override Assembly? Load(AssemblyName assemblyName)
     {
-        if (assemblyName.Name == "MSLX.SDK" || 
+        if (assemblyName.Name == "MKC.SDK" || 
             assemblyName.Name?.StartsWith("Microsoft.AspNetCore") == true ||
             assemblyName.Name?.StartsWith("Microsoft.Extensions") == true ||
             assemblyName.Name?.StartsWith("System.") == true)

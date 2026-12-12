@@ -6,7 +6,7 @@ using System.Text;
 using System.Security.Cryptography;
 using Avalonia.Input.Platform;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     internal class StringHelper
     {

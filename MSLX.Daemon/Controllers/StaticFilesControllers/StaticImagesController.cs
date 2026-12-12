@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.Daemon.Services;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Services;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
 
-namespace MSLX.Daemon.Controllers.StaticFilesControllers;
+namespace MKC.Daemon.Controllers.StaticFilesControllers;
 
 [ApiController]
 [Route("api/static/images")]

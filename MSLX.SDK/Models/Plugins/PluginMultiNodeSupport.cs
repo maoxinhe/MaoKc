@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace MSLX.SDK.Models.Plugins;
+namespace MKC.SDK.Models.Plugins;
 
 [JsonConverter(typeof(PluginMultiNodeSupportConverter))]
 public enum PluginMultiNodeSupport { NoTest = 0, Supported = 1, Unsupported = 2 }

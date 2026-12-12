@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Settings;
+namespace MKC.SDK.Models.Settings;
 
 public class UpdateSettingsRequest
 {

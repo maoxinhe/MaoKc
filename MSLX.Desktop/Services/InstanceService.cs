@@ -1,14 +1,14 @@
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
-using MSLX.SDK.Models;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Services;
+namespace MKC.Desktop.Services;
 
 
 /// <summary>

@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Material.Icons;
 
-namespace MSLX.Desktop.Controls;
+namespace MKC.Desktop.Controls;
 
 public partial class EmptyStateControl : UserControl
 {

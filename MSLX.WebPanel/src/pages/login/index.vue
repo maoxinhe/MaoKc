@@ -93,7 +93,7 @@ onMounted(() => {
         <div class="account-card">
           <div class="info-row">
             <span class="label"><user-circle-icon /> 默认账户:</span>
-            <span class="value highlight">mslx</span>
+            <span class="value highlight">mkc</span>
           </div>
           <div class="info-row">
             <span class="label"><lock-on-icon /> 默认密码:</span>

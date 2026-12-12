@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using MSLX.SDK.Models.Node;
+using MKC.SDK.Models.Node;
 
-namespace MSLX.Daemon.Utils
+namespace MKC.Daemon.Utils
 {
 
     public static class NodeStatsManager

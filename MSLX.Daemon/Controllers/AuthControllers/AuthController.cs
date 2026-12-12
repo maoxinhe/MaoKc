@@ -1,15 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
-using MSLX.SDK.Models;
-using MSLX.Daemon.Services;
+using MKC.SDK.Models;
+using MKC.Daemon.Services;
 
-namespace MSLX.Daemon.Controllers.AuthControllers;
+namespace MKC.Daemon.Controllers.AuthControllers;
 
 [ApiController]
 [Route("api/auth")]
@@ -106,8 +106,8 @@ public class AuthController : ControllerBase
             <p>正在完成登录，请稍候...</p>
             <script>
             localStorage.removeItem('user');
-            localStorage.setItem('mslx-web-token', {serializedWebToken});
-            localStorage.setItem('mslx-base-url', window.location.origin);
+            localStorage.setItem('mkc-web-token', {serializedWebToken});
+            localStorage.setItem('mkc-base-url', window.location.origin);
             window.location.replace('/');
             </script>
             </body>

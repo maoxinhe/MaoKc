@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MSLX.Desktop.ViewModels
+namespace MKC.Desktop.ViewModels
 {
     public abstract class ViewModelBase : ObservableObject
     {

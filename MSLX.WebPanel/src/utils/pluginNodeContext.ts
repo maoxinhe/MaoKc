@@ -6,7 +6,7 @@ import { getPageNodeId, getNodeTarget, nodeResourceUrl, getPluginPublicUrl } fro
 import { getMediaToken, getDownloadToken } from './scopedToken';
 import { getHubUrl, getHubOptions } from './hub';
 
-const contextKey = Symbol.for('MSLX.PluginNodeContext');
+const contextKey = Symbol.for('MKC.PluginNodeContext');
 const account = () => `${localStorage.getItem(BASE_URL_NAME)}:${localStorage.getItem(TOKEN_NAME)}`;
 
 export function createPluginNodeContext(nodeId = getPageNodeId(), pluginId = '') {
@@ -80,7 +80,7 @@ export function bindPluginComponent(component: any, nodeId: string, pluginId: st
       provide(contextKey, context);
       onBeforeUnmount(() => context.dispose());
       onErrorCaptured(error => {
-        console.error(`[MSLX Plugin] 插件组件渲染失败 (${pluginId}):`, error);
+        console.error(`[MKC Plugin] 插件组件渲染失败 (${pluginId}):`, error);
         failed.value = true;
         return false;
       });

@@ -1,7 +1,7 @@
-using MSLX.Daemon.Services.PluginsService;
+using MKC.Daemon.Services.PluginsService;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.NodeServices;
+namespace MKC.Daemon.Services.NodeServices;
 
 public static class NodeSettingsSync
 {

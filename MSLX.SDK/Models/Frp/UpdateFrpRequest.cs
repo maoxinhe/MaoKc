@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Models.Frp;
+namespace MKC.SDK.Models.Frp;
 
 public class UpdateFrpRequest
 {

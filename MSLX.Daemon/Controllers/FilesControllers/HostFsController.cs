@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Controllers;
+namespace MKC.Daemon.Controllers;
 
 [ApiController]
 [Route("api/files")]

@@ -78,10 +78,10 @@ const selectedRowKeys = ref<string[]>([]);
 const currentPage = ref(1);
 const pageSize = ref(50);
 const totalCount = ref(0);
-const viewMode = ref<'list' | 'grid'>((localStorage.getItem('mslx_file_view_mode') as 'list' | 'grid') || 'list');
+const viewMode = ref<'list' | 'grid'>((localStorage.getItem('mkc_file_view_mode') as 'list' | 'grid') || 'list');
 const setViewMode = (mode: 'list' | 'grid') => {
   viewMode.value = mode;
-  localStorage.setItem('mslx_file_view_mode', mode);
+  localStorage.setItem('mkc_file_view_mode', mode);
 };
 const isFileDragOver = ref(false);
 const fileDragCounter = ref(0);

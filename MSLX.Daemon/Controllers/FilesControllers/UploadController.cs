@@ -7,15 +7,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Controllers.FilesControllers;
+namespace MKC.Daemon.Controllers.FilesControllers;
 
 [ApiController]
 [Route("api/files/upload")]

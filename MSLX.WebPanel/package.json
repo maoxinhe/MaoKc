@@ -1,5 +1,5 @@
 {
-  "name": "mslx-webpanel",
+  "name": "mkc-webpanel",
   "version": "1.8.1",
   "scripts": {
     "test:node": "node --test scripts/*.test.cjs",
@@ -110,5 +110,5 @@
       "git add ."
     ]
   },
-  "description": "MSLX Web Panel"
+  "description": "MKC Web Panel"
 }

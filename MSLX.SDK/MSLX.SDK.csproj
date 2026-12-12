@@ -8,13 +8,13 @@
         <Nullable>enable</Nullable>
 
         <IsPackable>true</IsPackable>
-        <PackageId>MSLX.SDK</PackageId>
+        <PackageId>MKC.SDK</PackageId>
         <Version>$(DaemonBaseVersion)</Version>
         <Authors>luluxiaoyu;MSLTeam</Authors>
         <Company>MSLTeam</Company>
-        <Description>MSLX Daemon 插件开发 SDK。</Description>
-        <PackageTags>MSLX;Minecraft;Plugin;SDK</PackageTags>
-        <RepositoryUrl>https://github.com/MSLTeam/MSLX</RepositoryUrl> 
+        <Description>MKC Daemon 插件开发 SDK。</Description>
+        <PackageTags>MKC;Minecraft;Plugin;SDK</PackageTags>
+        <RepositoryUrl>https://github.com/MSLTeam/MKC</RepositoryUrl> 
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
     </PropertyGroup>

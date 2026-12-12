@@ -1,20 +1,20 @@
 using CliWrap;
 using CliWrap.Buffered;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 using Porta.Pty;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 /// <summary>
 /// 实例启动器服务：专门负责构造启动参数、预检环境、运行进程并挂载输出。
@@ -23,7 +23,7 @@ public class InstanceLauncherService
 {
     private readonly ILogger<InstanceLauncherService> _logger;
     private readonly IHubContext<InstanceConsoleHub> _hubContext;
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
     private readonly InstanceStateStore _stateStore;
     private readonly InstanceConsoleService _console;
     private readonly IFrpProcessService _frpService;
@@ -31,7 +31,7 @@ public class InstanceLauncherService
     public InstanceLauncherService(
         ILogger<InstanceLauncherService> logger,
         IHubContext<InstanceConsoleHub> hubContext,
-        IMSLXEvents events,
+        IMKCEvents events,
         InstanceStateStore stateStore,
         InstanceConsoleService console,
         IFrpProcessService frpService)
@@ -200,7 +200,7 @@ public class InstanceLauncherService
                      "run", "--rm",
                      "--cap-add=NET_ADMIN",                  // 工具容器赋予网络特权
                      $"--net=container:{gameContainerName}",  // 潜入游戏容器的网络空间
-                     "docker.mslmc.cn/xiaoyululu/mslx-runtime:network-tool", // 轻量工具容器镜像
+                     "registry.mkc.camzy.demo/mkc/mkc-runtime:network-tool", // 轻量工具容器镜像
                      "sh", "-c", tcCommand
                     })
                     .WithValidation(CommandResultValidation.None)
@@ -261,7 +261,7 @@ public class InstanceLauncherService
             _events.PublishServerStarting(startingArgs);
             if (startingArgs.Cancel)
             {
-                _console.RecordLog(instanceId, context, $">>> [MSLX] 启动已被插件取消: {startingArgs.CancelReason ?? "无"}");
+                _console.RecordLog(instanceId, context, $">>> [MKC] 启动已被插件取消: {startingArgs.CancelReason ?? "无"}");
                 _logger.LogInformation($"实例 [{instanceId}] 启动已被插件取消: {startingArgs.CancelReason ?? "无"}");
                 _stateStore.Remove(instanceId, context);
                 return;
@@ -269,13 +269,13 @@ public class InstanceLauncherService
 
             if (serverInfo.ExpireTime.HasValue && serverInfo.ExpireTime.Value <= DateTime.Now)
             {
-                _console.RecordLog(instanceId, context, $">>> [MSLX] ❌ 启动失败：当前服务端实例已于 {serverInfo.ExpireTime.Value:yyyy-MM-dd HH:mm:ss} 过期。");
+                _console.RecordLog(instanceId, context, $">>> [MKC] ❌ 启动失败：当前服务端实例已于 {serverInfo.ExpireTime.Value:yyyy-MM-dd HH:mm:ss} 过期。");
                 _logger.LogWarning($"实例 [{instanceId}] 启动失败，原因：已过期。");
                 _stateStore.Remove(instanceId, context);
                 return;
             }
 
-            _console.RecordLog(instanceId, context, "[MSLX-Daemon] 正在初始化服务...");
+            _console.RecordLog(instanceId, context, "[MKC-Daemon] 正在初始化服务...");
             // 检查Eula
             //if (serverInfo.Java != "none" && !serverInfo.IgnoreEula && !skipEulaCheck)
             if (!serverInfo.IgnoreEula && !skipEulaCheck)
@@ -301,7 +301,7 @@ public class InstanceLauncherService
                 {
                     // 发送 EULA 未同意提示
                     _console.RecordLog(instanceId, context,
-                        ">>> [MSLX] 检测到 EULA 协议尚未签署，服务器启动已停止，等待用户操作...");
+                        ">>> [MKC] 检测到 EULA 协议尚未签署，服务器启动已停止，等待用户操作...");
                     _ = _hubContext.Clients.Group(instanceId.ToString()).SendAsync("RequireEULA");
                     _stateStore.Remove(instanceId, context);
                     return;
@@ -358,7 +358,7 @@ public class InstanceLauncherService
                 string coreFilePath = Path.Combine(serverInfo.Base, serverInfo.Core);
                 if (!File.Exists(coreFilePath))
                 {
-                    _console.RecordLog(instanceId, context, $">>> [MSLX-MCServer] 核心文件不存在: {coreFilePath}");
+                    _console.RecordLog(instanceId, context, $">>> [MKC-MCServer] 核心文件不存在: {coreFilePath}");
                     _stateStore.Remove(instanceId, context);
                     return;
                 }
@@ -368,22 +368,22 @@ public class InstanceLauncherService
             if (serverInfo.Java != "docker-java" && serverInfo.Java != "docker-custom")
             {
                 if (!File.Exists(serverInfo.Java) && serverInfo.Java != "java" && serverInfo.Java != "none" &&
-                    !serverInfo.Java.StartsWith("MSLX://Java/"))
+                    !serverInfo.Java.StartsWith("MKC://Java/"))
                 {
-                    _console.RecordLog(instanceId, context, $">>> [MSLX-MCServer] Java 路径无效: {serverInfo.Java}");
+                    _console.RecordLog(instanceId, context, $">>> [MKC-MCServer] Java 路径无效: {serverInfo.Java}");
                     _stateStore.Remove(instanceId, context);
                     return;
                 }
 
-                if (serverInfo.Java.StartsWith("MSLX://Java/"))
+                if (serverInfo.Java.StartsWith("MKC://Java/"))
                 {
-                    string javaVersion = serverInfo.Java.Replace("MSLX://Java/", "");
+                    string javaVersion = serverInfo.Java.Replace("MKC://Java/", "");
                     string javaBaseDir = Path.Combine(IConfigBase.GetAppDataPath(), "Tools", "Java");
                     string javaPath = Path.Combine(javaBaseDir, javaVersion, "bin",
                         PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java");
                     if (!File.Exists(javaPath))
                     {
-                        _console.RecordLog(instanceId, context, $">>> [MSLX-MCServer] Java 无效！请尝试重新设置 Java 环境！");
+                        _console.RecordLog(instanceId, context, $">>> [MKC-MCServer] Java 无效！请尝试重新设置 Java 环境！");
                         _stateStore.Remove(instanceId, context);
                         return;
                     }
@@ -396,7 +396,7 @@ public class InstanceLauncherService
             {
                 if (!await DownloadAuthlib(serverInfo.Base, instanceId, context))
                 {
-                    _console.RecordLog(instanceId, context, $">>> [MSLX-MCServer] 外置登录库下载失败！将不启用外置登录......");
+                    _console.RecordLog(instanceId, context, $">>> [MKC-MCServer] 外置登录库下载失败！将不启用外置登录......");
                 }
                 else
                 {
@@ -419,42 +419,42 @@ public class InstanceLauncherService
 
                 // 基础运行参数
                 sb.Append("run --rm -i ");
-                sb.Append($"--name mslx-container-{instanceId} ");
+                sb.Append($"--name mkc-container-{instanceId} ");
 
                 string finalHostBaseDir = serverInfo.Base; // 默认使用宿主机物理路径
 
-                // 检查是否MSLX已经在Docker内，如果是，那么需要进行路径修正
+                // 检查是否MKC已经在Docker内，如果是，那么需要进行路径修正
                 if (IsRunningInContainer())
                 {
                     // 检查是否正确挂载
                     if (!File.Exists("/var/run/docker.sock"))
                     {
-                        _logger.LogError($"[MSLX-Daemonr] ❌ 容器化运行严重错误：未检测到 Docker 通信管道（/var/run/docker.sock）！");
-                        _console.RecordLog(instanceId, context, $"[MSLX-Daemon] ❌ 错误：MSLX-Daemon 处于 Docker 容器中运行，但未挂载宿主机的 Sock 管道！");
-                        _console.RecordLog(instanceId, context, $"[MSLX-Daemon] 💡 解决办法：请检查部署命令/Compose配置文件，确保挂载了以下路径：/var/run/docker.sock:/var/run/docker.sock");
-                        _console.RecordLog(instanceId, context, $"[MSLX-Daemon] Docker部署MSLX文档: https://mslx.mslmc.cn/docs/install/docker/ ");
-                        _console.RecordLog(instanceId, context, $"[MSLX-Daemon] MSLX运行Docker服务端文档: https://mslx.mslmc.cn/docs/server/docker/");
-                        _console.RecordLog(instanceId, context, $"[MSLX-Daemon] (重点查看《MSLX已运行在Docker下，如何再部署Docker服务端实例？》)\n");
+                        _logger.LogError($"[MKC-Daemonr] ❌ 容器化运行严重错误：未检测到 Docker 通信管道（/var/run/docker.sock）！");
+                        _console.RecordLog(instanceId, context, $"[MKC-Daemon] ❌ 错误：MKC-Daemon 处于 Docker 容器中运行，但未挂载宿主机的 Sock 管道！");
+                        _console.RecordLog(instanceId, context, $"[MKC-Daemon] 💡 解决办法：请检查部署命令/Compose配置文件，确保挂载了以下路径：/var/run/docker.sock:/var/run/docker.sock");
+                        _console.RecordLog(instanceId, context, $"[MKC-Daemon] Docker部署MKC文档: https://mkc.camzy.demo/docs/install/docker/ ");
+                        _console.RecordLog(instanceId, context, $"[MKC-Daemon] MKC运行Docker服务端文档: https://mkc.camzy.demo/docs/server/docker/");
+                        _console.RecordLog(instanceId, context, $"[MKC-Daemon] (重点查看《MKC已运行在Docker下，如何再部署Docker服务端实例？》)\n");
                         _stateStore.Remove(instanceId, context); 
-                        _console.RecordLog(instanceId, context, $"[MSLX] 服务端启动已取消！");
+                        _console.RecordLog(instanceId, context, $"[MKC] 服务端启动已取消！");
                         return;
                     }
-                    _console.RecordLog(instanceId, context, "[MSLX-Daemon] 检测到当前 MSLX-Daemon 处于容器内，正在查询物理主机挂载路径...");
+                    _console.RecordLog(instanceId, context, "[MKC-Daemon] 检测到当前 MKC-Daemon 处于容器内，正在查询物理主机挂载路径...");
                     string? hostDataRoot = await GetHostPhysicalDataPathAsync(instanceId, context);
 
                     if (!string.IsNullOrWhiteSpace(hostDataRoot))
                     {
                         finalHostBaseDir = serverInfo.Base.Replace("/app/DaemonData", hostDataRoot);
-                        _logger.LogInformation($"[MSLX-Daemon] 路径转换完成: {serverInfo.Base} -> {finalHostBaseDir}");
+                        _logger.LogInformation($"[MKC-Daemon] 路径转换完成: {serverInfo.Base} -> {finalHostBaseDir}");
                     }
                     else
                     {
-                        _console.RecordLog(instanceId, context, "[MSLX-Daemon] 查询物理路径失败，将尝试使用原始路径。");
+                        _console.RecordLog(instanceId, context, "[MKC-Daemon] 查询物理路径失败，将尝试使用原始路径。");
                     }
                 }
 
                 // 工作目录与基础挂载
-                string workDir = string.IsNullOrWhiteSpace(serverInfo.DockerWorkingDir) ? "/mslx-data" : serverInfo.DockerWorkingDir;
+                string workDir = string.IsNullOrWhiteSpace(serverInfo.DockerWorkingDir) ? "/mkc-data" : serverInfo.DockerWorkingDir;
                 sb.Append($"-v \"{finalHostBaseDir}:{workDir}\" ");
                 sb.Append($"-w \"{workDir}\" ");
 
@@ -619,9 +619,9 @@ public class InstanceLauncherService
                     }
                 }
 
-                if (serverInfo.Java.StartsWith("MSLX://Java/"))
+                if (serverInfo.Java.StartsWith("MKC://Java/"))
                 {
-                    string javaVersion = serverInfo.Java.Replace("MSLX://Java/", "");
+                    string javaVersion = serverInfo.Java.Replace("MKC://Java/", "");
                     string javaBaseDir = Path.Combine(IConfigBase.GetAppDataPath(), "Tools", "Java");
                     exec = Path.Combine(javaBaseDir, javaVersion, "bin",
                         PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java");
@@ -749,7 +749,7 @@ public class InstanceLauncherService
                 }
             };
 
-            _console.RecordLog(instanceId, context, "[MSLX-Daemon] 正在启动服务端实例...");
+            _console.RecordLog(instanceId, context, "[MKC-Daemon] 正在启动服务端实例...");
 
             // 处理玩家监听
             context.MonitorPlayers = serverInfo.MonitorPlayers;
@@ -840,7 +840,7 @@ public class InstanceLauncherService
 
                     var ptyOptions = new PtyOptions
                     {
-                        Name = $"MSLX-{instanceId}",
+                        Name = $"MKC-{instanceId}",
                         Cols = initCols,
                         Rows = initRows,
                         Cwd = serverInfo.Base,
@@ -935,13 +935,13 @@ public class InstanceLauncherService
                     });
 
                     _logger.LogInformation($"服务器 [{instanceId}] 以 PTY 模式启动成功，PID: {ptyConnection.Pid}");
-                    _console.RecordLog(instanceId, context, $"[MSLX] 服务器进程已通过 PTY 启动，PID: {ptyConnection.Pid}");
+                    _console.RecordLog(instanceId, context, $"[MKC] 服务器进程已通过 PTY 启动，PID: {ptyConnection.Pid}");
                     started = true;
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, $"[PTY] 启动 PTY 失败，将回退到标准流模式: {ex.Message}");
-                    _console.RecordLog(instanceId, context, $">>> [MSLX] 启动 PTY 失败 ({ex.Message})，正在回退到标准流模式...");
+                    _console.RecordLog(instanceId, context, $">>> [MKC] 启动 PTY 失败 ({ex.Message})，正在回退到标准流模式...");
                     context.IsPtyMode = false;
                     context.PtyConnection = null;
                 }
@@ -959,7 +959,7 @@ public class InstanceLauncherService
                     process.BeginErrorReadLine();
 
                     _logger.LogInformation($"服务器 [{instanceId}] 启动成功，PID: {process.Id}");
-                    _console.RecordLog(instanceId, context, $"[MSLX] 服务器进程已启动，PID: {process.Id}");
+                    _console.RecordLog(instanceId, context, $"[MKC] 服务器进程已启动，PID: {process.Id}");
                     started = true;
                 }
             }
@@ -983,11 +983,11 @@ public class InstanceLauncherService
                     {
                         if (int.TryParse(idStr.Trim(), out int frpId))
                         {
-                            _console.RecordLog(instanceId, context, $"[MSLX-Daemon] 检测到联动绑定，正在后台启动隧道 [{frpId}]...");
+                            _console.RecordLog(instanceId, context, $"[MKC-Daemon] 检测到联动绑定，正在后台启动隧道 [{frpId}]...");
                             var (frpSuccess, frpMsg) = _frpService.StartFrp(frpId);
                             if (!frpSuccess)
                             {
-                                _console.RecordLog(instanceId, context, $">>> [MSLX-Daemon] ⚠️ 联动隧道 [{frpId}] 启动失败: {frpMsg}");
+                                _console.RecordLog(instanceId, context, $">>> [MKC-Daemon] ⚠️ 联动隧道 [{frpId}] 启动失败: {frpMsg}");
                             }
                         }
                     }
@@ -1004,27 +1004,27 @@ public class InstanceLauncherService
                             await Task.Delay(2022 + 1102);
 
                             await ApplyDockerNetworkLimitAsync(
-                                $"mslx-container-{instanceId}",
+                                $"mkc-container-{instanceId}",
                                 serverInfo.DockerUploadRate,
                                 serverInfo.DockerDownloadRate
                             );
                         }
                         catch (Exception ex)
                         {
-                            _logger.LogError($"[MSLX-Daemon] 实例 [{instanceId}] 异步挂载网络流控失败: {ex.Message}");
+                            _logger.LogError($"[MKC-Daemon] 实例 [{instanceId}] 异步挂载网络流控失败: {ex.Message}");
                         }
                     });
                 }
             }
             else
             {
-                _console.RecordLog(instanceId, context, ">>> [MSLX-MCServer] 进程启动失败！");
+                _console.RecordLog(instanceId, context, ">>> [MKC-MCServer] 进程启动失败！");
                 _stateStore.Remove(instanceId, context);
             }
         }
         catch (Exception ex)
         {
-            _console.RecordLog(instanceId, context, $">>> [MSLX-MCServer] 启动流程发生未捕获异常: {ex.Message}");
+            _console.RecordLog(instanceId, context, $">>> [MKC-MCServer] 启动流程发生未捕获异常: {ex.Message}");
             _logger.LogError(ex, $"MC 服务器 [{instanceId}] 启动异常");
             _stateStore.Remove(instanceId, context);
         }
@@ -1120,7 +1120,7 @@ public class InstanceLauncherService
                 if (!File.Exists(authlibPath) || !await FileUtils.ValidateFileSha256Async(authlibPath, sha256))
                 {
                     // 下载
-                    _console.RecordLog(instanceId, context, $"[MSLX] 正在处理下载外置登录库依赖···");
+                    _console.RecordLog(instanceId, context, $"[MKC] 正在处理下载外置登录库依赖···");
                     var downloader = new ParallelDownloader(parallelCount: 1);
                     var mirroredUrl = downloadUrl.Replace("authlib-injector.yushi.moe",
                         "authlib-injector.mirrors.mslmc.cn");

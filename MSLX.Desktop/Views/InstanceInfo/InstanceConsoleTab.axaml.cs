@@ -4,12 +4,12 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using MSLX.Desktop.Services;
+using MKC.Desktop.Services;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.InstanceInfo;
+namespace MKC.Desktop.Views.InstanceInfo;
 
 /// <summary>日志条目</summary>
 public record LogEntry(string Text, IBrush Color);

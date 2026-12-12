@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
-namespace MSLX.Daemon.Hubs;
+namespace MKC.Daemon.Hubs;
 
 [Authorize(Roles = "admin")]
 public class SystemMonitorHub : Hub

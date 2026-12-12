@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MSLX.SDK.Models.Instance;
+namespace MKC.SDK.Models.Instance;
 
 public class ExportInstanceRequest
 {

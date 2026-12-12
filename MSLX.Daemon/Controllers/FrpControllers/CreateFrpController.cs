@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Frp;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Frp;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Controllers.FrpControllers;
+namespace MKC.Daemon.Controllers.FrpControllers;
 
 [ApiController]
 [Route("api/frp")]

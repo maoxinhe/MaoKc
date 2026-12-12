@@ -63,7 +63,7 @@ const groupedNodes = computed(() => {
 
 const generateRandomData = () => {
   form.remotePort = (Math.floor(Math.random() * (65535 - 10000 + 1)) + 10000).toString();
-  form.proxyName = 'MSLX_' + generateRandomString(6);
+  form.proxyName = 'MKC_' + generateRandomString(6);
 };
 
 const fetchNodes = async () => {

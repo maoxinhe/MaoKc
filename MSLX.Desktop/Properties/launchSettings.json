@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "MSLX.Desktop": {
+    "MKC.Desktop": {
       "commandName": "Project"
     },
     "WSL": {

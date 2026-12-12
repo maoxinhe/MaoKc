@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Services.ResourceServices;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Resources;
+using MKC.Daemon.Services.ResourceServices;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Resources;
 using Xunit;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class ModDictionaryAndSearchTests
 {

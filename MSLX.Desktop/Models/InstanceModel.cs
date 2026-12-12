@@ -1,8 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 using System.Collections.ObjectModel;
 
-namespace MSLX.Desktop.Models;
+namespace MKC.Desktop.Models;
 
 public partial class InstanceModel : ObservableObject
 {

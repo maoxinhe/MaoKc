@@ -1,13 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 using System.IO.Compression; 
 using System.Text.Json;  
 using System.Text.RegularExpressions;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
 
-namespace MSLX.Daemon.Controllers.FilesControllers;
+namespace MKC.Daemon.Controllers.FilesControllers;
 
 [ApiController]
 [Route("api/files/pm")]

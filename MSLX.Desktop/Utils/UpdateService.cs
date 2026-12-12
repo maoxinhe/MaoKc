@@ -5,9 +5,9 @@ using Avalonia.Threading;
 using Material.Icons;
 using Material.Icons.Avalonia;
 using Microsoft.AspNetCore.SignalR.Client;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils.API;
-using MSLX.Desktop.Views.LinkDaemon;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils.API;
+using MKC.Desktop.Views.LinkDaemon;
 using Newtonsoft.Json.Linq;
 using SukiUI.Controls;
 using SukiUI.Dialogs;
@@ -19,7 +19,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     internal class UpdateService
     {
@@ -32,7 +32,7 @@ namespace MSLX.Desktop.Utils
                 return true;
             }
 
-            var (Success, Data, Msg) = await MSLAPIService.GetJsonDataAsync("/software/update?software=MSLX");
+            var (Success, Data, Msg) = await MSLAPIService.GetJsonDataAsync("/software/update?software=MKC");
             if (!Success)
             {
                 DialogService.ToastManager.CreateToast()
@@ -105,7 +105,7 @@ namespace MSLX.Desktop.Utils
                     .WithContent(progressPanel)
                     .Queue();
 
-                var (Success, Data, Msg) = await MSLAPIService.GetJsonDataAsync($"/download/update?software=MSLX-Desktop&system={system}&arch={arch}");
+                var (Success, Data, Msg) = await MSLAPIService.GetJsonDataAsync($"/download/update?software=MKC-Desktop&system={system}&arch={arch}");
                 if (!Success)
                 {
                     DialogService.ToastManager.Dismiss(toast);
@@ -178,8 +178,8 @@ namespace MSLX.Desktop.Utils
                 // 找到可执行文件
                 string exeName = PlatformHelper.GetOS() switch
                 {
-                    PlatformHelper.TheOSPlatform.Windows => "MSLX-Desktop.exe",
-                    _ => "MSLX-Desktop"
+                    PlatformHelper.TheOSPlatform.Windows => "MKC-Desktop.exe",
+                    _ => "MKC-Desktop"
                 };
 
                 string? newExePath = Directory
@@ -230,8 +230,8 @@ namespace MSLX.Desktop.Utils
             string newExePath, string currentExePath,
             string extractDir, string archivePath)
         {
-            string batPath = Path.Combine(Path.GetTempPath(), "mslx_update.bat");
-            string logPath = Path.Combine(Path.GetTempPath(), "mslx_update.log");
+            string batPath = Path.Combine(Path.GetTempPath(), "mkc_update.bat");
+            string logPath = Path.Combine(Path.GetTempPath(), "mkc_update.log");
 
             // 用 :retry 循环等待主进程退出后再替换
             string bat = $"""
@@ -242,7 +242,7 @@ namespace MSLX.Desktop.Utils
         set APP="{currentExePath}"
 
         :retry
-        taskkill /f /im MSLX-Desktop.exe >nul 2>&1
+        taskkill /f /im MKC-Desktop.exe >nul 2>&1
         timeout /t 1 /nobreak >nul
         copy /y %SOURCE% %TARGET% >"{logPath}" 2>&1
         if errorlevel 1 goto retry
@@ -298,7 +298,7 @@ namespace MSLX.Desktop.Utils
                     });
 
                     // 写 shell 脚本：等待主进程退出 → 替换 → 重启
-                    string shPath = Path.Combine(Path.GetTempPath(), "mslx_update.sh");
+                    string shPath = Path.Combine(Path.GetTempPath(), "mkc_update.sh");
                     int pid = Environment.ProcessId;
 
                     string sh = $"""
@@ -492,8 +492,8 @@ namespace MSLX.Desktop.Utils
                         switch (PlatformHelper.GetOS())
                         {
                             case PlatformHelper.TheOSPlatform.Windows:
-                                currentFileName = Path.Combine(ConfigService.GetAppDataPath(), "MSLX-Daemon.exe");
-                                newFileName = Path.Combine(ConfigService.GetAppDataPath(), "MSLX-Daemon.exe.new");
+                                currentFileName = Path.Combine(ConfigService.GetAppDataPath(), "MKC-Daemon.exe");
+                                newFileName = Path.Combine(ConfigService.GetAppDataPath(), "MKC-Daemon.exe.new");
                                 if (!(File.Exists(currentFileName) && File.Exists(newFileName)))
                                 {
                                     DialogService.DialogManager.DismissDialog();
@@ -511,8 +511,8 @@ namespace MSLX.Desktop.Utils
                                 File.Delete(newFileName);
                                 break;
                             default:
-                                currentFileName = Path.Combine(ConfigService.GetAppDataPath(), "MSLX-Daemon");
-                                newFileName = Path.Combine(ConfigService.GetAppDataPath(), "MSLX-Daemon.new");
+                                currentFileName = Path.Combine(ConfigService.GetAppDataPath(), "MKC-Daemon");
+                                newFileName = Path.Combine(ConfigService.GetAppDataPath(), "MKC-Daemon.new");
                                 if (!(File.Exists(currentFileName) && File.Exists(newFileName)))
                                 {
                                     DialogService.DialogManager.DismissDialog();

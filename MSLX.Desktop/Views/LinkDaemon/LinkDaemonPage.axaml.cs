@@ -1,15 +1,15 @@
 using Avalonia.Controls;
 using Material.Icons;
 using Material.Icons.Avalonia;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
 using SukiUI.Controls;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using System;
 using System.Linq;
 
-namespace MSLX.Desktop.Views.LinkDaemon;
+namespace MKC.Desktop.Views.LinkDaemon;
 
 public partial class LinkDaemonPage : UserControl
 {

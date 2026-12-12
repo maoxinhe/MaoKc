@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Instance;
+namespace MKC.SDK.Models.Instance;
 
 public class DeleteBackupRequest : IValidatableObject
 {

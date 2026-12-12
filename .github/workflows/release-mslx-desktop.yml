@@ -1,4 +1,4 @@
-name: 发布 MSLX-Desktop
+name: 发布 MKC-Desktop
 
 on:
   push:
@@ -33,14 +33,14 @@ jobs:
 
       - name: 编译网页控制台Release
         run: |
-          pnpm --filter ./MSLX.WebPanel install --no-frozen-lockfile
-          pnpm --filter ./MSLX.WebPanel build
+          pnpm --filter ./MKC.WebPanel install --no-frozen-lockfile
+          pnpm --filter ./MKC.WebPanel build
 
       - name: 暂存前端产物
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: ./MSLX.Daemon/Frontend/ 
+          path: ./MKC.Daemon/Frontend/ 
           retention-days: 1 
 
   release:
@@ -52,12 +52,12 @@ jobs:
       matrix:
         include:
           # 定义输出的程序文件名
-          - { os: linux,   arch: x64,   rid: linux-x64,   bin: 'MSLX-Desktop',     runner: ubuntu-latest }
-          - { os: linux,   arch: arm64, rid: linux-arm64, bin: 'MSLX-Desktop',     runner: ubuntu-latest }
-          - { os: windows, arch: x64,   rid: win-x64,     bin: 'MSLX-Desktop.exe', runner: ubuntu-latest }
-          - { os: windows, arch: arm64, rid: win-arm64,   bin: 'MSLX-Desktop.exe', runner: ubuntu-latest }
-          - { os: osx,     arch: x64,   rid: osx-x64,     bin: 'MSLX-Desktop',     runner: macos-latest }
-          - { os: osx,     arch: arm64, rid: osx-arm64,   bin: 'MSLX-Desktop',     runner: macos-latest }
+          - { os: linux,   arch: x64,   rid: linux-x64,   bin: 'MKC-Desktop',     runner: ubuntu-latest }
+          - { os: linux,   arch: arm64, rid: linux-arm64, bin: 'MKC-Desktop',     runner: ubuntu-latest }
+          - { os: windows, arch: x64,   rid: win-x64,     bin: 'MKC-Desktop.exe', runner: ubuntu-latest }
+          - { os: windows, arch: arm64, rid: win-arm64,   bin: 'MKC-Desktop.exe', runner: ubuntu-latest }
+          - { os: osx,     arch: x64,   rid: osx-x64,     bin: 'MKC-Desktop',     runner: macos-latest }
+          - { os: osx,     arch: arm64, rid: osx-arm64,   bin: 'MKC-Desktop',     runner: macos-latest }
 
     steps:
       - name: 签出代码
@@ -69,7 +69,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: frontend-dist
-          path: ./MSLX.Daemon/Frontend/ 
+          path: ./MKC.Daemon/Frontend/ 
           merge-multiple: true
 
 
@@ -101,8 +101,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          CERTIFICATE_PATH="$RUNNER_TEMP/mslx-developer-id.p12"
-          KEYCHAIN_PATH="$RUNNER_TEMP/mslx-signing.keychain-db"
+          CERTIFICATE_PATH="$RUNNER_TEMP/mkc-developer-id.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/mkc-signing.keychain-db"
           KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
           echo "::add-mask::$KEYCHAIN_PASSWORD"
           echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
@@ -151,7 +151,7 @@ jobs:
           mkdir -p $DIST_DIR
           
           # 执行 dotnet publish
-          dotnet publish ./MSLX.Desktop/MSLX.Desktop.csproj \
+          dotnet publish ./MKC.Desktop/MKC.Desktop.csproj \
             -c Release \
             -r ${{ matrix.rid }} \
             --no-self-contained \
@@ -163,7 +163,7 @@ jobs:
             -p:IncludeNativeLibrariesForSelfExtract=true
 
           # 打包处理
-          BASE_NAME="MSLX-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
+          BASE_NAME="MKC-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
 
           if [[ "${{ matrix.os }}" == "osx" ]]; then
             security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
@@ -171,7 +171,7 @@ jobs:
               --force \
               --timestamp \
               --options runtime \
-              --entitlements ./MSLX.Desktop/macOS.entitlements \
+              --entitlements ./MKC.Desktop/macOS.entitlements \
               --keychain "$KEYCHAIN_PATH" \
               --sign "$SIGNING_IDENTITY" \
               "$PUBLISH_DIR/${{ matrix.bin }}"
@@ -216,7 +216,7 @@ jobs:
           fi
 
           API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
-          NOTARY_ARCHIVE_PATH="$RUNNER_TEMP/MSLX-Desktop_${{ matrix.rid }}-notarization.zip"
+          NOTARY_ARCHIVE_PATH="$RUNNER_TEMP/MKC-Desktop_${{ matrix.rid }}-notarization.zip"
           NOTARY_RESULT_PATH="$RUNNER_TEMP/notary-result.json"
           echo "APPLE_API_KEY_PATH=$API_KEY_PATH" >> "$GITHUB_ENV"
           echo "NOTARY_ARCHIVE_PATH=$NOTARY_ARCHIVE_PATH" >> "$GITHUB_ENV"
@@ -264,7 +264,7 @@ jobs:
           if [[ -n "${NOTARY_ARCHIVE_PATH:-}" ]]; then
             rm -f "$NOTARY_ARCHIVE_PATH"
           fi
-          rm -f "$RUNNER_TEMP/mslx-developer-id.p12"
+          rm -f "$RUNNER_TEMP/mkc-developer-id.p12"
           if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
             security delete-keychain "$KEYCHAIN_PATH" || true
           fi
@@ -280,7 +280,7 @@ jobs:
 
       - name: 同步上传到 CNB Release
         env:
-          CNB_REPO_SLUG: "mslmc/mslx"
+          CNB_REPO_SLUG: "mslmc/mkc"
           CNB_TOKEN: ${{ secrets.CNB_MAIN_REPO_TOKEN }}
           TAG_NAME: ${{ env.VERSION_NAME }}
         run: |

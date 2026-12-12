@@ -1,7 +1,7 @@
 using System.Text;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class EncodingUtilsTests
 {

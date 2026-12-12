@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Porta.Pty;
 using Xunit;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class PtyIntegrationTests
 {
@@ -16,7 +16,7 @@ public class PtyIntegrationTests
     {
         bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
         string app = isWindows ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : "/bin/sh";
-        string[] args = isWindows ? ["/c", "echo", "MSLX_PTY_OK"] : ["-c", "echo MSLX_PTY_OK"];
+        string[] args = isWindows ? ["/c", "echo", "MKC_PTY_OK"] : ["-c", "echo MKC_PTY_OK"];
 
         var options = new PtyOptions
         {
@@ -41,11 +41,11 @@ public class PtyIntegrationTests
             int read = await pty.ReaderStream.ReadAsync(buffer, 0, buffer.Length, cts.Token);
             if (read <= 0) break;
             sb.Append(Encoding.UTF8.GetString(buffer, 0, read));
-            if (sb.ToString().Contains("MSLX_PTY_OK"))
+            if (sb.ToString().Contains("MKC_PTY_OK"))
                 break;
         }
 
-        Assert.Contains("MSLX_PTY_OK", sb.ToString());
+        Assert.Contains("MKC_PTY_OK", sb.ToString());
     }
 
     [Fact]

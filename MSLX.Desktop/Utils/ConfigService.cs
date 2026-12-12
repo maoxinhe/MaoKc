@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using Newtonsoft.Json.Linq;
 using System.Threading;
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using System.Diagnostics;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     public static class ConfigService
     {
@@ -15,11 +15,11 @@ namespace MSLX.Desktop.Utils
         {
             if (PlatformHelper.GetOS() == PlatformHelper.TheOSPlatform.OSX)
             {
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MSLX", "MSLXData");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MKC", "MKCData");
             }
             else
             {
-                return Path.Combine(AppContext.BaseDirectory, "MSLXData");
+                return Path.Combine(AppContext.BaseDirectory, "MKCData");
             }
         }
 

@@ -1,4 +1,4 @@
-namespace MSLX.SDK.IServices;
+namespace MKC.SDK.IServices;
 
 public interface IFrpProcessService
 {

@@ -1,4 +1,4 @@
-name: 推送 MSLX.SDK Dev
+name: 推送 MKC.SDK Dev
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-and-publish-dev:
     runs-on: ubuntu-latest
-    name: 构建并发布 MSLX.SDK Dev
+    name: 构建并发布 MKC.SDK Dev
 
     steps:
       - name: 签出代码
@@ -33,7 +33,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          VERSION_RAW=$(grep -oP '(?<=<Version>)[^<]+' MSLX.SDK/MSLX.SDK.csproj || true)
+          VERSION_RAW=$(grep -oP '(?<=<Version>)[^<]+' MKC.SDK/MKC.SDK.csproj || true)
           if [[ "$VERSION_RAW" =~ \$\((.*)\) ]]; then
             PROP_NAME="${BASH_REMATCH[1]}"
             BASE_VERSION=$(grep -oP "(?<=<${PROP_NAME}>)[^<]+" Version.props || true)
@@ -51,11 +51,11 @@ jobs:
 
       - name: 构建 SDK
         run: |
-          dotnet restore MSLX.SDK/MSLX.SDK.csproj
-          dotnet build MSLX.SDK/MSLX.SDK.csproj -c Release --no-restore
+          dotnet restore MKC.SDK/MKC.SDK.csproj
+          dotnet build MKC.SDK/MKC.SDK.csproj -c Release --no-restore
 
       - name: 打包 SDK
-        run: dotnet pack MSLX.SDK/MSLX.SDK.csproj -c Release --no-build -o ./out /p:PackageVersion=${{ env.PACKAGE_VERSION }}
+        run: dotnet pack MKC.SDK/MKC.SDK.csproj -c Release --no-build -o ./out /p:PackageVersion=${{ env.PACKAGE_VERSION }}
 
       - name: NuGet 登录 (OIDC)
         id: login

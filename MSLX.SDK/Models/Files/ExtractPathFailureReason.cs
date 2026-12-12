@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Models.Files;
+namespace MKC.SDK.Models.Files;
 
 /// <summary>
 /// 归档文件条目解压安全校验失败原因

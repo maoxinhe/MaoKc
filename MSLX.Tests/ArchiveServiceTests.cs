@@ -1,11 +1,11 @@
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models.Files;
 using Xunit;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class ArchiveServiceTests : IDisposable
 {
@@ -14,7 +14,7 @@ public class ArchiveServiceTests : IDisposable
 
     public ArchiveServiceTests()
     {
-        _tempDir = Path.Combine(Path.GetTempPath(), "MSLX_ArchiveTests_" + Guid.NewGuid().ToString("N"));
+        _tempDir = Path.Combine(Path.GetTempPath(), "MKC_ArchiveTests_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
         _archiveService = new ArchiveService(NullLogger<ArchiveService>.Instance);
     }
@@ -44,7 +44,7 @@ public class ArchiveServiceTests : IDisposable
         string file2 = Path.Combine(srcDir, "sub", "world.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(file2)!);
 
-        await File.WriteAllTextAsync(file1, "Hello MSLX Archive!", Encoding.UTF8);
+        await File.WriteAllTextAsync(file1, "Hello MKC Archive!", Encoding.UTF8);
         await File.WriteAllTextAsync(file2, "Sub folder content", Encoding.UTF8);
 
         var filesToCompress = new Dictionary<string, string>
@@ -73,14 +73,14 @@ public class ArchiveServiceTests : IDisposable
         string content1 = await File.ReadAllTextAsync(extractedFile1, Encoding.UTF8);
         string content2 = await File.ReadAllTextAsync(extractedFile2, Encoding.UTF8);
 
-        Assert.Equal("Hello MSLX Archive!", content1);
+        Assert.Equal("Hello MKC Archive!", content1);
         Assert.Equal("Sub folder content", content2);
     }
 
     [Fact]
     public async Task Decompress_TarXz_Success()
     {
-        string sampleTarXz = "/tmp/test_mslx.tar.xz";
+        string sampleTarXz = "/tmp/test_mkc.tar.xz";
         if (!File.Exists(sampleTarXz)) return;
 
         string extractDir = Path.Combine(_tempDir, "extracted_tar_xz");

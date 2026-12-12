@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace MSLX.Daemon.Utils.BackgroundTasks;
+namespace MKC.Daemon.Utils.BackgroundTasks;
 
 /// <summary>
 /// 跟踪正在执行的创建任务，支持按 serverId 取消

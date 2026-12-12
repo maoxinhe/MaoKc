@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
-using MSLX.SDK.Models.Tasks;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
+using MKC.SDK.Models.Tasks;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/instance/settings")]
 [ApiController]
@@ -134,7 +134,7 @@ public class InstanceSettingsController : ControllerBase
             var (bgTask, _) = _taskManager.CreateTask(
                 userId, 
                 id, 
-                MSLX.SDK.Models.Files.TaskType.UpdateServer, 
+                MKC.SDK.Models.Files.TaskType.UpdateServer, 
                 $"更新实例 {server.Name}", 
                 request.Core ?? server.Core
             );
@@ -239,12 +239,12 @@ public class InstanceSettingsController : ControllerBase
     // 下崽吗～
     private bool IsJavaNeedDownload(string javaConfig)
     {
-        // 不是MSLX协议的 就不管了 写错了自己的问题嗷
-        if (string.IsNullOrEmpty(javaConfig) || !javaConfig.StartsWith("MSLX://Java/"))
+        // 不是MKC协议的 就不管了 写错了自己的问题嗷
+        if (string.IsNullOrEmpty(javaConfig) || !javaConfig.StartsWith("MKC://Java/"))
             return false;
 
         // 解析版本
-        string version = javaConfig.Replace("MSLX://Java/", "");
+        string version = javaConfig.Replace("MKC://Java/", "");
         string javaBaseDir = Path.Combine(IConfigBase.GetAppDataPath(), "Tools", "Java");
         string javaExec = PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java";
 

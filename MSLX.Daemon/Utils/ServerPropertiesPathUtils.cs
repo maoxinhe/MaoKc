@@ -1,6 +1,6 @@
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public static class ServerPropertiesPathUtils
 {

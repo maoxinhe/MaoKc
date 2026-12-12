@@ -6,7 +6,7 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils;
+namespace MKC.Desktop.Utils;
 
 /// <summary>
 /// 为 macOS .app 提供 DMG 自动安装能力。
@@ -35,7 +35,7 @@ internal sealed class MacAppSparkleUpdater : SparkleUpdater
             string targetParentDirectory = Directory.GetParent(targetAppPath)?.FullName
                 ?? throw new InvalidOperationException("无法确定应用安装目录。");
             bool requiresAdministrator = !CanWriteToDirectory(targetParentDirectory);
-            string workDirectory = Path.Combine(Path.GetTempPath(), $"mslx-update-{Guid.NewGuid():N}");
+            string workDirectory = Path.Combine(Path.GetTempPath(), $"mkc-update-{Guid.NewGuid():N}");
             string scriptPath = Path.Combine(workDirectory, "install-update.sh");
             string readyFilePath = Path.Combine(workDirectory, "installer-ready");
             string logFilePath = Path.Combine(workDirectory, "install.log");
@@ -237,7 +237,7 @@ internal sealed class MacAppSparkleUpdater : SparkleUpdater
 
         if (appBundlePath.StartsWith("/Volumes/", StringComparison.Ordinal))
         {
-            return "/Applications/MSLX.app";
+            return "/Applications/MKC.app";
         }
 
         return appBundlePath;
@@ -248,7 +248,7 @@ internal sealed class MacAppSparkleUpdater : SparkleUpdater
         try
         {
             Directory.CreateDirectory(directoryPath);
-            string probePath = Path.Combine(directoryPath, $".mslx-write-test-{Guid.NewGuid():N}");
+            string probePath = Path.Combine(directoryPath, $".mkc-write-test-{Guid.NewGuid():N}");
             using (File.Create(probePath))
             {
             }
@@ -330,15 +330,15 @@ internal sealed class MacAppSparkleUpdater : SparkleUpdater
         script.AppendLine("/bin/mkdir -p \"$MOUNT_DIR\" || fail \"无法创建 DMG 挂载目录。\"");
         script.AppendLine("/usr/bin/hdiutil attach \"$DMG_PATH\" -nobrowse -readonly -mountpoint \"$MOUNT_DIR\" || fail \"无法挂载更新 DMG。\"");
         script.AppendLine("MOUNTED=1");
-        script.AppendLine("SOURCE_APP=\"$MOUNT_DIR/MSLX.app\"");
-        script.AppendLine("[ -d \"$SOURCE_APP\" ] || fail \"DMG 中未找到 MSLX.app。\"");
-        script.AppendLine("/usr/bin/codesign --verify --deep --strict \"$SOURCE_APP\" || fail \"新版 MSLX.app 签名验证失败。\"");
+        script.AppendLine("SOURCE_APP=\"$MOUNT_DIR/MKC.app\"");
+        script.AppendLine("[ -d \"$SOURCE_APP\" ] || fail \"DMG 中未找到 MKC.app。\"");
+        script.AppendLine("/usr/bin/codesign --verify --deep --strict \"$SOURCE_APP\" || fail \"新版 MKC.app 签名验证失败。\"");
         script.AppendLine("/bin/rm -rf \"$STAGING_APP\" \"$BACKUP_APP\"");
-        script.AppendLine("/usr/bin/ditto \"$SOURCE_APP\" \"$STAGING_APP\" || fail \"无法复制新版 MSLX.app。\"");
+        script.AppendLine("/usr/bin/ditto \"$SOURCE_APP\" \"$STAGING_APP\" || fail \"无法复制新版 MKC.app。\"");
         script.AppendLine("if [ -e \"$TARGET_APP\" ]; then");
-        script.AppendLine("  /bin/mv \"$TARGET_APP\" \"$BACKUP_APP\" || fail \"无法备份当前 MSLX.app。\"");
+        script.AppendLine("  /bin/mv \"$TARGET_APP\" \"$BACKUP_APP\" || fail \"无法备份当前 MKC.app。\"");
         script.AppendLine("fi");
-        script.AppendLine("/bin/mv \"$STAGING_APP\" \"$TARGET_APP\" || fail \"无法启用新版 MSLX.app。\"");
+        script.AppendLine("/bin/mv \"$STAGING_APP\" \"$TARGET_APP\" || fail \"无法启用新版 MKC.app。\"");
         script.AppendLine("/bin/rm -rf \"$BACKUP_APP\"");
         script.AppendLine("/usr/bin/hdiutil detach \"$MOUNT_DIR\" -force || true");
         script.AppendLine("MOUNTED=0");

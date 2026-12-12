@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Instance;
+namespace MKC.SDK.Models.Instance;
 
 public class UpdateServerRequest : IValidatableObject
 {
@@ -43,7 +43,7 @@ public class UpdateServerRequest : IValidatableObject
     [Range(5, int.MaxValue, ErrorMessage = "备份间隔必须大于 5")]
     public int BackupDelay { get; set; } = 10;
 
-    public string BackupPath { get; set; } = "MSLX://Backup/Instance";
+    public string BackupPath { get; set; } = "MKC://Backup/Instance";
     public bool AllowOriginASCIIColors { get; set; } = true;
     public bool EnablePty { get; set; } = false;
     public bool MonitorPlayers { get; set; } = true;
@@ -77,9 +77,9 @@ public class UpdateServerRequest : IValidatableObject
     public string RconMode { get; set; } = "off";
 
     // ====== Docker 相关配置参数 ======
-    public string DockerImage { get; set; } = "MSLX://DockerImage/Java/25";
+    public string DockerImage { get; set; } = "MKC://DockerImage/Java/25";
 
-    public string DockerWorkingDir { get; set; } = "/mslx-data";
+    public string DockerWorkingDir { get; set; } = "/mkc-data";
 
     // 允许为空，若不为空则粗略匹配 路径:路径 的挂载格式
     [RegularExpression(@"^([^:]+:[^:]+)(,[^:]+:[^:]+)*$", ErrorMessage = "挂载目录 (DockerVolumes) 格式不正确，应为 '/宿主机路径:/容器内路径'，多个用逗号隔开")]
@@ -122,7 +122,7 @@ public class UpdateServerRequest : IValidatableObject
 
     public string? DockerExtraArgs { get; set; }
 
-    public string? DockerExtraHosts { get; set; } // 格式: host.mslx.internal:host-gateway
+    public string? DockerExtraHosts { get; set; } // 格式: host.mkc.internal:host-gateway
 
     public DateTime? ExpireTime { get; set; }
 

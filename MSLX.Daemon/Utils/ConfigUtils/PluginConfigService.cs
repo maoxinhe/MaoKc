@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils;
+namespace MKC.Daemon.Utils.ConfigUtils;
 
 /// <summary>
 /// 为每个插件提供独立的带缓存和读写锁的配置服务

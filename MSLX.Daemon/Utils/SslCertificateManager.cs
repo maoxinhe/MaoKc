@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
-namespace MSLX.Daemon.Utils
+namespace MKC.Daemon.Utils
 {
     public static class SslCertificateManager
     {
@@ -118,7 +118,7 @@ namespace MSLX.Daemon.Utils
             using var rsa = RSA.Create(2048);
             var dnBuilder = new X500DistinguishedNameBuilder();
             
-            dnBuilder.AddCommonName("MSLX Emergency Temporary Certificate");
+            dnBuilder.AddCommonName("MKC Emergency Temporary Certificate");
             
             dnBuilder.AddOrganizationName("净善宫");
             dnBuilder.AddOrganizationalUnitName("纳西妲最可爱啦!");

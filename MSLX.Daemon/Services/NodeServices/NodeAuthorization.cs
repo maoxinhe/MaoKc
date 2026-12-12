@@ -5,10 +5,10 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.NodeServices;
+namespace MKC.Daemon.Services.NodeServices;
 
 /// <summary>子节点授权服务</summary>
 public sealed class NodeAuthorization(IMemoryCache cache)

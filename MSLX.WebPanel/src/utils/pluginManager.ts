@@ -127,7 +127,7 @@ function install(configs: Array<{ id: string; name?: string; config: any }>, nod
     } catch (error) {
       pluginRemovers.forEach(remove => remove());
       failed.push(name || id);
-      console.error(`[MSLX Plugin] 插件 ${name || id} 注册失败:`, error);
+      console.error(`[MKC Plugin] 插件 ${name || id} 注册失败:`, error);
     }
   }
   permission.routers = [...permission.routers];
@@ -184,7 +184,7 @@ export async function loadAllPlugins(nodeId = getPageNodeId(), force = false): P
             return { id: plugin.id, name: plugin.name || plugin.id, config: module.pluginConfig };
           } catch (error) {
             failedLoad.push(plugin.name || plugin.id);
-            console.error(`[MSLX Plugin] 插件 ${plugin.name || plugin.id} 加载失败:`, error);
+            console.error(`[MKC Plugin] 插件 ${plugin.name || plugin.id} 加载失败:`, error);
             return null;
           }
         }));

@@ -1,15 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-			 xmlns:local="using:MSLX.Desktop.Views.CreateInstance"
-			 xmlns:models="clr-namespace:MSLX.Desktop.Models;assembly=MSLX-Desktop"
-			 xmlns:sdkInstance="clr-namespace:MSLX.SDK.Models.Instance;assembly=MSLX.SDK"
+			 xmlns:local="using:MKC.Desktop.Views.CreateInstance"
+			 xmlns:models="clr-namespace:MKC.Desktop.Models;assembly=MKC-Desktop"
+			 xmlns:sdkInstance="clr-namespace:MKC.SDK.Models.Instance;assembly=MKC.SDK"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
 			 xmlns:sukitheme="clr-namespace:SukiUI.Theme;assembly=SukiUI"
 			 xmlns:micon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
 			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-			 x:Class="MSLX.Desktop.Views.CreateInstance.CreateMCServer">
+			 x:Class="MKC.Desktop.Views.CreateInstance.CreateMCServer">
 	<suki:GlassCard Margin="10">
 		<Grid RowDefinitions="auto,*,auto">
 			<TextBlock Text="创建服务器实例" Classes="h3"/>

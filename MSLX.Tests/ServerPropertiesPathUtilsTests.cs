@@ -1,8 +1,8 @@
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class ServerPropertiesPathUtilsTests
 {

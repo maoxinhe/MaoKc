@@ -186,8 +186,8 @@ const startSignalR = async () => {
 
   hubConnection.on('ReceiveLog', (message: string) => {
     term?.writeln(colorizeLog(message));
-    // 包含MSLX的信息应当检查隧道状态
-    if (message.includes('[MSLX]')) {
+    // 包含MKC的信息应当检查隧道状态
+    if (message.includes('[MKC]')) {
       setTimeout(() => {
         emit('update');
       }, 2000);

@@ -5,7 +5,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using System;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     public class SmoothScrollBehavior
     {

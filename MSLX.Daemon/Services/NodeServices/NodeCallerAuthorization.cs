@@ -1,11 +1,11 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Services.NodeServices;
+namespace MKC.Daemon.Services.NodeServices;
 
 public static class NodeCallerAuthorization
 {
@@ -75,7 +75,7 @@ public static class NodeCallerAuthorization
     private static string Fingerprint(string source, string userId, string apiKey, string? nodeId = null) =>
         Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(IConfigBase.JwtSecret),
             Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(new[]
-                { nodeId == null ? "MSLX.ApiKey.Caller.v1" : "MSLX.ApiKey.Node.v1", source, userId, nodeId, apiKey }))));
+                { nodeId == null ? "MKC.ApiKey.Caller.v1" : "MKC.ApiKey.Node.v1", source, userId, nodeId, apiKey }))));
 
     private static bool Matches(string? proof, string expected)
     {

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using MSLX.SDK.Utils;
+using MKC.SDK.Utils;
 
-namespace MSLX.SDK.Attributes;
+namespace MKC.SDK.Attributes;
 
 public class SsrfSafeUrlAttribute : ValidationAttribute
 {

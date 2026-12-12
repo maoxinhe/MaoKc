@@ -1,13 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Node;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Controllers.NodesControllers
+namespace MKC.Daemon.Controllers.NodesControllers
 {
     [ApiController]
     [Route("api/node")]

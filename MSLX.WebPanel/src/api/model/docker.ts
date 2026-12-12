@@ -26,7 +26,7 @@ export interface DockerImageModel {
   sizeBytes?: number;
   createdAt: string;
   isDangling: boolean;
-  isMslxRuntime: boolean;
+  isMkcRuntime: boolean;
   usedBy: DockerImageUsageModel[];
 }
 

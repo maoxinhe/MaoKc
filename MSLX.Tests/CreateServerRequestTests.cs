@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public sealed class CreateServerRequestTests
 {

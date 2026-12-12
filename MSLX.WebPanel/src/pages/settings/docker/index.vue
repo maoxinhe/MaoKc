@@ -61,7 +61,7 @@ const unavailableTip = computed(() => {
     case 'sockNotMounted':
       return {
         title: '容器内未挂载 Docker 通信管道',
-        desc: 'Maio KC 运行在容器中，需要挂载 /var/run/docker.sock:/var/run/docker.sock 后重启容器。详见文档：https://mslx.mslmc.cn/docs/install/docker/',
+        desc: 'Maio KC 运行在容器中，需要挂载 /var/run/docker.sock:/var/run/docker.sock 后重启容器。详见文档：https://mkc.camzy.demo/docs/install/docker/',
       };
     case 'permissionDenied':
       return {
@@ -462,11 +462,11 @@ onMounted(async () => {
             <span v-else class="text-sm font-medium font-mono truncate" :title="row.reference">{{
               row.reference
             }}</span>
-            <t-tag v-if="row.isMslxRuntime" theme="primary" variant="light" size="small" class="shrink-0"
+            <t-tag v-if="row.isMkcRuntime" theme="primary" variant="light" size="small" class="shrink-0"
               >内置运行时</t-tag
             >
             <t-tag
-              v-if="row.reference === 'docker.mslmc.cn/xiaoyululu/mslx-runtime:network-tool'"
+              v-if="row.reference === 'registry.mkc.camzy.demo/mkc/mkc-runtime:network-tool'"
               theme="success"
               variant="light"
               size="small"

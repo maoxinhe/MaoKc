@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK;
-using MSLX.SDK.Models.Plugins;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK;
+using MKC.SDK.Models.Plugins;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.PluginsService;
+namespace MKC.Daemon.Services.PluginsService;
 
 public sealed class PluginManifest
 {

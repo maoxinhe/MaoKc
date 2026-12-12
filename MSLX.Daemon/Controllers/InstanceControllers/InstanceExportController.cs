@@ -3,16 +3,16 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/instance")]
 [ApiController]
@@ -37,15 +37,15 @@ public class InstanceExportController : ControllerBase
         if (!IConfigBase.UserList.HasResourcePermission(User?.FindFirst("UserId")?.Value ?? "", "server", (int)id))
             return NotFound(ApiResponseService.NotFound());
 
-        var mslxPacksDir = Path.Combine(server.Base, "mslx-packs");
-        if (!Directory.Exists(mslxPacksDir)) Directory.CreateDirectory(mslxPacksDir);
+        var mkcPacksDir = Path.Combine(server.Base, "mkc-packs");
+        if (!Directory.Exists(mkcPacksDir)) Directory.CreateDirectory(mkcPacksDir);
 
         var timestamp = DateTime.Now.ToString("yyyy-MMdd-HHmm");
         var safeName = string.Join("_", server.Name.Split(Path.GetInvalidFileNameChars()));
-        var exportPath = Path.Combine(mslxPacksDir, $"mslx-pack-{safeName}-{timestamp}-{Guid.NewGuid():N}.zip");
+        var exportPath = Path.Combine(mkcPacksDir, $"mkc-pack-{safeName}-{timestamp}-{Guid.NewGuid():N}.zip");
         
         var userId = User?.FindFirst("UserId")?.Value ?? "";
-        var (taskItem, cancellationToken) = _taskManager.CreateTask(userId, id, MSLX.SDK.Models.Files.TaskType.Export, $"打包服务端 {server.Name}", Path.GetFileName(exportPath));
+        var (taskItem, cancellationToken) = _taskManager.CreateTask(userId, id, MKC.SDK.Models.Files.TaskType.Export, $"打包服务端 {server.Name}", Path.GetFileName(exportPath));
         var taskId = taskItem.Id;
 
         _ = Task.Run(async () =>
@@ -59,7 +59,7 @@ public class InstanceExportController : ControllerBase
                 _taskManager.SetSuccess(taskId, "打包完成！");
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested ||
-                                                     taskItem.State == MSLX.SDK.Models.Files.TaskState.Canceled)
+                                                     taskItem.State == MKC.SDK.Models.Files.TaskState.Canceled)
             {
                 // 取消接口已更新任务状态。
             }
@@ -123,7 +123,7 @@ public class InstanceExportController : ControllerBase
             processed++;
 
             var relativePath = Path.GetRelativePath(server.Base, file).Replace(Path.DirectorySeparatorChar, '/');
-            if (relativePath.StartsWith("mslx-packs/", StringComparison.OrdinalIgnoreCase) ||
+            if (relativePath.StartsWith("mkc-packs/", StringComparison.OrdinalIgnoreCase) ||
                 relativePath.Equals(ServerPackArchive.MetadataFileName, StringComparison.OrdinalIgnoreCase) ||
                 excludes.Any(exclude => relativePath.Equals(exclude, StringComparison.OrdinalIgnoreCase) ||
                                         relativePath.StartsWith(exclude + "/", StringComparison.OrdinalIgnoreCase)))
@@ -153,7 +153,7 @@ public class InstanceExportController : ControllerBase
 
     private async Task<string?> ResolveJavaVersionAsync(McServerInfo.ServerInfo server)
     {
-        const string managedJavaPrefix = "MSLX://Java/";
+        const string managedJavaPrefix = "MKC://Java/";
         var java = server.Java;
         if (string.IsNullOrWhiteSpace(java) || java == "none") return null;
         if (java.StartsWith(managedJavaPrefix, StringComparison.OrdinalIgnoreCase))

@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using MSLX.Desktop.Services;
+using MKC.Desktop.Services;
 
-namespace MSLX.Desktop.Models;
+namespace MKC.Desktop.Models;
 
 public partial class TunnelModel : ObservableObject
 {

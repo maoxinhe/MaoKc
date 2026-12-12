@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
-using MSLX.SDK.Models.Tasks;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
+using MKC.SDK.Models.Tasks;
 
-namespace MSLX.Daemon.Services.DeployServerService;
+namespace MKC.Daemon.Services.DeployServerService;
 
 public class ServerCreationService : BackgroundService
 {
@@ -45,7 +45,7 @@ public class ServerCreationService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("[MSLX-Service] 服务器创建后台服务已启动。");
+        _logger.LogInformation("[MKC-Service] 服务器创建后台服务已启动。");
 
         try
         {
@@ -77,11 +77,11 @@ public class ServerCreationService : BackgroundService
         }
         catch (OperationCanceledException)
         {
-            _logger.LogInformation("[MSLX-Service] 收到停止信号，后台服务正在停止...");
+            _logger.LogInformation("[MKC-Service] 收到停止信号，后台服务正在停止...");
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "[MSLX-Service] 后台服务发生致命错误。");
+            _logger.LogCritical(ex, "[MKC-Service] 后台服务发生致命错误。");
         }
     }
 
@@ -123,7 +123,7 @@ public class ServerCreationService : BackgroundService
             MonitorPlayers = request.java != "none",
             OutputEncoding = (PlatFormServices.GetOs() == "Windows" && (!request.java?.Contains("docker") ?? false)) ? "gbk" : "utf-8",
             FileEncoding = (PlatFormServices.GetOs() == "Windows" && (!request.java?.Contains("docker") ?? false)) ? "gbk" : "utf-8",
-            DockerImage = request.DockerImage ?? "MSLX://DockerImage/Java/25",
+            DockerImage = request.DockerImage ?? "MKC://DockerImage/Java/25",
             DockerPorts = request.DockerPorts,
             DockerNetworkMode = request.DockerPorts == "0" ? "host" : "bridge"
         };
@@ -212,17 +212,17 @@ public class ServerCreationService : BackgroundService
             if (isDockerMode && !string.IsNullOrWhiteSpace(server.DockerImage))
             {
                 string realImageName = server.DockerImage;
-                if (server.DockerImage.StartsWith("MSLX://DockerImage/Java/", StringComparison.OrdinalIgnoreCase))
+                if (server.DockerImage.StartsWith("MKC://DockerImage/Java/", StringComparison.OrdinalIgnoreCase))
                 {
-                    var tag = server.DockerImage.Replace("MSLX://DockerImage/Java/", "").Trim();
-                    realImageName = $"docker.mslmc.cn/xiaoyululu/mslx-runtime:java{tag}";
+                    var tag = server.DockerImage.Replace("MKC://DockerImage/Java/", "").Trim();
+                    realImageName = $"registry.mkc.camzy.demo/mkc/mkc-runtime:java{tag}";
                 }
 
                 await progressReporter($"正在检测并下载镜像 [{realImageName.Replace("docker.mslmc.cn/xiaoyululu/", "")}]，请耐心等待...", 10);
 
                 await _deploymentService.PullImageIfNeededAsync(serverIdStr, realImageName, progressReporter);
                 ct.ThrowIfCancellationRequested();
-                await _deploymentService.PullImageIfNeededAsync(serverIdStr, "docker.mslmc.cn/xiaoyululu/mslx-runtime:network-tool", progressReporter);
+                await _deploymentService.PullImageIfNeededAsync(serverIdStr, "registry.mkc.camzy.demo/mkc/mkc-runtime:network-tool", progressReporter);
 
                 _logger.LogInformation("服务器 {ServerId} 底层 Docker 运行镜像已成功拉取就绪。", serverId);
             }

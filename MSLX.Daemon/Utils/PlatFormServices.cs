@@ -5,12 +5,12 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public class PlatFormServices
 {
-    private const string HomebrewFormulaName = "mslx-daemon";
-    private const string DaemonExecutableName = "MSLX-Daemon";
+    private const string HomebrewFormulaName = "mkc-daemon";
+    private const string DaemonExecutableName = "MKC-Daemon";
 
     public static string GetOs()
     {
@@ -82,7 +82,7 @@ public class PlatFormServices
         var versionRoot = GetHomebrewVersionRoot(architecture, version);
         return versionRoot == null
             ? null
-            : Path.Combine(versionRoot, "bin", "mslx");
+            : Path.Combine(versionRoot, "bin", "mkc");
     }
 
     public static string? GetHomebrewBrewPath(Architecture architecture)

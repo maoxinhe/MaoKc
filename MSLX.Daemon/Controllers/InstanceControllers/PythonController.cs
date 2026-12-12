@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/python")]
 [ApiController]

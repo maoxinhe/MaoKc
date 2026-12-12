@@ -1,4 +1,4 @@
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -8,7 +8,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils.API
+namespace MKC.Desktop.Utils.API
 {
     internal class DaemonAPIService
     {
@@ -31,7 +31,7 @@ namespace MSLX.Desktop.Utils.API
                 url + path,
                 queryParameters,
                 headers => headers.Add("x-api-key", ConfigStore.DaemonApiKey),
-                UAManager.UAType.MSLX,
+                UAManager.UAType.MKC,
                 cancellationToken: cancellationToken);
         }
 
@@ -122,7 +122,7 @@ namespace MSLX.Desktop.Utils.API
                 contentType,
                 postData,
                 headers => headers.Add("x-api-key", ConfigStore.DaemonApiKey),
-                UAManager.UAType.MSLX);
+                UAManager.UAType.MKC);
         }
 
         /// <summary>
@@ -141,7 +141,7 @@ namespace MSLX.Desktop.Utils.API
             request.Version = System.Net.HttpVersion.Version20;
             request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
             request.Headers.TryAddWithoutValidation("x-api-key", ConfigStore.DaemonApiKey);
-            request.Headers.TryAddWithoutValidation("User-Agent", UAManager.GetUA(UAManager.UAType.MSLX));
+            request.Headers.TryAddWithoutValidation("User-Agent", UAManager.GetUA(UAManager.UAType.MKC));
             request.Content = content;
 
             try

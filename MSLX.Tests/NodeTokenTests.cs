@@ -1,17 +1,17 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Node;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Middleware;
-using MSLX.Daemon.Services.NodeServices;
+using MKC.Daemon.Middleware;
+using MKC.Daemon.Services.NodeServices;
 using System.Net;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public class NodeTokenTests
@@ -28,8 +28,8 @@ public class NodeTokenTests
         {
             IConfigBase.MasterNodes = masters;
             masters.AddOrUpdateMaster(new MasterNodeInfo { MasterId = "legacy-repair-test", CommsKey = "legacy-comms-proof" });
-            var controller = new MSLX.Daemon.Controllers.NodesControllers.SlaveNodeController(
-                NullLogger<MSLX.Daemon.Controllers.NodesControllers.SlaveNodeController>.Instance);
+            var controller = new MKC.Daemon.Controllers.NodesControllers.SlaveNodeController(
+                NullLogger<MKC.Daemon.Controllers.NodesControllers.SlaveNodeController>.Instance);
             var update = new UpdateLinkRequest { NodeId = "preserved-node", CommsKey = "legacy-comms-proof", MasterUrl = "http://master.test" };
             Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(controller.UpdateLink(update));
             Assert.NotNull(masters.GetMasterById("preserved-node"));

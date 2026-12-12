@@ -2,10 +2,10 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class JavaDeploymentTests
 {
@@ -26,7 +26,7 @@ public class JavaDeploymentTests
     [Fact]
     public async Task ExtractJavaSmartAsync_ExtractsMacArm64ZipAndPrefersJdkRootOverJre()
     {
-        string tempRoot = Path.Combine(Path.GetTempPath(), $"mslx-jdk-test-{Guid.NewGuid():N}");
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"mkc-jdk-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempRoot);
         string archivePath = Path.Combine(tempRoot, "8.zip");
         string javaExec = PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java";
@@ -92,7 +92,7 @@ public class JavaDeploymentTests
     [Fact]
     public async Task ExtractJavaSmartAsync_DetectsZipByMagicEvenWithTarGzExtension()
     {
-        string tempRoot = Path.Combine(Path.GetTempPath(), $"mslx-jdk-magic-test-{Guid.NewGuid():N}");
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"mkc-jdk-magic-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempRoot);
         string archivePath = Path.Combine(tempRoot, "8.tar.gz");
         string javaExec = PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java";
@@ -123,7 +123,7 @@ public class JavaDeploymentTests
     [Fact]
     public async Task ExtractJavaSmartAsync_ExtractsTarGzArchive()
     {
-        string tempRoot = Path.Combine(Path.GetTempPath(), $"mslx-jdk-targz-test-{Guid.NewGuid():N}");
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"mkc-jdk-targz-test-{Guid.NewGuid():N}");
         string srcDir = Path.Combine(tempRoot, "src", "jdk-17", "Contents", "Home", "bin");
         Directory.CreateDirectory(srcDir);
         string archivePath = Path.Combine(tempRoot, "17.tar.gz");

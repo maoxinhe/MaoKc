@@ -1,13 +1,13 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.NodesControllers;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Controllers.NodesControllers;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models.Node;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public class NodeLifecycleTests

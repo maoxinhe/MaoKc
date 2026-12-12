@@ -4,10 +4,10 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Resources;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Resources;
 
-namespace MSLX.Daemon.Services.ResourceServices
+namespace MKC.Daemon.Services.ResourceServices
 {
     public class ModrinthService : IResourceProvider
     {
@@ -93,7 +93,7 @@ namespace MSLX.Daemon.Services.ResourceServices
             urlBuilder.Append($"offset={filter.Offset}&limit={filter.Limit}");
 
             using var request = new HttpRequestMessage(HttpMethod.Get, urlBuilder.ToString());
-            request.Headers.Add("User-Agent", "MSLTeam/MSLX");
+            request.Headers.Add("User-Agent", "MSLTeam/MKC");
 
             var response = await _httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();
@@ -155,7 +155,7 @@ namespace MSLX.Daemon.Services.ResourceServices
         {
             var baseUrl = useMirror ? $"https://mod.mcimirror.top/modrinth/v2/project/{id}" : $"https://api.modrinth.com/v2/project/{id}";
             using var request = new HttpRequestMessage(HttpMethod.Get, baseUrl);
-            request.Headers.Add("User-Agent", "MSLTeam/MSLX");
+            request.Headers.Add("User-Agent", "MSLTeam/MKC");
 
             var response = await _httpClient.SendAsync(request);
             if (!response.IsSuccessStatusCode)
@@ -214,7 +214,7 @@ namespace MSLX.Daemon.Services.ResourceServices
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Get, urlBuilder.ToString());
-            request.Headers.Add("User-Agent", "MSLTeam/MSLX");
+            request.Headers.Add("User-Agent", "MSLTeam/MKC");
 
             var response = await _httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();

@@ -40,7 +40,7 @@ function getGitInfo() {
 
 function copyToBackend(sourcePath) {
   try {
-    const targetPath = path.resolve(__dirname, '../MSLX.Daemon/Frontend');
+    const targetPath = path.resolve(__dirname, '../MKC.Daemon/Frontend');
     const parentDir = path.dirname(targetPath);
 
     if (!fs.existsSync(parentDir)) {

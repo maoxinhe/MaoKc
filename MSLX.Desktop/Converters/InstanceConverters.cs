@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace MSLX.Desktop.Converters;
+namespace MKC.Desktop.Converters;
 
 /// <summary>
 /// 状态数字转颜色

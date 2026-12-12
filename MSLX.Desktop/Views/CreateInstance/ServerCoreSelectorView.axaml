@@ -4,10 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:micon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
-             xmlns:local="using:MSLX.Desktop.Views.CreateInstance"
+             xmlns:local="using:MKC.Desktop.Views.CreateInstance"
              mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="700"
              VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
-             x:Class="MSLX.Desktop.Views.CreateInstance.ServerCoreSelectorView">
+             x:Class="MKC.Desktop.Views.CreateInstance.ServerCoreSelectorView">
 
     <Grid RowDefinitions="Auto,*" Margin="5">
         <Grid Grid.Row="0" RowDefinitions="Auto,*">

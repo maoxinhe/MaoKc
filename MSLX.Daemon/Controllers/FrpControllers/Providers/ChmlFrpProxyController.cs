@@ -2,11 +2,11 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Controllers.FrpControllers.Providers;
+namespace MKC.Daemon.Controllers.FrpControllers.Providers;
 
 [ApiController]
 [Route("api/frp/chmlfrp")]

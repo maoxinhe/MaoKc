@@ -2,15 +2,15 @@ using System.Buffers;
 using System.IO.Compression;
 using System.Text;
 using ICSharpCode.SharpZipLib.Checksum;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 internal static class BackupArchive
 {
-    internal const string FilePattern = "mslx-backup_*.zip";
+    internal const string FilePattern = "mkc-backup_*.zip";
     internal static object CatalogLock { get; } = new();
 
     internal static StringComparison PathComparison =>
@@ -19,8 +19,8 @@ internal static class BackupArchive
     internal static string GetDirectory(McServerInfo.ServerInfo server) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(server.BackupPath switch
         {
-            "MSLX://Backup/Data" => Path.Combine(IConfigBase.GetAppDataPath(), "Backups", $"Backups_{server.Name}_{server.ID}"),
-            null or "" or "MSLX://Backup/Instance" => Path.Combine(server.Base, "mslx-backups"),
+            "MKC://Backup/Data" => Path.Combine(IConfigBase.GetAppDataPath(), "Backups", $"Backups_{server.Name}_{server.ID}"),
+            null or "" or "MKC://Backup/Instance" => Path.Combine(server.Base, "mkc-backups"),
             _ => server.BackupPath
         }));
 
@@ -45,7 +45,7 @@ internal static class BackupArchive
     {
         if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(['/', '\\', ':']) >= 0 ||
             name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-            !name.StartsWith("mslx-backup_", StringComparison.OrdinalIgnoreCase) ||
+            !name.StartsWith("mkc-backup_", StringComparison.OrdinalIgnoreCase) ||
             !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("备份文件名无效");
 

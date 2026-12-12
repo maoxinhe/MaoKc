@@ -1,12 +1,12 @@
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models.Node;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public class NodeModeTests : IDisposable

@@ -1,10 +1,10 @@
 using System.Net;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.NodeServices;
+namespace MKC.Daemon.Services.NodeServices;
 
 public static class NodeModeService
 {

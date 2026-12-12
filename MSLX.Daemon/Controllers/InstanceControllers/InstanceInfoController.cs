@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
 using Newtonsoft.Json.Linq;
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/instance")]
 [ApiController]

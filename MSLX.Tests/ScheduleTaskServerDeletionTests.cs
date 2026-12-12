@@ -1,9 +1,9 @@
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 /// <summary>
 /// 验证删除服务器时联动删除定时任务（Issue #271）。

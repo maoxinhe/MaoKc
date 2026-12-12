@@ -1,7 +1,7 @@
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils;
+namespace MKC.Daemon.Utils.ConfigUtils;
 
 public class UserListConfig : IDisposable
 {
@@ -25,16 +25,16 @@ public class UserListConfig : IDisposable
             var defaultPassword = StringServices.GenerateRandomString(16);
             CreateUser(new UserInfo
             {
-                Username = "mslx",
+                Username = "mkc",
                 Name = "Maio KC 用户",
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(defaultPassword),
                 Role = "admin",
                 ApiKey = StringServices.GenerateRandomString(32),
                 Avatar = "https://www.mslmc.cn/logo.png"
             });
-            _logger.LogInformation($"已初始化默认管理员用户: mslx / {defaultPassword}");
-            _logger.LogInformation($"账号: mslx \n密码: {defaultPassword}");
-            ExportDefaultCredentialsFile("mslx", defaultPassword);
+            _logger.LogInformation($"已初始化默认管理员用户: mkc / {defaultPassword}");
+            _logger.LogInformation($"账号: mkc \n密码: {defaultPassword}");
+            ExportDefaultCredentialsFile("mkc", defaultPassword);
         }
     }
 
@@ -47,7 +47,7 @@ public class UserListConfig : IDisposable
 
         var openOnLaunch = (bool?)config["openWebConsoleOnLaunch"] ?? true;
         bool isEmbeddedDaemon = string.Equals(
-            Environment.GetEnvironmentVariable("MSLX_EMBEDDED_DAEMON"),
+            Environment.GetEnvironmentVariable("MKC_EMBEDDED_DAEMON"),
             "true",
             StringComparison.OrdinalIgnoreCase);
         var rawHost = isEmbeddedDaemon
@@ -95,7 +95,7 @@ public class UserListConfig : IDisposable
 
             var txtPath = Path.Combine(IConfigBase.GetAppDataPath(), "默认账户信息.txt");
             var content = $@"==================================================
-MSLX-Daemon 初始化成功 - 默认管理员凭据
+MKC-Daemon 初始化成功 - 默认管理员凭据
 ==================================================
 生成时间: {DateTime.Now:yyyy-MM-dd HH:mm:ss}
 
@@ -379,7 +379,7 @@ MSLX-Daemon 初始化成功 - 默认管理员凭据
             updatedUser.Authentication = current.Authentication;
             updatedUser.TokenVersion = Math.Max(current.TokenVersion +
                 ((current.PasswordHash != updatedUser.PasswordHash || current.Role != updatedUser.Role || resetTotp) ? 1 : 0), updatedUser.TokenVersion);
-            if (resetTotp) MSLX.Daemon.Services.AccountSecurityService.ClearTotp(updatedUser);
+            if (resetTotp) MKC.Daemon.Services.AccountSecurityService.ClearTotp(updatedUser);
             var next = (JArray)_userListCache.DeepClone();
             next.First(u => u["Id"]?.ToString() == updatedUser.Id).Replace(JObject.FromObject(updatedUser));
             SaveUsers(next);

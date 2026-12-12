@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Hosting.Server;
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils
+namespace MKC.Daemon.Utils.ConfigUtils
 {
     public class ServerListConfig : IDisposable
     {

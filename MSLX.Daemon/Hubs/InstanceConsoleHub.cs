@@ -1,12 +1,12 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
 
-namespace MSLX.Daemon.Hubs
+namespace MKC.Daemon.Hubs
 {
     [Authorize]
     public class InstanceConsoleHub : Hub

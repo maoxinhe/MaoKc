@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public class SystemMonitor
 {

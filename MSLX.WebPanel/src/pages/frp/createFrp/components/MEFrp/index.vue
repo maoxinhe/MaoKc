@@ -66,7 +66,7 @@ const openCaptchaPage = () => {
   const top = (window.screen.height - height) / 2;
 
   window.open(
-    'https://www.mefrp.com/3rdparty/captcha?client=MSLX',
+    'https://www.mefrp.com/3rdparty/captcha?client=MKC',
     'MEFrpCaptcha',
     `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`,
   );

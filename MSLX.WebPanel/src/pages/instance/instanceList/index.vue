@@ -85,7 +85,7 @@ const filteredInstanceList = computed(() => {
   });
 });
 
-const viewModeKey = 'mslx_instance_view_mode';
+const viewModeKey = 'mkc_instance_view_mode';
 const viewMode = ref(localStorage.getItem(viewModeKey) === 'category' ? 'category' : 'flat');
 const activeTagFilter = ref('all');
 const expandedGroupKey = ref('');

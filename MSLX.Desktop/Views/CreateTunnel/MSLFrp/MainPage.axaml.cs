@@ -1,10 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Interactivity;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
-using MSLX.Desktop.ViewModels.CreateTunnel.MSLFrp;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
+using MKC.Desktop.ViewModels.CreateTunnel.MSLFrp;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -13,9 +13,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Threading.Tasks;
-using static MSLX.Desktop.Models.MSLFrpModel;
+using static MKC.Desktop.Models.MSLFrpModel;
 
-namespace MSLX.Desktop.Views.CreateTunnel.MSLFrp;
+namespace MKC.Desktop.Views.CreateTunnel.MSLFrp;
 
 public partial class MainPage : UserControl
 {
@@ -67,7 +67,7 @@ public partial class MainPage : UserControl
     private async void OnInitialized(object? sender, EventArgs e)
     {
         // 设置默认值
-        CreateNameBox.Text = $"MSLX_{DateTime.Now:yyMMddHHmmss}";
+        CreateNameBox.Text = $"MKC_{DateTime.Now:yyMMddHHmmss}";
         CreateLocalIpBox.Text = "127.0.0.1";
         CreateLocalPortBox.Value = 25565;
         var random = new Random();

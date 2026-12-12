@@ -22,7 +22,7 @@ async function fetchAnnouncement() {
 
   try {
     const res = await request.get({
-      url: 'https://api.mslmc.cn/v4/software/notice?query=mslxNoticeMd',
+      url: 'https://api.mslmc.cn/v4/software/notice?query=mkcNoticeMd',
     });
 
     if (res) {

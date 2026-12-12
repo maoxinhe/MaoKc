@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
 
     #region 下载进度信息类 (可绑定)

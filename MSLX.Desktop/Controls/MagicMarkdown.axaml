@@ -6,7 +6,7 @@
 			 xmlns:ctxt="clr-namespace:ColorTextBlock.Avalonia;assembly=ColorTextBlock.Avalonia"
 			 xmlns:mdctl="clr-namespace:Markdown.Avalonia.Controls;assembly=Markdown.Avalonia"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="MSLX.Desktop.Controls.MagicMarkdown">
+             x:Class="MKC.Desktop.Controls.MagicMarkdown">
 	<UserControl.Resources>
 		<!-- 覆写 Markdown.Avalonia 样式到SukiUI的主题色 -->
 		<SolidColorBrush x:Key="MarkdownHyperlinkForeground" Color="{DynamicResource SukiPrimaryColor0}" />
@@ -16,7 +16,7 @@
 
   <markdown:MarkdownScrollViewer x:Name="MdViewer"
 											   Grid.Row="1"
-											   Classes="MSLXMarkdownStyle"
+											   Classes="MKCMarkdownStyle"
 											   MarkdownStyleName="None"
 											   Markdown="# 🎉 欢迎使用 Maio KC 开服器软件!" >
 					<markdown:MarkdownScrollViewer.Styles>
@@ -46,16 +46,16 @@
 							<Setter Property="Margin" Value="0,8,0,4"/>
 						</Style>
 
-						<Style Selector="markdown|MarkdownScrollViewer.MSLXMarkdownStyle ctxt|CHyperlink">
+						<Style Selector="markdown|MarkdownScrollViewer.MKCMarkdownStyle ctxt|CHyperlink">
 							<Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}"/>
 							<Setter Property="HoverForeground" Value="{DynamicResource SukiPrimaryColor}"/>
 							<Setter Property="IsUnderline" Value="False"/>
 						</Style>
-						<Style Selector="markdown|MarkdownScrollViewer.MSLXMarkdownStyle ctxt|CHyperlink:pointerover">
+						<Style Selector="markdown|MarkdownScrollViewer.MKCMarkdownStyle ctxt|CHyperlink:pointerover">
 							<Setter Property="IsUnderline" Value="True"/>
 							<Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}"/>
 						</Style>
-						<Style Selector="markdown|MarkdownScrollViewer.MSLXMarkdownStyle ctxt|CHyperlink:pressed">
+						<Style Selector="markdown|MarkdownScrollViewer.MKCMarkdownStyle ctxt|CHyperlink:pressed">
 							<Setter Property="IsUnderline" Value="True"/>
 							<Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}"/>
 						</Style>
@@ -72,7 +72,7 @@
 							<Setter Property="Opacity" Value="0.8"/>
 							<Setter Property="FontSize" Value="15"/>
 						</Style>
-						<Style Selector="markdown|MarkdownScrollViewer.MSLXMarkdownStyle ctxt|CCode">
+						<Style Selector="markdown|MarkdownScrollViewer.MKCMarkdownStyle ctxt|CCode">
 							<Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}"/>
 
 							<Setter Property="Background" Value="Transparent"/>

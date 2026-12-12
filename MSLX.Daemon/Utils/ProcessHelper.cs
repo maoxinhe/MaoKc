@@ -2,7 +2,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace MSLX.Daemon.Utils
+namespace MKC.Daemon.Utils
 {
     internal class ProcessHelper
     {

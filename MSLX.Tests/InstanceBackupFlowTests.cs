@@ -1,17 +1,17 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Hosting;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
-using MSLX.Tests.Fakes;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
+using MKC.Tests.Fakes;
 using Newtonsoft.Json.Linq;
 using System.IO.Compression;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 /// <summary>
 /// 备份主流程测试：通过假命令通道断言 save-off → save-all → 压缩 → save-on 的指令顺序。
@@ -22,7 +22,7 @@ namespace MSLX.Tests;
 public class InstanceBackupFlowTests : IDisposable
 {
     private readonly string _tempRoot =
-        Path.Combine(Path.GetTempPath(), $"mslx-backupflow-test-{Guid.NewGuid():N}");
+        Path.Combine(Path.GetTempPath(), $"mkc-backupflow-test-{Guid.NewGuid():N}");
 
     private readonly string _serverListFile =
         Path.Combine(IConfigBase.GetAppConfigPath(), "ServerList.json");
@@ -31,10 +31,10 @@ public class InstanceBackupFlowTests : IDisposable
     private ServerListConfig? _seededConfig;
     private string? _originalServerListJson;
 
-    private (InstanceBackupService svc, FakeCommandChannel mc, FakeMSLXEvents events, InstanceConsoleService console)
+    private (InstanceBackupService svc, FakeCommandChannel mc, FakeMKCEvents events, InstanceConsoleService console)
         CreateSut(BackgroundTaskManager? tasks = null)
     {
-        var events = new FakeMSLXEvents();
+        var events = new FakeMKCEvents();
         var mc = new FakeCommandChannel();
         var console = new InstanceConsoleService(new FakeHubContext<InstanceConsoleHub>(), events);
         var svc = new InstanceBackupService(
@@ -87,7 +87,7 @@ public class InstanceBackupFlowTests : IDisposable
         Java = "java",
         Core = "server.jar",
         BackupDelay = 0,
-        BackupPath = "MSLX://Backup/Instance"
+        BackupPath = "MKC://Backup/Instance"
     };
 
     [Fact]
@@ -188,7 +188,7 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.Equal(TaskState.Success, task.State);
         Assert.Equal(TaskType.BackupRestore, task.Type);
         Assert.Equal("backup data", File.ReadAllText(live));
-        var retained = Directory.GetDirectories(parent, "mslx-before-restore-*");
+        var retained = Directory.GetDirectories(parent, "mkc-before-restore-*");
         if (keepCurrent)
         {
             string old = Path.Combine(Assert.Single(retained), "previous", world, level);
@@ -219,7 +219,7 @@ public class InstanceBackupFlowTests : IDisposable
             if (command != "stop") return;
             Assert.False(lifecycle.StartServer(id).success);
             Assert.False(state.TryBeginWorldOperation(id, restoring: false));
-            string workspace = Assert.Single(Directory.GetDirectories(baseDir, "mslx-before-restore-*"));
+            string workspace = Assert.Single(Directory.GetDirectories(baseDir, "mkc-before-restore-*"));
             Directory.Delete(Path.Combine(workspace, "incoming", "world_nether"), recursive: true);
             state.Remove(id);
         };
@@ -247,7 +247,7 @@ public class InstanceBackupFlowTests : IDisposable
 
         var extracted = await RunOperation(operations, tasks, server, zip, "extract");
         Assert.Equal(TaskState.Success, extracted.State);
-        string published = Assert.Single(Directory.GetDirectories(Path.Combine(baseDir, "mslx-restores")));
+        string published = Assert.Single(Directory.GetDirectories(Path.Combine(baseDir, "mkc-restores")));
         Assert.Equal("backup data", File.ReadAllText(Path.Combine(published, "world", "level.dat")));
 
         byte[] bytes = File.ReadAllBytes(zip);
@@ -262,7 +262,7 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.Contains("CRC32", verification.Message);
         var failedExtract = await RunOperation(operations, tasks, server, zip, "extract");
         Assert.Equal(TaskState.Failed, failedExtract.State);
-        Assert.Single(Directory.GetDirectories(Path.Combine(baseDir, "mslx-restores")));
+        Assert.Single(Directory.GetDirectories(Path.Combine(baseDir, "mkc-restores")));
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.False(context.IsStopping);
         Assert.Equal(new[] { "stop" }, console.Commands);
         Assert.Equal("original", File.ReadAllText(Path.Combine(world, "level.dat")));
-        Assert.Empty(Directory.GetDirectories(baseDir, "mslx-before-restore-*"));
+        Assert.Empty(Directory.GetDirectories(baseDir, "mkc-before-restore-*"));
     }
 
     [Theory]
@@ -346,7 +346,7 @@ public class InstanceBackupFlowTests : IDisposable
     {
         var directory = BackupArchive.GetDirectory(server);
         Directory.CreateDirectory(directory);
-        string path = Path.Combine(directory, "mslx-backup_20000101_000000.zip");
+        string path = Path.Combine(directory, "mkc-backup_20000101_000000.zip");
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
         foreach (string name in entries)
         {
@@ -359,7 +359,7 @@ public class InstanceBackupFlowTests : IDisposable
     private static (InstanceBackupOperations Operations, BackgroundTaskManager Tasks, InstanceStateStore State,
         InstanceLifecycleService Lifecycle, FakeCommandChannel Commands) CreateOperations()
     {
-        var events = new FakeMSLXEvents();
+        var events = new FakeMKCEvents();
         var commands = new FakeCommandChannel();
         var state = new InstanceStateStore();
         var hub = new FakeHubContext<InstanceConsoleHub>();
@@ -423,7 +423,7 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.Equal("save-on", cmds[^1]); // finally 兜底恢复自动保存
 
         // 产物：zip 存在且包含存档文件
-        var zips = Directory.GetFiles(Path.Combine(baseDir, "mslx-backups"), "mslx-backup_*.zip");
+        var zips = Directory.GetFiles(Path.Combine(baseDir, "mkc-backups"), "mkc-backup_*.zip");
         Assert.Single(zips);
         using (var zip = ZipFile.OpenRead(zips[0]))
         {
@@ -455,7 +455,7 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.Empty(mc.Commands);
 
         // 仍然完成压缩
-        var zips = Directory.GetFiles(Path.Combine(baseDir, "mslx-backups"), "mslx-backup_*.zip");
+        var zips = Directory.GetFiles(Path.Combine(baseDir, "mkc-backups"), "mkc-backup_*.zip");
         Assert.Single(zips);
         Assert.Single(events.CompletedBackups);
         Assert.Empty(events.FailedBackups);
@@ -481,9 +481,9 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.Empty(events.CompletedBackups);
 
         // 未产出 zip
-        string backupDir = Path.Combine(baseDir, "mslx-backups");
+        string backupDir = Path.Combine(baseDir, "mkc-backups");
         Assert.False(Directory.Exists(backupDir) &&
-                     Directory.GetFiles(backupDir, "mslx-backup_*.zip").Length > 0);
+                     Directory.GetFiles(backupDir, "mkc-backup_*.zip").Length > 0);
 
         // 运行中的服务器：save-off/save-all 已发送，失败后恢复 save-on，且 finally 兜底再发一次
         int iOff = mc.Commands.IndexOf("save-off");
@@ -514,7 +514,7 @@ public class InstanceBackupFlowTests : IDisposable
         Assert.True(events.StartedBackups[0].Cancel);
         Assert.Empty(events.CompletedBackups);
         Assert.Empty(events.FailedBackups);
-        Assert.False(Directory.Exists(Path.Combine(baseDir, "mslx-backups")));
+        Assert.False(Directory.Exists(Path.Combine(baseDir, "mkc-backups")));
     }
 
     [Fact]
@@ -542,7 +542,7 @@ public class InstanceBackupFlowTests : IDisposable
 
         Assert.Single(events.CompletedBackups);
         Assert.Empty(events.FailedBackups);
-        var zips = Directory.GetFiles(Path.Combine(baseDir, "mslx-backups"), "mslx-backup_*.zip");
+        var zips = Directory.GetFiles(Path.Combine(baseDir, "mkc-backups"), "mkc-backup_*.zip");
         Assert.Single(zips);
         using var zip = ZipFile.OpenRead(zips[0]);
         var entryNames = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).ToList();
@@ -570,7 +570,7 @@ public class InstanceBackupFlowTests : IDisposable
         await svc.BackupServer(990006, new ServerContext());
 
         Assert.Single(events.CompletedBackups);
-        var zipPath = Assert.Single(Directory.GetFiles(Path.Combine(baseDir, "mslx-backups"), "mslx-backup_*.zip"));
+        var zipPath = Assert.Single(Directory.GetFiles(Path.Combine(baseDir, "mkc-backups"), "mkc-backup_*.zip"));
         using var zip = ZipFile.OpenRead(zipPath);
         Assert.Contains(zip.Entries, e => e.FullName.Replace('\\', '/') == "survival/level.dat");
     }
@@ -593,7 +593,7 @@ public class InstanceBackupFlowTests : IDisposable
         await svc.BackupServer(990007, new ServerContext());
 
         Assert.Single(events.CompletedBackups);
-        var zipPath = Assert.Single(Directory.GetFiles(Path.Combine(baseDir, "mslx-backups"), "mslx-backup_*.zip"));
+        var zipPath = Assert.Single(Directory.GetFiles(Path.Combine(baseDir, "mkc-backups"), "mkc-backup_*.zip"));
         using var zip = ZipFile.OpenRead(zipPath);
         Assert.Contains(zip.Entries, e => e.FullName.Replace('\\', '/') == "world/level.dat");
     }
@@ -622,7 +622,7 @@ public class InstanceBackupFlowTests : IDisposable
 
         Assert.Single(events.CompletedBackups);
         Assert.True(File.Exists(otherBackup));
-        Assert.Equal(2, Directory.GetFiles(sharedBackupDir, "mslx-backup_*.zip").Length);
+        Assert.Equal(2, Directory.GetFiles(sharedBackupDir, "mkc-backup_*.zip").Length);
     }
 
     [Fact]
@@ -650,7 +650,7 @@ public class InstanceBackupFlowTests : IDisposable
     public void BackupArchive_IsWithin_RespectsPlatformCaseSensitivity()
     {
         string parent = Path.Combine(_tempRoot, "ServerBase");
-        string mismatchedCaseChild = Path.Combine(_tempRoot, "serverbase", "mslx-backups", "a.zip");
+        string mismatchedCaseChild = Path.Combine(_tempRoot, "serverbase", "mkc-backups", "a.zip");
 
         bool expected = OperatingSystem.IsWindows();
         Assert.Equal(expected, BackupArchive.IsWithin(parent, mismatchedCaseChild));

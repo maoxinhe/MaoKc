@@ -2,13 +2,13 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public static class PlayerActivityTracker
 {
-    private const string FileName = "mslx_players.json";
+    private const string FileName = "mkc_players.json";
     private const int MaxDailyHistoryDays = 30;
     private const int MaxHourlyHistoryHours = 48;
     private const int MaxTrackedPlayers = 1000;

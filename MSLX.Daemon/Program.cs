@@ -5,25 +5,25 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using MSLX.Daemon.Adapters;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Middleware;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.Daemon.Adapters;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Middleware;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 using System.Reflection;
-using MSLX.Daemon.Services.ResourceServices;
-using MSLX.Daemon.Services.EventService;
-using MSLX.SDK.Interfaces;
+using MKC.Daemon.Services.ResourceServices;
+using MKC.Daemon.Services.EventService;
+using MKC.SDK.Interfaces;
 
 System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
@@ -45,7 +45,7 @@ Log.Logger = new LoggerConfiguration()
         outputTemplate: "{Level:w4}: {SourceContext}[{EventId}]{NewLine}      {Message:lj}{NewLine}{Exception}"
     )
     .WriteTo.File(
-        path: Path.Combine(appDataPath, "Logs", "mslx-daemon-log-.txt"),         // 存放在 Logs 文件夹下
+        path: Path.Combine(appDataPath, "Logs", "mkc-daemon-log-.txt"),         // 存放在 Logs 文件夹下
         rollingInterval: RollingInterval.Day, // 按天生成文件
         retainedFileCountLimit: 5,            // 只保留最新 5 个文件
         outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff local}] [{Level:w4}] {SourceContext}[{EventId}] {Message:lj}{NewLine}{Exception}"
@@ -58,11 +58,11 @@ builder.Host.UseSerilog();
 var bootstrapLoggerFactory = LoggerFactory.Create(logging => logging.AddSerilog());
 IConfigBase.Initialize(bootstrapLoggerFactory);
 
-MSLX.SDK.Utils.UrlSecurityGuard.IsSsrfProtectionEnabled = () => (bool?)IConfigBase.Config.ReadConfig()["enableSsrfProtection"] ?? true;
+MKC.SDK.Utils.UrlSecurityGuard.IsSsrfProtectionEnabled = () => (bool?)IConfigBase.Config.ReadConfig()["enableSsrfProtection"] ?? true;
 
 // 内置 Daemon 由 Desktop 管理监听策略，默认仅本机访问，也可显式开启外部访问。
 bool isEmbeddedDaemon = string.Equals(
-    Environment.GetEnvironmentVariable("MSLX_EMBEDDED_DAEMON"),
+    Environment.GetEnvironmentVariable("MKC_EMBEDDED_DAEMON"),
     "true",
     StringComparison.OrdinalIgnoreCase);
 
@@ -181,7 +181,7 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<MSLX.Daemon.Services.ResourceServices.ModDictionaryService>();
+builder.Services.AddSingleton<MKC.Daemon.Services.ResourceServices.ModDictionaryService>();
 
 // 跨域请求配置
 builder.Services.AddCors(options =>
@@ -221,8 +221,8 @@ builder.Services.AddSingleton<CreationTaskTracker>();
 builder.Services.AddSingleton<BackgroundTaskManager>();
 builder.Services.AddSingleton<IBackgroundTaskManager>(sp => sp.GetRequiredService<BackgroundTaskManager>());
 builder.Services.AddSingleton<ArchiveService>();
-builder.Services.AddSingleton<IMSLXEvents, MSLXEventBus>();
-builder.Services.AddKeyedTransient<Func<string, bool>>(MSLX.SDK.SslCertificates.ReloadServiceKey,
+builder.Services.AddSingleton<IMKCEvents, MKCEventBus>();
+builder.Services.AddKeyedTransient<Func<string, bool>>(MKC.SDK.SslCertificates.ReloadServiceKey,
     (_, _) => SslCertificateManager.TryReloadCertificate);
 // 插件的一些服务
 var pluginManager = new PluginManager();
@@ -233,7 +233,7 @@ if (shouldPreinstallPlugins)
 builder.Services.AddSingleton<NodeSyncService>();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorChangeProvider>(HotReloadActionDescriptorChangeProvider.Instance);
 builder.Services.Replace(ServiceDescriptor.Transient<Microsoft.AspNetCore.Mvc.Controllers.IControllerActivator, PluginControllerActivator>());
-builder.Services.Replace(ServiceDescriptor.Transient(typeof(Microsoft.AspNetCore.SignalR.IHubActivator<>), typeof(MSLX.Daemon.Services.PluginsService.PluginHubActivator<>)));
+builder.Services.Replace(ServiceDescriptor.Transient(typeof(Microsoft.AspNetCore.SignalR.IHubActivator<>), typeof(MKC.Daemon.Services.PluginsService.PluginHubActivator<>)));
 
 // 后台服务注册
 builder.Services.AddHostedService<ServerCreationService>();
@@ -257,7 +257,7 @@ builder.Services.AddTransient<IUnifiedResourceService, UnifiedResourceService>()
 var enableCdnProxy = (bool?)IConfigBase.Config.ReadConfigKey("enableCdnProxy") ?? false;
 var cdnProxyIpHeader = IConfigBase.Config.ReadConfigKey("cdnProxyIpHeader")?.ToString() ?? "X-Forwarded-For";
 var cdnProxySecretValue = IConfigBase.Config.ReadConfigKey("cdnProxySecretValue")?.ToString();
-var cdnProxySecretHeader = "X-MSLX-CDN-Secret-Key"; // 固定请求头
+var cdnProxySecretHeader = "X-MKC-CDN-Secret-Key"; // 固定请求头
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -312,11 +312,11 @@ else
                 File.Delete(targetDll);
             }
             File.Delete(deleteFile);
-            pluginLogger.LogInformation($"[MSLX Plugin] 已清理待删除插件文件: {Path.GetFileName(targetDll)}");
+            pluginLogger.LogInformation($"[MKC Plugin] 已清理待删除插件文件: {Path.GetFileName(targetDll)}");
         }
         catch (Exception ex)
         {
-            pluginLogger.LogWarning($"[MSLX Plugin] 无法删除插件文件 {Path.GetFileName(targetDll)}: {ex.Message}");
+            pluginLogger.LogWarning($"[MKC Plugin] 无法删除插件文件 {Path.GetFileName(targetDll)}: {ex.Message}");
         }
     }
 
@@ -331,19 +331,19 @@ else
                 File.Delete(targetDll);
             }
             File.Move(newFile, targetDll);
-            pluginLogger.LogInformation($"[MSLX Plugin] 已应用插件更新/安装: {Path.GetFileName(targetDll)}");
+            pluginLogger.LogInformation($"[MKC Plugin] 已应用插件更新/安装: {Path.GetFileName(targetDll)}");
         }
         catch (Exception ex)
         {
-            pluginLogger.LogWarning($"[MSLX Plugin] 无法应用插件更新 {Path.GetFileName(targetDll)}: {ex.Message}");
+            pluginLogger.LogWarning($"[MKC Plugin] 无法应用插件更新 {Path.GetFileName(targetDll)}: {ex.Message}");
         }
     }
 }
 
 builder.Services.AddMemoryCache();
-builder.Services.AddSingleton<MSLX.Daemon.Services.UploadSessionService>();
+builder.Services.AddSingleton<MKC.Daemon.Services.UploadSessionService>();
 builder.Services.AddDataProtection()
-    .SetApplicationName("MSLX")
+    .SetApplicationName("MKC")
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(IConfigBase.GetAppDataPath(), "DataProtection-Keys")));
 builder.Services.AddSingleton<AccountSecurityService>();
 
@@ -363,21 +363,21 @@ dataSources.Add(pluginManager.DynamicEndpoints);
 
 
 // 注册代理方法给SDK
-MSLX.SDK.MSLX.Initialize(
+MKC.SDK.MKC.Initialize(
     new DaemonConfigProvider(),
     new DaemonLoggerProvider(loggerFactory),
     new DaemonDownloadProvider(),
     new DaemonHttpProvider(),
     app.Services.GetRequiredService<IBackgroundTaskManager>(),
-    app.Services.GetRequiredService<IMSLXEvents>()
+    app.Services.GetRequiredService<IMKCEvents>()
 );
 
 IConfigBase.Initialize(loggerFactory);
 
 logger.LogInformation("\n  __  __   ____    _      __  __\n |  \\/  | / ___|  | |     \\ \\/ /\n | |\\/| | \\___ \\  | |      \\  / \n | |  | |  ___) | | |___   /  \\ \n |_|  |_| |____/  |_____| /_/\\_\\\n                                ");
-logger.LogInformation($"MSLX.Daemon 守护进程正在启动... 监听地址: {listenAddr}");
+logger.LogInformation($"MKC.Daemon 守护进程正在启动... 监听地址: {listenAddr}");
 logger.LogInformation($"将使用 {IConfigBase.GetAppDataPath()} 作为应用程序数据目录。");
-logger.LogInformation("欢迎使用MSLX！");
+logger.LogInformation("欢迎使用MKC！");
 
 IConfigBase.ServerList = new ServerListConfig();
 IConfigBase.FrpList = new FrpListConfig();
@@ -486,7 +486,7 @@ app.UseStaticFiles(new StaticFileOptions
 // 动态加载插件静态资源
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new MSLX.Daemon.Services.PluginsService.PluginDynamicFileProvider(pluginManager),
+    FileProvider = new MKC.Daemon.Services.PluginsService.PluginDynamicFileProvider(pluginManager),
     RequestPath = "/plugins",
     OnPrepareResponse = setCacheControl
 });
@@ -526,18 +526,18 @@ var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
 // 启动事件
 lifetime.ApplicationStarted.Register(() =>
 {
-    logger.LogInformation("MSLX 守护进程服务已就绪！欢迎使用~");
+    logger.LogInformation("MKC 守护进程服务已就绪！欢迎使用~");
     var pluginManager = app.Services.GetRequiredService<PluginManager>();
 
     if (pluginManager.Plugins.Count > 0)
     {
-        logger.LogInformation($"[MSLX Plugin] 插件已就绪，共 {pluginManager.Plugins.Count} 个插件正在运行。");
+        logger.LogInformation($"[MKC Plugin] 插件已就绪，共 {pluginManager.Plugins.Count} 个插件正在运行。");
     }
 });
 // 关闭事件
 lifetime.ApplicationStopping.Register(() =>
 {
-    logger.LogInformation("MSLX 守护进程正在停止，正在释放插件资源...");
+    logger.LogInformation("MKC 守护进程正在停止，正在释放插件资源...");
 
     var pluginManager = app.Services.GetRequiredService<PluginManager>();
 
@@ -546,11 +546,11 @@ lifetime.ApplicationStopping.Register(() =>
         try
         {
             plugin.Metadata.OnUnload();
-            logger.LogInformation($"[MSLX Plugin] 插件已卸载: {plugin.Metadata.Name}");
+            logger.LogInformation($"[MKC Plugin] 插件已卸载: {plugin.Metadata.Name}");
         }
         catch (Exception ex)
         {
-            logger.LogError($"[MSLX Plugin] 插件 {plugin.Metadata.Name} 卸载时发生异常: {ex.Message}");
+            logger.LogError($"[MKC Plugin] 插件 {plugin.Metadata.Name} 卸载时发生异常: {ex.Message}");
         }
     }
 });

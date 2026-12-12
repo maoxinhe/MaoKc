@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Models.Tasks
+namespace MKC.SDK.Models.Tasks
 {
     /// <summary>
     /// 用于在 IMemoryCache 中存储的最终状态对象

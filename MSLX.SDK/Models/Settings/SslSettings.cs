@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
-namespace MSLX.SDK.Models.Settings;
+namespace MKC.SDK.Models.Settings;
 
 public class SslSettingsResponse
 {

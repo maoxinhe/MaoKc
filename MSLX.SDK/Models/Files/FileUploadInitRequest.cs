@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Models.Files;
+namespace MKC.SDK.Models.Files;
 
 /// <summary>
 /// 用于短期匹配同一文件的上传描述。

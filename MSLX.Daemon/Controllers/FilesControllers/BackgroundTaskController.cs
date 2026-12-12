@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Services;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
 using System.Security.Claims;
 
-namespace MSLX.Daemon.Controllers.FilesControllers;
+namespace MKC.Daemon.Controllers.FilesControllers;
 
 [ApiController]
 [Route("api/tasks")]

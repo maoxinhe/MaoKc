@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
-using MSLX.SDK.Models.Settings;
+using MKC.SDK.Models.Settings;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class SslSettingsTests
 {

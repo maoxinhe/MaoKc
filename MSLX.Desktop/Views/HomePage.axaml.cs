@@ -4,9 +4,9 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views;
+namespace MKC.Desktop.Views;
 
 public partial class HomePage : UserControl
 {
@@ -138,7 +138,7 @@ public partial class HomePage : UserControl
     {
         try
         {
-            var (Success, Data, Message) = await MSLAPIService.GetJsonDataAsync("/software/notice", queryParameters: new Dictionary<string, string> { { "query", "mslxNotice" } });
+            var (Success, Data, Message) = await MSLAPIService.GetJsonDataAsync("/software/notice", queryParameters: new Dictionary<string, string> { { "query", "mkcNotice" } });
             if (Data == null || Message == null)
             {
                 MarkdownViewer.ChangeMarkdownContent("暂无公告");
@@ -289,12 +289,12 @@ public partial class HomePage : UserControl
 
     private void GithubBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        Process.Start(new ProcessStartInfo("https://github.com/MSLTeam/MSLX") { UseShellExecute = true });
+        Process.Start(new ProcessStartInfo("https://github.com/MSLTeam/MKC") { UseShellExecute = true });
     }
 
     private void DocsBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        Process.Start(new ProcessStartInfo("https://mslx.mslmc.cn") { UseShellExecute = true });
+        Process.Start(new ProcessStartInfo("https://mkc.camzy.demo") { UseShellExecute = true });
     }
 
     private async void OpenPanelBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

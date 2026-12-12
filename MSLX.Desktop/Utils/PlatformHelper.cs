@@ -1,4 +1,4 @@
-﻿using MSLX.Desktop.Models;
+﻿using MKC.Desktop.Models;
 using System;
 using System.IO;
 using System.Linq;
@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MSLX.Desktop.Utils;
+namespace MKC.Desktop.Utils;
 
 internal partial class PlatformHelper
 {

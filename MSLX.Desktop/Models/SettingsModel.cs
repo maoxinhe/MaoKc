@@ -1,6 +1,6 @@
-using MSLX.SDK.Models.Settings;
+using MKC.SDK.Models.Settings;
 
-namespace MSLX.Desktop.Models
+namespace MKC.Desktop.Models
 {
     // 用于下拉框的选项类
     public class MirrorOption

@@ -1,10 +1,10 @@
 using System.IO.Compression;
 using System.Text;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class MrpackTests
 {
@@ -67,7 +67,7 @@ public class MrpackTests
     [Fact]
     public async Task ValidateFileHash_SupportsSha1AndSha512()
     {
-        string path = Path.Combine(Path.GetTempPath(), $"mslx-hash-{Guid.NewGuid():N}.tmp");
+        string path = Path.Combine(Path.GetTempPath(), $"mkc-hash-{Guid.NewGuid():N}.tmp");
         await File.WriteAllTextAsync(path, "mrpack");
         try
         {

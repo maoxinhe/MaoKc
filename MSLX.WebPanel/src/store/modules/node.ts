@@ -51,7 +51,7 @@ export const useNodeStore = defineStore('node', {
       const path = nodeId !== this.activeNodeId && /^\/instance\/(?:console|files)\//.test(route.path) ? '/instance/list'
         : nodeId !== this.activeNodeId && /^\/frp\/console\//.test(route.path) ? '/frp/list' : route.path;
       await router.replace({ path, query: { ...(path === route.path ? route.query : {}), node: nodeId === 'local' ? undefined : nodeId } });
-      sessionStorage.setItem('MSLX_DEFAULT_NODE', nodeId);
+      sessionStorage.setItem('MKC_DEFAULT_NODE', nodeId);
     }
   }
 });

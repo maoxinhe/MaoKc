@@ -1,6 +1,6 @@
-using MSLX.SDK.Models.Docker;
+using MKC.SDK.Models.Docker;
 
-namespace MSLX.SDK.IServices;
+namespace MKC.SDK.IServices;
 
 public interface IDockerService
 {
@@ -17,7 +17,7 @@ public interface IDockerService
     Task<List<DockerImageInfo>> ListImagesAsync(bool includeDangling = true);
 
     /// <summary>
-    /// 获取 MSLX 内置运行时镜像清单及本地存在状态
+    /// 获取 MKC 内置运行时镜像清单及本地存在状态
     /// </summary>
     Task<List<DockerPresetImage>> ListPresetImagesAsync();
 

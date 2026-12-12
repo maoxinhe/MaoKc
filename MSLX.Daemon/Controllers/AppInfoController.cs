@@ -1,18 +1,18 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.IServices;
 
-namespace MSLX.Daemon.Controllers;
+namespace MKC.Daemon.Controllers;
 
 [ApiController]
 public class AppInfoController : ControllerBase
@@ -97,7 +97,7 @@ public class AppInfoController : ControllerBase
                 ["version"] = PlatFormServices.GetFormattedVersion(),
                 ["id"] = currentUserId,
                 ["user"] = displayName,
-                ["username"] = userInfo?.Username ?? "mslx",
+                ["username"] = userInfo?.Username ?? "mkc",
                 ["avatar"] = displayAvatar,
                 ["roles"] = JToken.FromObject(roles),
                 ["userIp"] = clientIp,
@@ -156,7 +156,7 @@ public class AppInfoController : ControllerBase
             bool isFnOS = Environment.GetEnvironmentVariable("IS_FNOS_APP") == "true";
             var inContainer = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
 
-            HttpService.HttpResponse res = await MSLApi.GetAsync("/software/update?software=MSLX", null);
+            HttpService.HttpResponse res = await MSLApi.GetAsync("/software/update?software=MKC", null);
 
             if (res.IsSuccessStatusCode)
             {
@@ -265,7 +265,7 @@ public class AppInfoController : ControllerBase
             }
 
             HttpService.HttpResponse res = await MSLApi.GetAsync(
-                $"/download/update?software=MSLX&system={PlatFormServices.GetOs().Replace("MacOS", "macOS")}&arch={PlatFormServices.GetOsArch().Replace("amd64", "x64")}",
+                $"/download/update?software=MKC&system={PlatFormServices.GetOs().Replace("MacOS", "macOS")}&arch={PlatFormServices.GetOsArch().Replace("amd64", "x64")}",
                 null);
             if (res.IsSuccessStatusCode)
             {
@@ -317,7 +317,7 @@ public class AppInfoController : ControllerBase
     private static bool IsEmbeddedDaemon()
     {
         return string.Equals(
-            Environment.GetEnvironmentVariable("MSLX_EMBEDDED_DAEMON"),
+            Environment.GetEnvironmentVariable("MKC_EMBEDDED_DAEMON"),
             "true",
             StringComparison.OrdinalIgnoreCase);
     }
@@ -389,7 +389,7 @@ public class AppInfoController : ControllerBase
 
             // 获取下载直链
             HttpService.HttpResponse res =
-                await MSLApi.GetAsync($"/download/update?software=MSLX&system={osParam}&arch={archParam}", null);
+                await MSLApi.GetAsync($"/download/update?software=MKC&system={osParam}&arch={archParam}", null);
 
             if (!res.IsSuccessStatusCode)
                 throw new Exception($"获取下载地址失败: {res.StatusCode}");
@@ -484,19 +484,19 @@ public class AppInfoController : ControllerBase
             brewPath,
             "trust",
             "--formula",
-            "mslteam/tap/mslx-daemon");
+            "mslteam/tap/mkc-daemon");
         EnsureHomebrewCommandSucceeded(
-            "brew trust --formula mslteam/tap/mslx-daemon",
+            "brew trust --formula mslteam/tap/mkc-daemon",
             trustResult);
 
-        await SendUpdateProgressAsync(25, "0 KB/s", "upgrading", "正在通过 Homebrew 更新 MSLX-Daemon...");
+        await SendUpdateProgressAsync(25, "0 KB/s", "upgrading", "正在通过 Homebrew 更新 MKC-Daemon...");
 
         var upgradeResult = await RunProcessAsync(
             brewPath,
             "upgrade",
-            "mslteam/tap/mslx-daemon");
+            "mslteam/tap/mkc-daemon");
         EnsureHomebrewCommandSucceeded(
-            "brew upgrade mslteam/tap/mslx-daemon",
+            "brew upgrade mslteam/tap/mkc-daemon",
             upgradeResult);
 
         if (_lifecycleService.HasRunningServers())
@@ -513,7 +513,7 @@ public class AppInfoController : ControllerBase
             CreateProcessStartInfo("/bin/kill", "-TERM", Environment.ProcessId.ToString()));
         if (killProcess == null)
         {
-            throw new Exception("无法重启服务。请手动执行 brew services restart mslx-daemon");
+            throw new Exception("无法重启服务。请手动执行 brew services restart mkc-daemon");
         }
     }
 
@@ -674,7 +674,7 @@ del ""%~f0"" & exit
 cd ""$(dirname ""$0"")""
 
 echo ""----------------------------------------""
-echo ""[MSLX] 自动更新程序已启动""
+echo ""[MKC] 自动更新程序已启动""
 echo ""----------------------------------------""
 echo ""正在等待旧进程退出...""
 sleep 3
@@ -754,7 +754,7 @@ end tell
                 ? $"dotnet ./{Path.GetFileName(currentModuleFileName)}"
                 : $"./{currentExeName}";
 
-            string serviceName = "mslx";
+            string serviceName = "mkc";
 
             string shellContent = $@"#!/bin/bash
 cd ""$(dirname ""$0"")""
@@ -776,7 +776,7 @@ fi
 
 # 无 systemd 服务，直接 nohup 拉起
 echo ""[Update] No Systemd service detected, starting via nohup...""
-nohup env ASPNETCORE_HOSTINGSTARTUPASSEMBLIES= DOTNET_MODIFIABLE_ASSEMBLIES= ASPNETCORE_ENVIRONMENT=Production {executionCmd} < /dev/null > ./mslx_update.log 2>&1 &
+nohup env ASPNETCORE_HOSTINGSTARTUPASSEMBLIES= DOTNET_MODIFIABLE_ASSEMBLIES= ASPNETCORE_ENVIRONMENT=Production {executionCmd} < /dev/null > ./mkc_update.log 2>&1 &
 
 rm -- ""$0""
 ";

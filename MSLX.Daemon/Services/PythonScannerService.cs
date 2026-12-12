@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 /// <summary>
 /// 扫描本机 Python 环境，供 MCDReforged 部署使用。

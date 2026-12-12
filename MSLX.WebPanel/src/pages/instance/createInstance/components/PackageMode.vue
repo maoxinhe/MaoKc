@@ -215,7 +215,7 @@ const formData = ref(<CreateInstanceQucikModeModel>{
   minM: 2048,
   maxM: 6144,
   args: '',
-  dockerImage: 'MSLX://DockerImage/Java/25',
+  dockerImage: 'MKC://DockerImage/Java/25',
   dockerPorts: '25565:25565',
 });
 
@@ -251,9 +251,9 @@ watch(
   ([type, ver, path, dockerImg]) => {
     if (type === 'env') formData.value.java = 'java';
     else if (type === 'custom' || type === 'local') formData.value.java = path;
-    else if (type === 'online') formData.value.java = ver ? `MSLX://Java/${ver}` : '';
+    else if (type === 'online') formData.value.java = ver ? `MKC://Java/${ver}` : '';
     else if (type === 'docker') {
-      formData.value.java = dockerImg.startsWith('MSLX://') ? 'docker-java' : 'docker-custom';
+      formData.value.java = dockerImg.startsWith('MKC://') ? 'docker-java' : 'docker-custom';
     }
 
     if (formData.value.java) {
@@ -276,7 +276,7 @@ const dockerImagePresetVersion = ref('25');
 watch([javaType, dockerImageType, dockerImagePresetVersion], ([jType, type, ver]) => {
   if (jType === 'docker') {
     if (type === 'preset') {
-      formData.value.dockerImage = `MSLX://DockerImage/Java/${ver}`;
+      formData.value.dockerImage = `MKC://DockerImage/Java/${ver}`;
     }
   }
 });
@@ -875,7 +875,7 @@ const autoSelectCoreFromQuery = async (gameVersion: string, loader: string) => {
   }
 };
 
-// 分析包内的核心和是否存在mslx pack metadata
+// 分析包内的核心和是否存在mkc pack metadata
 const analyzePackage = async (key: string, localPath?: string) => {
   isCheckingPackage.value = true;
   packMetadataRef.value = null;
@@ -1051,7 +1051,7 @@ const onSubmit = async () => {
   }
 
   if (javaType.value === 'docker') {
-    formData.value.java = formData.value.dockerImage.startsWith('MSLX://') ? 'docker-java' : 'docker-custom';
+    formData.value.java = formData.value.dockerImage.startsWith('MKC://') ? 'docker-java' : 'docker-custom';
   }
 
   isSubmitting.value = true;

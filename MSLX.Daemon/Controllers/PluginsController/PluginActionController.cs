@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.SDK.Models;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models.Plugins;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.PluginsService;
+using MKC.SDK.Models;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models.Plugins;
 
-namespace MSLX.Daemon.Controllers.PluginsController;
+namespace MKC.Daemon.Controllers.PluginsController;
 
 
 

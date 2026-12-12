@@ -65,22 +65,22 @@ ARG BUILD_CONFIGURATION=Release
 ARG TARGETARCH
 
 WORKDIR /src
-COPY ["MSLX.Daemon/MSLX.Daemon.csproj", "MSLX.Daemon/"]
+COPY ["MKC.Daemon/MKC.Daemon.csproj", "MKC.Daemon/"]
 
-RUN dotnet restore "./MSLX.Daemon/MSLX.Daemon.csproj" -a $TARGETARCH
+RUN dotnet restore "./MKC.Daemon/MKC.Daemon.csproj" -a $TARGETARCH
 
 COPY . .
-WORKDIR "/src/MSLX.Daemon"
+WORKDIR "/src/MKC.Daemon"
 
-RUN dotnet build "./MSLX.Daemon.csproj" -c $BUILD_CONFIGURATION -o /app/build -a $TARGETARCH
+RUN dotnet build "./MKC.Daemon.csproj" -c $BUILD_CONFIGURATION -o /app/build -a $TARGETARCH
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 
-RUN dotnet publish "./MSLX.Daemon.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false -a $TARGETARCH
+RUN dotnet publish "./MKC.Daemon.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false -a $TARGETARCH
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 VOLUME ["/app/DaemonData"]
-ENTRYPOINT ["dotnet", "MSLX-Daemon.dll"]
+ENTRYPOINT ["dotnet", "MKC-Daemon.dll"]

@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
-using MSLX.SDK.Models.Files;
-using MSLX.SDK.IServices;
-using MSLX.Daemon.Utils.BackgroundTasks;
+using MKC.SDK.Models.Files;
+using MKC.SDK.IServices;
+using MKC.Daemon.Utils.BackgroundTasks;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public class BackgroundTaskManager : IBackgroundTaskManager
 {

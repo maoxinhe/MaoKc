@@ -4,12 +4,12 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:models="clr-namespace:MSLX.Desktop.Models"
-             xmlns:vm="clr-namespace:MSLX.Desktop.ViewModels"
-             xmlns:controls="clr-namespace:MSLX.Desktop.Controls"
-             xmlns:ic="clr-namespace:MSLX.Desktop.Converters"
+             xmlns:models="clr-namespace:MKC.Desktop.Models"
+             xmlns:vm="clr-namespace:MKC.Desktop.ViewModels"
+             xmlns:controls="clr-namespace:MKC.Desktop.Controls"
+             xmlns:ic="clr-namespace:MKC.Desktop.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="MSLX.Desktop.Views.TunnelListPage"
+             x:Class="MKC.Desktop.Views.TunnelListPage"
              x:DataType="vm:TunnelListPageViewModel">
     <UserControl.DataContext>
         <vm:TunnelListPageViewModel/>

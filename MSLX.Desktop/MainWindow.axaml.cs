@@ -4,14 +4,14 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using System.Linq;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Views;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Views;
 using SukiUI;
 using SukiUI.Controls;
 using SukiUI.Models;
 
-namespace MSLX.Desktop;
+namespace MKC.Desktop;
 
 public partial class MainWindow : SukiWindow
 {

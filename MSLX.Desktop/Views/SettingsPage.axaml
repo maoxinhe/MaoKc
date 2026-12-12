@@ -6,7 +6,7 @@
              xmlns:theme="clr-namespace:SukiUI.Theme;assembly=SukiUI"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="850"
-             x:Class="MSLX.Desktop.Views.SettingsPage">
+             x:Class="MKC.Desktop.Views.SettingsPage">
 
     <UserControl.Styles>
         <Style Selector="Grid.SettingItem">
@@ -307,7 +307,7 @@
                                 <icons:MaterialIcon Kind="Key" Classes="SettingIcon"/>
                                 <StackPanel Grid.Column="1" Margin="15,0">
                                     <TextBlock Text="请求头验证密钥" Classes="SettingTitle"/>
-                                    <TextBlock Text="用于匹配 X-MSLX-CDN-Secret-Key 的值。强烈建议设置以防伪造 (清空即关闭校验)" Classes="SettingDesc"/>
+                                    <TextBlock Text="用于匹配 X-MKC-CDN-Secret-Key 的值。强烈建议设置以防伪造 (清空即关闭校验)" Classes="SettingDesc"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5">
                                     <TextBox Name="TxtCdnProxySecretValue" PasswordChar="•" PlaceholderText="留空不进行校验" Width="200"/>

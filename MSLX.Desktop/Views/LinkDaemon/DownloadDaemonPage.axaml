@@ -3,9 +3,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
-             xmlns:controls="using:MSLX.Desktop.Controls"
+             xmlns:controls="using:MKC.Desktop.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="MSLX.Desktop.Views.LinkDaemon.DownloadDaemonPage">
+             x:Class="MKC.Desktop.Views.LinkDaemon.DownloadDaemonPage">
     <suki:GlassCard Margin="10">
       <!-- 显示下载进度后内容可能超出卡片高度，使用滚动容器与自适应行高，避免表单被压缩而与进度条重叠 -->
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

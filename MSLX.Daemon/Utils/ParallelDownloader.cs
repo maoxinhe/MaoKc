@@ -1,11 +1,11 @@
 using Downloader;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Utils;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Reflection;
 
-namespace MSLX.Daemon.Utils
+namespace MKC.Daemon.Utils
 {
     public class ParallelDownloader
     {
@@ -25,7 +25,7 @@ namespace MSLX.Daemon.Utils
             };
             var client = new HttpClient(handler, disposeHandler: true);
             client.DefaultRequestHeaders.UserAgent.Add(
-                new ProductInfoHeaderValue("MSLX", PlatFormServices.GetFormattedVersion()));
+                new ProductInfoHeaderValue("MKC", PlatFormServices.GetFormattedVersion()));
             client.DefaultRequestHeaders.UserAgent.Add(
                 new ProductInfoHeaderValue("Downloader", GetDownloaderVersion()));
             return client;
@@ -70,13 +70,13 @@ namespace MSLX.Daemon.Utils
                         AutomaticDecompression = DecompressionMethods.Deflate | DecompressionMethods.GZip,
                     };
                     var client = new HttpClient(handler, disposeHandler: true);
-                    client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("MSLX", PlatFormServices.GetFormattedVersion()));
+                    client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("MKC", PlatFormServices.GetFormattedVersion()));
                     client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Downloader", GetDownloaderVersion()));
                     return client;
                 },
                 RequestConfiguration =
                 {
-                    UserAgent = $"MSLX/{PlatFormServices.GetFormattedVersion()} Downloader/{GetDownloaderVersion()} (.NET/{Environment.Version})"
+                    UserAgent = $"MKC/{PlatFormServices.GetFormattedVersion()} Downloader/{GetDownloaderVersion()} (.NET/{Environment.Version})"
                 }
             };
         }

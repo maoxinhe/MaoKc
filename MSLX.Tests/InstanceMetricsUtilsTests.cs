@@ -1,6 +1,6 @@
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class InstanceMetricsUtilsTests
 {
@@ -9,11 +9,11 @@ public class InstanceMetricsUtilsTests
     [Fact]
     public void Parse_ValidLine_ReturnsAllFields()
     {
-        var result = InstanceMetricsUtils.ParseDockerStatsLine("mslx-container-1|150.35%|345.2MiB / 8GiB");
+        var result = InstanceMetricsUtils.ParseDockerStatsLine("mkc-container-1|150.35%|345.2MiB / 8GiB");
 
         Assert.NotNull(result);
         Assert.Equal(1u, result.Value.instanceId);
-        Assert.Equal("mslx-container-1", result.Value.containerName);
+        Assert.Equal("mkc-container-1", result.Value.containerName);
         Assert.Equal(150.35, result.Value.rawCpuPercent, 2);
         Assert.Equal((long)(345.2 * 1024 * 1024), result.Value.memoryBytes);
     }
@@ -21,7 +21,7 @@ public class InstanceMetricsUtilsTests
     [Fact]
     public void Parse_ZeroUsage_ReturnsZeros()
     {
-        var result = InstanceMetricsUtils.ParseDockerStatsLine("mslx-container-3|0.00%|0B / 8GiB");
+        var result = InstanceMetricsUtils.ParseDockerStatsLine("mkc-container-3|0.00%|0B / 8GiB");
 
         Assert.NotNull(result);
         Assert.Equal(0, result.Value.rawCpuPercent);
@@ -29,10 +29,10 @@ public class InstanceMetricsUtilsTests
     }
 
     [Theory]
-    [InlineData("mslx-container-2|12.5%|1GiB / 2GiB", 1L * 1024 * 1024 * 1024)]
-    [InlineData("mslx-container-2|12.5%|512KiB / 8GiB", 512L * 1024)]
-    [InlineData("mslx-container-2|12.5%|128MB / 2GB", 128L * 1024 * 1024)]
-    [InlineData("mslx-container-2|12.5%|256 / 8GiB", 256L * 1024 * 1024)] // 无单位按 MiB（历史行为）
+    [InlineData("mkc-container-2|12.5%|1GiB / 2GiB", 1L * 1024 * 1024 * 1024)]
+    [InlineData("mkc-container-2|12.5%|512KiB / 8GiB", 512L * 1024)]
+    [InlineData("mkc-container-2|12.5%|128MB / 2GB", 128L * 1024 * 1024)]
+    [InlineData("mkc-container-2|12.5%|256 / 8GiB", 256L * 1024 * 1024)] // 无单位按 MiB（历史行为）
     public void Parse_MemoryUnits_ConvertedToBytes(string line, long expectedBytes)
     {
         var result = InstanceMetricsUtils.ParseDockerStatsLine(line);
@@ -43,11 +43,11 @@ public class InstanceMetricsUtilsTests
 
     [Theory]
     [InlineData("garbage")]                    // 无分隔符
-    [InlineData("mslx-container-1|10%")]       // 列数不足
+    [InlineData("mkc-container-1|10%")]       // 列数不足
     [InlineData("abc|10%|1MiB / 2GiB")]        // 容器名不含实例 ID
-    [InlineData("mslx-container-1|10%|1.2.3MiB / 8GiB")] // 多小数点数值：不得抛异常
-    [InlineData("mslx-container-1|10%|..MiB / 8GiB")]    // 纯小数点：不得抛异常
-    [InlineData("mslx-container-1|10%|1..2GiB / 8GiB")]  // 值中夹小数点：不得抛异常
+    [InlineData("mkc-container-1|10%|1.2.3MiB / 8GiB")] // 多小数点数值：不得抛异常
+    [InlineData("mkc-container-1|10%|..MiB / 8GiB")]    // 纯小数点：不得抛异常
+    [InlineData("mkc-container-1|10%|1..2GiB / 8GiB")]  // 值中夹小数点：不得抛异常
     public void Parse_MalformedLine_ReturnsNull(string line)
     {
         Assert.Null(InstanceMetricsUtils.ParseDockerStatsLine(line));

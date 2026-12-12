@@ -1,4 +1,4 @@
-const main = "https://mslx.mslmc.cn"
+const main = "https://mkc.camzy.demo"
 
 export const DOC_URLS = {
   cron: `${main}/docs/server-config/crons`,
@@ -8,5 +8,5 @@ export const DOC_URLS = {
   msl_oauth: `${main}/docs/config/msl-oauth`,
   plugin_dev: `${main}/plugin-dev/init/start/`,
   multi_nodes_doc: `${main}/docs/config/multi-nodes/`,
-  github_issues: `https://github.com/MSLTeam/MSLX/issues`
+  github_issues: `https://github.com/MSLTeam/MKC/issues`
 };

@@ -3,9 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Material.Icons;
 using Material.Icons.Avalonia;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using SukiUI.Controls;
 using SukiUI.Dialogs;
@@ -14,7 +14,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.LinkDaemon;
+namespace MKC.Desktop.Views.LinkDaemon;
 
 public partial class DownloadDaemonPage : UserControl
 {
@@ -85,7 +85,7 @@ public partial class DownloadDaemonPage : UserControl
         var (Success,Data,Msg) = await MSLAPIService.GetJsonDataAsync("/download/update", queryParameters: new System.Collections.Generic.Dictionary<string, string>
         {
             {
-                "software","MSLX"
+                "software","MKC"
             },
             {
                 "arch",archtype

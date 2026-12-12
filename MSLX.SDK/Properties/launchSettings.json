@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "MSLX.SDK": {
+    "MKC.SDK": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {

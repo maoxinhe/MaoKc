@@ -1,15 +1,15 @@
-using MSLX.SDK.Interfaces;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Interfaces;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Daemon.Adapters;
+namespace MKC.Daemon.Adapters;
 
 /// <summary>
 /// 将 SDK 接口调用转发至 IConfigBase
 /// </summary>
-public class DaemonConfigProvider : IMSLXConfig
+public class DaemonConfigProvider : IMKCConfig
 {
     public string GetAppDataPath() => IConfigBase.GetAppDataPath();
     public string GetAppConfigPath() => IConfigBase.GetAppConfigPath();

@@ -4,10 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:local="clr-namespace:MSLX.Desktop.Views"
-             xmlns:models="clr-namespace:MSLX.Desktop.Models"
+             xmlns:local="clr-namespace:MKC.Desktop.Views"
+             xmlns:models="clr-namespace:MKC.Desktop.Models"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="1200"
-             x:Class="MSLX.Desktop.Views.AboutPage"
+             x:Class="MKC.Desktop.Views.AboutPage"
              x:DataType="local:AboutPage"> <ScrollViewer>
         <StackPanel Spacing="20" Margin="20">
             

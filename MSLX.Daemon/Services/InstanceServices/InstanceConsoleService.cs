@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 /// <summary>
 /// 实例控制台服务：日志环形缓冲、PTY 历史块缓冲、日志广播（SignalR + 事件总线）、
@@ -20,9 +20,9 @@ public class InstanceConsoleService
     public const int MaxPtyHistoryChunks = 100;
 
     private readonly IHubContext<InstanceConsoleHub> _hubContext;
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
 
-    public InstanceConsoleService(IHubContext<InstanceConsoleHub> hubContext, IMSLXEvents events)
+    public InstanceConsoleService(IHubContext<InstanceConsoleHub> hubContext, IMKCEvents events)
     {
         _hubContext = hubContext;
         _events = events;

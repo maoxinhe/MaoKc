@@ -13,7 +13,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     /// <summary>
     /// 管理 macOS .app 的 NetSparkle 更新生命周期。
@@ -47,14 +47,14 @@ namespace MSLX.Desktop.Utils
 
             try
             {
-                using var iconStream = AssetLoader.Open(new Uri("avares://MSLX-Desktop/Assets/icon.ico"));
+                using var iconStream = AssetLoader.Open(new Uri("avares://MKC-Desktop/Assets/icon.ico"));
                 var updater = new MacAppSparkleUpdater(
                     validatedAppCastUrl,
                     new Ed25519Checker(SecurityMode.Strict, publicKey))
                 {
                     Configuration = CreateUpdateConfiguration(),
                     UIFactory = new MacAppUpdateUIFactory(new WindowIcon(iconStream)),
-                    TmpDownloadFileNameWithExtension = $"MSLX-Update-{Guid.NewGuid():N}.dmg",
+                    TmpDownloadFileNameWithExtension = $"MKC-Update-{Guid.NewGuid():N}.dmg",
                     RelaunchAfterUpdate = false,
                     LogWriter = new LogWriter(LogWriterOutputMode.Trace)
                 };

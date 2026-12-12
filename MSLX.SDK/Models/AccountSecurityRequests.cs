@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.SDK.Models;
+namespace MKC.SDK.Models;
 
 public class AccountSecurityProof
 {

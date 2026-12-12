@@ -14,7 +14,7 @@ import { MessagePlugin } from 'tdesign-vue-next';
 import type { BuildInfoModel } from '@/api/model/buildInfo';
 import { getBuildInfo } from '@/api/buildInfo';
 import { UpdateLogDetailModel } from '@/api/mslapi/model/updateLog';
-import { getMSLXUpdateLog } from '@/api/mslapi/updateLog';
+import { getMKCUpdateLog } from '@/api/mslapi/updateLog';
 import HurryUpppppppp from '@/components/HurryUpppppppp.vue';
 
 const developers = [
@@ -117,7 +117,7 @@ const fetchBuildInfo = async () => {
 const fetchUpdateLogs = async () => {
   try {
     logLoading.value = true;
-    const res = await getMSLXUpdateLog();
+    const res = await getMKCUpdateLog();
     if (res) {
       updateLogs.value = res as unknown as UpdateLogDetailModel[];
     }

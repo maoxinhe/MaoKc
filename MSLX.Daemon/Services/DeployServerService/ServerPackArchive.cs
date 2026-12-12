@@ -1,13 +1,13 @@
 using System.IO.Compression;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Utils;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.DeployServerService;
+namespace MKC.Daemon.Services.DeployServerService;
 
 internal static class ServerPackArchive
 {
-    internal const string MetadataFileName = "mslx-pack-metadata.json";
+    internal const string MetadataFileName = "mkc-pack-metadata.json";
 
     internal static string NormalizePath(string path)
     {

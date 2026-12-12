@@ -1,15 +1,15 @@
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 using System.IO.Compression;
 
-using MSLX.Daemon.Services;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Services;
+using MKC.SDK.Models.Files;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 /// <summary>
 /// 实例备份服务：世界存档的保存指令编排、压缩打包、滚动清理。
@@ -18,7 +18,7 @@ namespace MSLX.Daemon.Services.InstanceServices;
 public class InstanceBackupService : IInstanceBackupService
 {
     private readonly ILogger<InstanceBackupService> _logger;
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
     private readonly InstanceStateStore _stateStore;
     private readonly InstanceConsoleService _console;
     private readonly IInstanceLifecycleService _lifecycle;
@@ -27,7 +27,7 @@ public class InstanceBackupService : IInstanceBackupService
 
     public InstanceBackupService(
         ILogger<InstanceBackupService> logger,
-        IMSLXEvents events,
+        IMKCEvents events,
         InstanceStateStore stateStore,
         InstanceConsoleService console,
         IInstanceLifecycleService lifecycle,
@@ -60,7 +60,7 @@ public class InstanceBackupService : IInstanceBackupService
         if (!_stateStore.TryBeginWorldOperation(instanceId, restoring: false))
         {
             _logger.LogWarning($"[Backup] 忽略备份请求，实例 {instanceId} 正在备份中。");
-            _console.RecordLog(instanceId, context, "[MSLX-Backup] 正在备份中，请勿重复操作。");
+            _console.RecordLog(instanceId, context, "[MKC-Backup] 正在备份中，请勿重复操作。");
             return Task.CompletedTask;
         }
 
@@ -84,7 +84,7 @@ public class InstanceBackupService : IInstanceBackupService
             if (server == null) return;
 
             string backupDir = BackupArchive.GetDirectory(server);
-            string backupFileStem = $"mslx-backup_{backupStartTime:yyyyMMdd_HHmmss}";
+            string backupFileStem = $"mkc-backup_{backupStartTime:yyyyMMdd_HHmmss}";
             string backupFileName = backupFileStem + ".zip";
 
             // 注册后台任务
@@ -109,7 +109,7 @@ public class InstanceBackupService : IInstanceBackupService
             _events.PublishBackupStarting(backupStartingArgs);
             if (backupStartingArgs.Cancel)
             {
-                _console.RecordLog(instanceId, context, $"[MSLX-Backup] 备份已被插件取消: {backupStartingArgs.CancelReason ?? "无"}");
+                _console.RecordLog(instanceId, context, $"[MKC-Backup] 备份已被插件取消: {backupStartingArgs.CancelReason ?? "无"}");
                 _logger.LogInformation($"实例 [{instanceId}] 备份已被插件取消: {backupStartingArgs.CancelReason ?? "无"}");
                 if (!string.IsNullOrEmpty(bgTaskId))
                 {
@@ -140,15 +140,15 @@ public class InstanceBackupService : IInstanceBackupService
                     if (PlatFormServices.GetOs() == "Windows") // Windows下目前输入中文会乱码 暂时这么解决叭
                     {
                         _consoleService.SendCommand(instanceId,
-                            "tellraw @a {\"rawtext\":[{\"text\":\"[MSLX] Backup in progress ~\"}]}");
+                            "tellraw @a {\"rawtext\":[{\"text\":\"[MKC] Backup in progress ~\"}]}");
                     }
                     else
                     {
                         _consoleService.SendCommand(instanceId,
-                            "tellraw @a {\"rawtext\":[{\"text\":\"§e[§aMSLX§e] §b正在进行服务器存档备份，请勿关闭服务器哦，否则可能造成回档！备份期间不会影响正常游戏~\"}]}");
+                            "tellraw @a {\"rawtext\":[{\"text\":\"§e[§aMKC§e] §b正在进行服务器存档备份，请勿关闭服务器哦，否则可能造成回档！备份期间不会影响正常游戏~\"}]}");
                     }
 
-                    _console.RecordLog(instanceId, context, "[MSLX-Backup] 正在备份基岩版服务器存档...");
+                    _console.RecordLog(instanceId, context, "[MKC-Backup] 正在备份基岩版服务器存档...");
                     await Task.Delay(server.BackupDelay * 1000, bgCt);
                 }
                 else
@@ -157,8 +157,8 @@ public class InstanceBackupService : IInstanceBackupService
                     await Task.Delay(1000, bgCt);
                     _consoleService.SendCommand(instanceId, "save-all");
                     _consoleService.SendCommand(instanceId,
-                        "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSLX\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"正在进行服务器存档备份，请勿关闭服务器哦，否则可能造成回档！备份期间不会影响正常游戏~\",\"color\":\"aqua\"}]");
-                    _console.RecordLog(instanceId, context, "[MSLX-Backup] 正在备份服务器存档...");
+                        "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MKC\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"正在进行服务器存档备份，请勿关闭服务器哦，否则可能造成回档！备份期间不会影响正常游戏~\",\"color\":\"aqua\"}]");
+                    _console.RecordLog(instanceId, context, "[MKC-Backup] 正在备份服务器存档...");
 
                     await Task.Delay(server.BackupDelay * 1000, bgCt); // 等待延迟时间进行保存
                 }
@@ -191,19 +191,19 @@ public class InstanceBackupService : IInstanceBackupService
                         if (PlatFormServices.GetOs() == "Windows")
                         {
                             _consoleService.SendCommand(instanceId,
-                                "tellraw @a {\"rawtext\":[{\"text\":\"[MSLX] Backup failed !\"}]}");
+                                "tellraw @a {\"rawtext\":[{\"text\":\"[MKC] Backup failed !\"}]}");
                         }
                         else
                         {
                             _consoleService.SendCommand(instanceId,
-                                "tellraw @a {\"rawtext\":[{\"text\":\"§e[§aMSLX§e] §c备份失败！未找到任何世界存档文件夹！\"}]}");
+                                "tellraw @a {\"rawtext\":[{\"text\":\"§e[§aMKC§e] §c备份失败！未找到任何世界存档文件夹！\"}]}");
                         }
                     }
                     else
                     {
                         _consoleService.SendCommand(instanceId, "save-on");
                         _consoleService.SendCommand(instanceId,
-                            "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSLX\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"备份失败！未找到任何世界存档文件夹！\",\"color\":\"red\"}]");
+                            "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MKC\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"备份失败！未找到任何世界存档文件夹！\",\"color\":\"red\"}]");
                     }
                 }
 
@@ -211,7 +211,7 @@ public class InstanceBackupService : IInstanceBackupService
             }
 
             Directory.CreateDirectory(backupDir);
-            temporaryPath = Path.Combine(backupDir, $".mslx-backup-{Guid.NewGuid():N}.tmp");
+            temporaryPath = Path.Combine(backupDir, $".mkc-backup-{Guid.NewGuid():N}.tmp");
 
             // 扫描并收集文件清单
             if (!string.IsNullOrEmpty(bgTaskId))
@@ -249,7 +249,7 @@ public class InstanceBackupService : IInstanceBackupService
             DateTime lastReportTime = DateTime.MinValue;
 
             // 开始压缩
-            _console.RecordLog(instanceId, context, $"[MSLX-Backup] 正在压缩服务器存档 (共 {totalFiles} 个文件)...");
+            _console.RecordLog(instanceId, context, $"[MKC-Backup] 正在压缩服务器存档 (共 {totalFiles} 个文件)...");
             await using (FileStream zipToOpen = new FileStream(temporaryPath, FileMode.CreateNew))
             {
                 using (ZipArchive archive = new ZipArchive(zipToOpen, ZipArchiveMode.Create, leaveOpen: true))
@@ -334,7 +334,7 @@ public class InstanceBackupService : IInstanceBackupService
                     _logger.LogWarning(ex, "发布旧备份删除事件失败: {Backup}", deletedName);
                 }
 
-                _console.RecordLog(instanceId, context, $"[MSLX-Backup] 已删除旧备份：{deletedName}");
+                _console.RecordLog(instanceId, context, $"[MKC-Backup] 已删除旧备份：{deletedName}");
             }
 
             // 输出备份信息
@@ -368,7 +368,7 @@ public class InstanceBackupService : IInstanceBackupService
                     if (isBedrock)
                     {
                         tellrawMessage =
-                            $"tellraw @a {{\"rawtext\":[{{\"text\":\"§e[§aMSLX§e]§b 服务器存档备份完成！\\n§7文件名: §f{fileName}\\n§7大小: §f{formattedSize}\"}}]}}";
+                            $"tellraw @a {{\"rawtext\":[{{\"text\":\"§e[§aMKC§e]§b 服务器存档备份完成！\\n§7文件名: §f{fileName}\\n§7大小: §f{formattedSize}\"}}]}}";
 
                         _consoleService.SendCommand(instanceId, "save resume");
                     }
@@ -376,7 +376,7 @@ public class InstanceBackupService : IInstanceBackupService
                     {
                         tellrawMessage = $"tellraw @a [";
                         tellrawMessage += "{\"text\":\"[\",\"color\":\"yellow\"},";
-                        tellrawMessage += "{\"text\":\"MSLX\",\"color\":\"green\"},";
+                        tellrawMessage += "{\"text\":\"MKC\",\"color\":\"green\"},";
                         tellrawMessage += "{\"text\":\"]\",\"color\":\"yellow\"},";
                         tellrawMessage += "{\"text\":\" 服务器存档备份完成！\\n\",\"color\":\"aqua\"},";
                         tellrawMessage += $"{{\"text\":\"文件名: \",\"color\":\"gray\"}},";
@@ -391,7 +391,7 @@ public class InstanceBackupService : IInstanceBackupService
                     if (PlatFormServices.GetOs() == "Windows" && isBedrock)
                     {
                         _consoleService.SendCommand(instanceId,
-                            "tellraw @a {\"rawtext\":[{\"text\":\"[MSLX] Backup finished !\"}]}");
+                            "tellraw @a {\"rawtext\":[{\"text\":\"[MKC] Backup finished !\"}]}");
                     }
                     else
                     {
@@ -410,25 +410,25 @@ public class InstanceBackupService : IInstanceBackupService
                         if (PlatFormServices.GetOs() == "Windows")
                         {
                             _consoleService.SendCommand(instanceId,
-                                "tellraw @a {\"rawtext\":[{\"text\":\"[MSLX] Backup finished !\"}]}");
+                                "tellraw @a {\"rawtext\":[{\"text\":\"[MKC] Backup finished !\"}]}");
                         }
                         else
                         {
                             _consoleService.SendCommand(instanceId,
-                                "tellraw @a {\"rawtext\":[{\"text\":\"§e[§aMSLX§e] §b服务器存档备份完成！\"}]}");
+                                "tellraw @a {\"rawtext\":[{\"text\":\"§e[§aMKC§e] §b服务器存档备份完成！\"}]}");
                         }
                     }
                     else
                     {
                         _consoleService.SendCommand(instanceId, "save-on");
                         _consoleService.SendCommand(instanceId,
-                            "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSLX\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"服务器存档备份完成！\",\"color\":\"aqua\"}]");
+                            "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MKC\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"服务器存档备份完成！\",\"color\":\"aqua\"}]");
                     }
                 }
             }
 
-            _console.RecordLog(instanceId, context, $"[MSLX-Backup] 存档备份成功！已保存至：{backupPath}");
-            _logger.LogInformation($"[MSLX-Backup] 存档备份成功！已保存至：{backupPath}");
+            _console.RecordLog(instanceId, context, $"[MKC-Backup] 存档备份成功！已保存至：{backupPath}");
+            _logger.LogInformation($"[MKC-Backup] 存档备份成功！已保存至：{backupPath}");
 
             try
             {
@@ -461,13 +461,13 @@ public class InstanceBackupService : IInstanceBackupService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning($"[MSLX-Backup] 发布 BackupCompleted 事件失败: {ex.Message}");
+                _logger.LogWarning($"[MKC-Backup] 发布 BackupCompleted 事件失败: {ex.Message}");
             }
         }
         catch (OperationCanceledException) when (bgCt.IsCancellationRequested)
         {
-            _logger.LogInformation($"[MSLX-Backup] 实例 [{instanceId}] 备份已被用户取消。");
-            _console.RecordLog(instanceId, context, "[MSLX-Backup] 备份已被用户取消。");
+            _logger.LogInformation($"[MKC-Backup] 实例 [{instanceId}] 备份已被用户取消。");
+            _console.RecordLog(instanceId, context, "[MKC-Backup] 备份已被用户取消。");
             if (!string.IsNullOrEmpty(bgTaskId))
             {
                 _taskManager.UpdateProgress(bgTaskId, 100, "备份已被用户取消", TaskState.Canceled);
@@ -476,7 +476,7 @@ public class InstanceBackupService : IInstanceBackupService
         catch (Exception ex)
         {
             _logger.LogError($"备份服务器失败 {instanceId}, {ex.Message}");
-            _console.RecordLog(instanceId, context, $"[MSLX-Backup] 备份失败：{ex.Message}");
+            _console.RecordLog(instanceId, context, $"[MKC-Backup] 备份失败：{ex.Message}");
             if (!string.IsNullOrEmpty(bgTaskId))
             {
                 _taskManager.SetFailed(bgTaskId, ex.Message);

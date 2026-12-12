@@ -1,9 +1,9 @@
-using MSLX.SDK.Interfaces;
-using MSLX.Daemon.Utils;
+using MKC.SDK.Interfaces;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Daemon.Adapters;
+namespace MKC.Daemon.Adapters;
 
-public class DaemonHttpProvider : IMSLXHttp
+public class DaemonHttpProvider : IMKCHttp
 {
     public async Task<PluginHttpResponse> GetAsync(
         string url, 

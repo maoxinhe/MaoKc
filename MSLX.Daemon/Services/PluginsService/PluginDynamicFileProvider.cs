@@ -3,7 +3,7 @@ using Microsoft.Extensions.Primitives;
 using System.IO;
 using System.Linq;
 
-namespace MSLX.Daemon.Services.PluginsService;
+namespace MKC.Daemon.Services.PluginsService;
 
 public class PluginDynamicFileProvider : IFileProvider
 {
@@ -21,7 +21,7 @@ public class PluginDynamicFileProvider : IFileProvider
 
     public IFileInfo GetFileInfo(string subpath)
     {
-        // 类似 "/mslx-plugin-xxx/1.0.0/mslx-plugin-entry.js"
+        // 类似 "/mkc-plugin-xxx/1.0.0/mkc-plugin-entry.js"
         var pathParts = subpath.TrimStart('/').Split('/', 3);
         if (pathParts.Length == 3)
         {

@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
-using MSLX.SDK.Models.Tasks;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
+using MKC.SDK.Models.Tasks;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [ApiController]
 [Route("api/instance")]
@@ -57,7 +57,7 @@ public class CreateInstanceController : ControllerBase
         var (bgTask, _) = _taskManager.CreateTask(
             userId, 
             serverId, 
-            MSLX.SDK.Models.Files.TaskType.CreateServer, 
+            MKC.SDK.Models.Files.TaskType.CreateServer, 
             $"创建实例 {request.name}", 
             request.core ?? request.name
         );

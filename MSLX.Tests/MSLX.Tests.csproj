@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MSLX.Daemon\MSLX.Daemon.csproj" />
+    <ProjectReference Include="..\MKC.Daemon\MKC.Daemon.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace MSLX.Tests.Fakes;
+namespace MKC.Tests.Fakes;
 
 /// <summary>记录所有 SendAsync 调用的假客户端代理</summary>
 public class FakeClientProxy : IClientProxy

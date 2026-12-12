@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Services;
-using MSLX.SDK.Models.Files;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Services;
+using MKC.SDK.Models.Files;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Controllers.FilesControllers;
+namespace MKC.Daemon.Controllers.FilesControllers;
 
 [ApiController]
 [Route("api/files")]
@@ -117,7 +117,7 @@ public class OfflineDownloadController : ControllerBase
             var downloader = new ParallelDownloader(maxSimultaneousFiles: 1);
             
             string originalUrl = request.Url;
-            string? mirrorUrl = MSLX.Daemon.Utils.DownloadMirrorHelper.GetMirrorUrl(originalUrl);
+            string? mirrorUrl = MKC.Daemon.Utils.DownloadMirrorHelper.GetMirrorUrl(originalUrl);
             
             bool success = false;
             string errorMessage = "";

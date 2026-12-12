@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.SignalR.Client;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
 using System;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Services;
+namespace MKC.Desktop.Services;
 
 /// <summary>
 /// 封装 /api/hubs/updateProgressHub 的 SignalR 连接，用于监听实例更新进度。

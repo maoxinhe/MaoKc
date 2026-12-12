@@ -48,7 +48,7 @@ export const useUpdateStore = defineStore('update', () => {
       if (data && data.needUpdate) {
         // 检查是否跳过
         if (!force) {
-          const skippedVersion = localStorage.getItem('mslx-skip-version');
+          const skippedVersion = localStorage.getItem('mkc-skip-version');
           if (skippedVersion === data.latestVersion) {
             console.log(`[Update] 用户已跳过版本 ${data.latestVersion}`);
             return;
@@ -95,7 +95,7 @@ export const useUpdateStore = defineStore('update', () => {
   // 处理“跳过此版本”
   const handleSkipVersion = () => {
     if (updateInfo.value?.latestVersion) {
-      localStorage.setItem('mslx-skip-version', updateInfo.value.latestVersion);
+      localStorage.setItem('mkc-skip-version', updateInfo.value.latestVersion);
       MessagePlugin.success('已跳过该版本，下次将不再提醒');
       showUpdateModal.value = false;
     }

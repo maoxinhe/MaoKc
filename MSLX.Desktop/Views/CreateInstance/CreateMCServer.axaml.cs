@@ -3,10 +3,10 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Microsoft.AspNetCore.SignalR.Client;
-using MSLX.Desktop.Models;
-using MSLX.SDK.Models.Instance;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Models;
+using MKC.SDK.Models.Instance;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -16,7 +16,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.CreateInstance;
+namespace MKC.Desktop.Views.CreateInstance;
 
 public partial class CreateMCServer : UserControl
 {
@@ -765,7 +765,7 @@ public partial class CreateMCServer : UserControl
             case 0: // 在线安装
                 var version = ComboOnlineJava.SelectedItem?.ToString();
                 if (!string.IsNullOrEmpty(version))
-                    javaCmd = $"MSLX://Java/{version}";
+                    javaCmd = $"MKC://Java/{version}";
                 break;
 
             case 1: // 本地版本

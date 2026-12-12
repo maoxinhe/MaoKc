@@ -2,8 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Material.Icons;
 using Material.Icons.Avalonia;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
 using SukiUI.Controls;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -11,7 +11,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.LinkDaemon;
+namespace MKC.Desktop.Views.LinkDaemon;
 
 public partial class WelcomePage : UserControl
 {
@@ -69,12 +69,12 @@ public partial class WelcomePage : UserControl
         });
     }
 
-    // Method A: 载入Welcome界面后，读取MSLX.Desktop配置（若检测失败，进入Method B），检测是否存储Address和ApiKey，若有则进入验证方法，没有则进入Method B
-    // 验证: 读取配置文件是否写有AutoRunDaemon标记，若有则尝试启动守护程序（即MSLXData目录下的守护程序，若启动失败则进入Method C），
+    // Method A: 载入Welcome界面后，读取MKC.Desktop配置（若检测失败，进入Method B），检测是否存储Address和ApiKey，若有则进入验证方法，没有则进入Method B
+    // 验证: 读取配置文件是否写有AutoRunDaemon标记，若有则尝试启动守护程序（即MKCData目录下的守护程序，若启动失败则进入Method C），
     // 并验证ApiKey，成功跳转主页面，失败进入Method D
     // 若配置文件无AutoRunDaemon标记，则直接验证ApiKey，成功跳转主页面，失败进入Method D
 
-    // Method B: 检测MSLXData目录下的Daemon程序，若存在则尝试启动Daemon程序并尝试获取ApiKey进行验证，验证成功跳转主页面，失败进入Method C
+    // Method B: 检测MKCData目录下的Daemon程序，若存在则尝试启动Daemon程序并尝试获取ApiKey进行验证，验证成功跳转主页面，失败进入Method C
     // Method C: 显示“下一步”按钮，用户点击后跳转到下载守护程序页面
     // Method D: 显示“下一步”按钮，用户点击后跳转到链接守护程序页面
     // Method E: 显示“Retry”按钮

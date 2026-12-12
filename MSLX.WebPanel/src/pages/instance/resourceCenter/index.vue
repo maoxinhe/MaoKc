@@ -168,13 +168,13 @@ const filter = reactive({
   category: '',
   offset: 0,
   limit: 24,
-  useMirror: localStorage.getItem('mslx_use_mirror') !== 'false',
+  useMirror: localStorage.getItem('mkc_use_mirror') !== 'false',
 });
 
 watch(
   () => filter.useMirror,
   (val) => {
-    localStorage.setItem('mslx_use_mirror', String(val));
+    localStorage.setItem('mkc_use_mirror', String(val));
     handleSearch();
   }
 );

@@ -1,4 +1,4 @@
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils.API
+namespace MKC.Desktop.Utils.API
 {
     internal class MSLUserService
     {
@@ -45,7 +45,7 @@ namespace MSLX.Desktop.Utils.API
                 ApiUrl + path,
                 queryParameters,
                 headersAction,
-                uaType: UAManager.UAType.MSLX);
+                uaType: UAManager.UAType.MKC);
         }
 
         /// <summary>
@@ -73,7 +73,7 @@ namespace MSLX.Desktop.Utils.API
                 postContentType,
                 data,
                 headersAction,
-                UAManager.UAType.MSLX);
+                UAManager.UAType.MKC);
         }
     }
 }

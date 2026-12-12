@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Resources;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Resources;
 
-namespace MSLX.Daemon.Services.ResourceServices
+namespace MKC.Daemon.Services.ResourceServices
 {
     public class UnifiedResourceService : IUnifiedResourceService
     {

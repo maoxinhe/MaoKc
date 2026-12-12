@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 /// <summary>
 /// 实例资源指标的纯计算逻辑（Docker stats 行解析、CPU 百分比换算），
@@ -12,7 +12,7 @@ public static class InstanceMetricsUtils
 
     /// <summary>
     /// 解析 docker stats --format "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}" 的单行输出。
-    /// 行格式示例: "mslx-container-1|150.35%|345.2MiB / 8GiB"。
+    /// 行格式示例: "mkc-container-1|150.35%|345.2MiB / 8GiB"。
     /// 返回实例 ID、容器名、原始 CPU 百分比与内存字节数；格式非法时返回 null。
     /// </summary>
     public static (uint instanceId, string containerName, double rawCpuPercent, long memoryBytes)?
@@ -24,7 +24,7 @@ public static class InstanceMetricsUtils
         string containerName = parts[0].Trim();
 
         // 提取 instanceId
-        if (!uint.TryParse(containerName.Replace("mslx-container-", ""), out uint instanceId))
+        if (!uint.TryParse(containerName.Replace("mkc-container-", ""), out uint instanceId))
             return null;
 
         // 解析原始占用

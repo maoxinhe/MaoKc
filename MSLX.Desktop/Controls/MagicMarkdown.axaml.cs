@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 
-namespace MSLX.Desktop.Controls;
+namespace MKC.Desktop.Controls;
 
 public partial class MagicMarkdown : UserControl
 {

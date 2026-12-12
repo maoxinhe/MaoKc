@@ -16,7 +16,7 @@ export function usePluginSlot() {
     if (instance && typeof instance.open === 'function') {
       instance.open(config);
     } else {
-      console.warn(`[MSLX Plugin] 警告: 插件未挂载或未暴露 open 方法 (index: ${index})`);
+      console.warn(`[MKC Plugin] 警告: 插件未挂载或未暴露 open 方法 (index: ${index})`);
     }
   };
 

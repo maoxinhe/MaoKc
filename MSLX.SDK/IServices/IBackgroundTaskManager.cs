@@ -1,6 +1,6 @@
-using MSLX.SDK.Models.Files;
+using MKC.SDK.Models.Files;
 
-namespace MSLX.SDK.IServices;
+namespace MKC.SDK.IServices;
 
 /// <summary>
 /// 全局后台任务管理器

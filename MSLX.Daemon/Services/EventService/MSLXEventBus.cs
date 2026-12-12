@@ -1,20 +1,20 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
 
-namespace MSLX.Daemon.Services.EventService;
+namespace MKC.Daemon.Services.EventService;
 
 /// <summary>
-/// MSLX 全局事件总线实现类
+/// MKC 全局事件总线实现类
 /// 提供安全的事件发布、异常隔离与插件程序集事件自动注销
 /// </summary>
-public class MSLXEventBus : IMSLXEvents
+public class MKCEventBus : IMKCEvents
 {
-    private readonly ILogger<MSLXEventBus> _logger;
+    private readonly ILogger<MKCEventBus> _logger;
     private readonly object _lock = new();
 
-    public MSLXEventBus(ILogger<MSLXEventBus> logger)
+    public MKCEventBus(ILogger<MKCEventBus> logger)
     {
         _logger = logger;
     }
@@ -59,7 +59,7 @@ public class MSLXEventBus : IMSLXEvents
             catch (Exception ex)
             {
                 var targetPlugin = handler.Method.DeclaringType?.Assembly.GetName().Name ?? "Unknown";
-                _logger.LogError(ex, "[MSLX EventBus] 插件 [{Plugin}] 执行事件 [{EventName}] 时发生异常: {Message}", targetPlugin, eventName, ex.Message);
+                _logger.LogError(ex, "[MKC EventBus] 插件 [{Plugin}] 执行事件 [{EventName}] 时发生异常: {Message}", targetPlugin, eventName, ex.Message);
             }
         }
     }
@@ -122,7 +122,7 @@ public class MSLXEventBus : IMSLXEvents
 
             if (removedCount > 0)
             {
-                _logger.LogInformation("[MSLX EventBus] 已自动注销插件 [{Plugin}] 的 {Count} 个事件监听器。", pluginAssembly.GetName().Name, removedCount);
+                _logger.LogInformation("[MKC EventBus] 已自动注销插件 [{Plugin}] 的 {Count} 个事件监听器。", pluginAssembly.GetName().Name, removedCount);
             }
         }
     }

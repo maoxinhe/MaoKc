@@ -1,4 +1,4 @@
-﻿namespace MSLX.SDK.Models;
+﻿namespace MKC.SDK.Models;
 
 public class PluginInfo
 {
@@ -6,5 +6,5 @@ public class PluginInfo
     public string Name { get; set; } = "";
     public string Version { get; set; } = "";
     public string Developer { get; set; } = "";
-    public string EntryPath => $"/plugins/{Id.ToLower()}/{Version.ToLower()}/mslx-plugin-entry.js"; 
+    public string EntryPath => $"/plugins/{Id.ToLower()}/{Version.ToLower()}/mkc-plugin-entry.js"; 
 }

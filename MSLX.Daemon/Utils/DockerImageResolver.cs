@@ -1,8 +1,8 @@
 ﻿using System.Globalization;
 using System.Text.RegularExpressions;
-using MSLX.SDK.Models.Docker;
+using MKC.SDK.Models.Docker;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 /// <summary>
 /// Docker 镜像名相关的解析与校验工具
@@ -10,10 +10,10 @@ namespace MSLX.Daemon.Utils;
 public static class DockerImageResolver
 {
     /// <summary>伪协议前缀</summary>
-    public const string PseudoPrefix = "MSLX://DockerImage/Java/";
+    public const string PseudoPrefix = "MKC://DockerImage/Java/";
 
     /// <summary>内置运行时镜像仓库</summary>
-    public const string RuntimeRepository = "docker.mslmc.cn/xiaoyululu/mslx-runtime";
+    public const string RuntimeRepository = "registry.mkc.camzy.demo/mkc/mkc-runtime";
 
     /// <summary>内置运行时提供的 Java 版本</summary>
     public static readonly string[] PresetJavaVersions = ["8", "11", "17", "21", "25"];
@@ -29,7 +29,7 @@ public static class DockerImageResolver
         new(@"^\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]*)\s*$", RegexOptions.Compiled);
 
     /// <summary>
-    /// 是否是 MSLX 内置运行时伪协议
+    /// 是否是 MKC 内置运行时伪协议
     /// </summary>
     public static bool IsPseudo(string? image)
     {
@@ -56,7 +56,7 @@ public static class DockerImageResolver
     /// <summary>
     /// 是否是内置运行时镜像（伪协议/解析后地址）
     /// </summary>
-    public static bool IsMslxRuntime(string? image)
+    public static bool IsMkcRuntime(string? image)
     {
         if (string.IsNullOrWhiteSpace(image)) return false;
         return IsPseudo(image) ||

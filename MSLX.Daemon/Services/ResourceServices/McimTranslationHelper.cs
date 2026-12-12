@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace MSLX.Daemon.Services.ResourceServices
+namespace MKC.Daemon.Services.ResourceServices
 {
     public static class McimTranslationHelper
     {

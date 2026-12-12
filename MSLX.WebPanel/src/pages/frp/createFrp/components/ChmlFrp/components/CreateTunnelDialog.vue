@@ -43,7 +43,7 @@ const groupedNodes = computed(() => {
 });
 
 const generateRandomData = () => {
-  form.tunnelname = 'MSLX_' + generateRandomString(6);
+  form.tunnelname = 'MKC_' + generateRandomString(6);
   form.remoteport = (Math.floor(Math.random() * (65535 - 10000 + 1)) + 10000).toString();
 };
 

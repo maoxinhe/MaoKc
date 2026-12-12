@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Instance;
+namespace MKC.SDK.Models.Instance;
 public class ServerActionRequest
 {
     [Required(ErrorMessage = "服务器ID不能为空")]

@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Interfaces;
+namespace MKC.SDK.Interfaces;
 
 public enum PluginHttpContentType { Json, FormUrlEncoded, Text, Octet }
 
@@ -12,7 +12,7 @@ public class PluginHttpResponse
     public Exception? ResponseException { get; set; }
 }
 
-public interface IMSLXHttp
+public interface IMKCHttp
 {
     Task<PluginHttpResponse> GetAsync(
         string url, 

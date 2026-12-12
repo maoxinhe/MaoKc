@@ -2,11 +2,11 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using MSLX.SDK;
-using MSLX.SDK.Interfaces;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.SDK;
+using MKC.SDK.Interfaces;
+using MKC.Daemon.Utils.ConfigUtils;
 
-namespace MSLX.Daemon.Services.PluginsService;
+namespace MKC.Daemon.Services.PluginsService;
 
 public class PluginManager
 {
@@ -87,7 +87,7 @@ public class PluginManager
             var disabledMarker = dllPath + ".disabled";
             if (File.Exists(disabledMarker))
             {
-                _logger.LogInformation($"[MSLX Plugin] 插件被禁用，跳过加载: {Path.GetFileName(dllPath)}");
+                _logger.LogInformation($"[MKC Plugin] 插件被禁用，跳过加载: {Path.GetFileName(dllPath)}");
                 return false;
             }
 
@@ -112,7 +112,7 @@ public class PluginManager
 
             if (pluginType == null)
             {
-                _logger.LogWarning($"[MSLX Plugin] 未找到实现 IPlugin 的类: {dllPath}");
+                _logger.LogWarning($"[MKC Plugin] 未找到实现 IPlugin 的类: {dllPath}");
                 return false;
             }
 
@@ -123,7 +123,7 @@ public class PluginManager
             var hostVersion = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version("0.0.0.0");
             if (Version.TryParse(pluginInstance.MinSDKVersion?.TrimStart('v', 'V'), out var minVersion) && minVersion > hostVersion)
             {
-                _logger.LogWarning($"[MSLX Plugin] [兼容性警告] 插件 '{pluginInstance.Name}' 要求最低节点版本 v{minVersion}，当前 v{hostVersion}");
+                _logger.LogWarning($"[MKC Plugin] [兼容性警告] 插件 '{pluginInstance.Name}' 要求最低节点版本 v{minVersion}，当前 v{hostVersion}");
             }
 
             // 插件专属 ServiceCollection
@@ -160,7 +160,7 @@ public class PluginManager
             }
             catch (Exception ex)
             {
-                _logger.LogWarning($"[MSLX Plugin] 注册 HubContext 失败: {ex.Message}");
+                _logger.LogWarning($"[MKC Plugin] 注册 HubContext 失败: {ex.Message}");
             }
 
             // 插件注册自己的服务
@@ -188,12 +188,12 @@ public class PluginManager
                     {
                         DynamicEndpoints.AddDataSources(routeWrapper.CapturedDataSources);
                         capturedDataSources = routeWrapper.CapturedDataSources;
-                        _logger.LogInformation($"[MSLX Plugin] 插件高级路由端点动态注册成功: {pluginInstance.Name}");
+                        _logger.LogInformation($"[MKC Plugin] 插件高级路由端点动态注册成功: {pluginInstance.Name}");
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError($"[MSLX Plugin] 插件 {pluginInstance.Name} 注册扩展路由时抛出异常: {ex.Message}");
+                    _logger.LogError($"[MKC Plugin] 插件 {pluginInstance.Name} 注册扩展路由时抛出异常: {ex.Message}");
                     throw;
                 }
             }
@@ -214,12 +214,12 @@ public class PluginManager
             });
 
             loaded = true;
-            _logger.LogInformation($"[MSLX Plugin] 成功加载插件: {pluginInstance.Name} v{pluginInstance.Version}");
+            _logger.LogInformation($"[MKC Plugin] 成功加载插件: {pluginInstance.Name} v{pluginInstance.Version}");
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError($"[MSLX Plugin] 插件加载失败 ({Path.GetFileName(dllPath)}): {ex.Message}");
+            _logger.LogError($"[MKC Plugin] 插件加载失败 ({Path.GetFileName(dllPath)}): {ex.Message}");
             return false;
         }
         finally
@@ -228,7 +228,7 @@ public class PluginManager
             {
                 if (assembly != null)
                 {
-                    try { _serviceProvider.GetService<IMSLXEvents>()?.UnregisterPlugin(assembly); }
+                    try { _serviceProvider.GetService<IMKCEvents>()?.UnregisterPlugin(assembly); }
                     catch (Exception ex) { _logger.LogWarning(ex, "清理失败插件的事件监听器时出错"); }
                 }
                 if (part != null) { _partManager.ApplicationParts.Remove(part); NotifyRouteChanges(); }
@@ -249,7 +249,7 @@ public class PluginManager
 
         try
         {
-            _logger.LogInformation($"[MSLX Plugin] 正在卸载插件: {plugin.Metadata.Name}");
+            _logger.LogInformation($"[MKC Plugin] 正在卸载插件: {plugin.Metadata.Name}");
 
             // 调用生命周期
             plugin.Metadata.OnUnload();
@@ -257,12 +257,12 @@ public class PluginManager
             // 自动清理该插件注册的所有事件监听器
             try
             {
-                var eventBus = _serviceProvider?.GetService<IMSLXEvents>();
+                var eventBus = _serviceProvider?.GetService<IMKCEvents>();
                 eventBus?.UnregisterPlugin(plugin.Assembly);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning($"[MSLX Plugin] 注销插件事件监听器失败: {ex.Message}");
+                _logger.LogWarning($"[MKC Plugin] 注销插件事件监听器失败: {ex.Message}");
             }
             
             // 尝试断开插件的所有SignalR连接
@@ -301,7 +301,7 @@ public class PluginManager
             }
             catch (Exception ex)
             {
-                _logger.LogWarning($"[MSLX Plugin] 卸载时通知 SignalR 客户端失败: {ex.Message}");
+                _logger.LogWarning($"[MKC Plugin] 卸载时通知 SignalR 客户端失败: {ex.Message}");
             }
 
             // 移除路由并刷新
@@ -330,12 +330,12 @@ public class PluginManager
             GC.Collect();
             GC.WaitForPendingFinalizers();
             
-            _logger.LogInformation($"[MSLX Plugin] 插件已卸载: {plugin.Metadata.Name}");
+            _logger.LogInformation($"[MKC Plugin] 插件已卸载: {plugin.Metadata.Name}");
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError($"[MSLX Plugin] 插件卸载失败: {ex.Message}");
+            _logger.LogError($"[MKC Plugin] 插件卸载失败: {ex.Message}");
             return false;
         }
     }

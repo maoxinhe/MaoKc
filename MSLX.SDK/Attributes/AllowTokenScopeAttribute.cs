@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Attributes;
+namespace MKC.SDK.Attributes;
 
 /// <summary>
 /// 声明当前控制器或路由端点所允许的降权 Token 权限范围（Scope）
@@ -18,7 +18,7 @@ public class AllowTokenScopeAttribute : Attribute
 }
 
 /// <summary>
-/// MSLX 内置的标准降权凭据权限范围常量
+/// MKC 内置的标准降权凭据权限范围常量
 /// </summary>
 public static class TokenScopes
 {

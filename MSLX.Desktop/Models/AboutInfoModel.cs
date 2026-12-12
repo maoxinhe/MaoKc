@@ -1,6 +1,6 @@
 ﻿using Avalonia.Media.Imaging;
 
-namespace MSLX.Desktop.Models;
+namespace MKC.Desktop.Models;
 
 public class MemberModel : System.ComponentModel.INotifyPropertyChanged
 {

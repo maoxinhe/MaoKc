@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.PluginsService;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Node;
 
-namespace MSLX.Daemon.Controllers.NodesControllers;
+namespace MKC.Daemon.Controllers.NodesControllers;
 
 [ApiController, Route("api/node/sync"), Authorize(Roles = "admin")]
 public sealed class NodeSyncController(NodeSyncService sync) : ControllerBase

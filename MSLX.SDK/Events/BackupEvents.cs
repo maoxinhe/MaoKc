@@ -1,6 +1,6 @@
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 
-namespace MSLX.SDK.Events;
+namespace MKC.SDK.Events;
 
 /// <summary>
 /// 备份即将开始事件参数
@@ -37,7 +37,7 @@ public class BackupCompletedEventArgs : EventArgs
     public string BackupFilePath { get; set; } = string.Empty;
 
     /// <summary>
-    /// 备份文件名（如 mslx-backup_20260312_120000.zip）
+    /// 备份文件名（如 mkc-backup_20260312_120000.zip）
     /// </summary>
     public string BackupFileName { get; set; } = string.Empty;
 

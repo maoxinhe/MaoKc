@@ -1,10 +1,10 @@
 using Avalonia;
 using Avalonia.Controls.Primitives;
-using MSLX.Desktop.Utils;
+using MKC.Desktop.Utils;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace MSLX.Desktop.Controls;
+namespace MKC.Desktop.Controls;
 
 public class DownloadDisplayControl : TemplatedControl
 {

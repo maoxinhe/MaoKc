@@ -1,14 +1,14 @@
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
 using System.Reflection;
 
-namespace MSLX.Tests.Fakes;
+namespace MKC.Tests.Fakes;
 
 /// <summary>
-/// IMSLXEvents 的假实现：事件订阅全部丢弃，Publish 方法默认空操作，
+/// IMKCEvents 的假实现：事件订阅全部丢弃，Publish 方法默认空操作，
 /// 仅记录 PublishServerLogReceived 供断言。
 /// </summary>
-public class FakeMSLXEvents : IMSLXEvents
+public class FakeMKCEvents : IMKCEvents
 {
     public List<ServerLogEventArgs> PublishedLogs { get; } = new();
     public List<BackupStartingEventArgs> StartedBackups { get; } = new();

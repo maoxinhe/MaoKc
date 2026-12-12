@@ -4,9 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:vm="using:MSLX.Desktop.ViewModels"
+             xmlns:vm="using:MKC.Desktop.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
-             x:Class="MSLX.Desktop.Views.PlayerConnectionPage"
+             x:Class="MKC.Desktop.Views.PlayerConnectionPage"
              x:DataType="vm:PlayerConnectionPageViewModel"
              Loaded="Page_Loaded">
   <UserControl.DataContext>

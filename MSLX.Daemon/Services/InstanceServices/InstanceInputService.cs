@@ -1,20 +1,20 @@
 using CliWrap;
 using CliWrap.Buffered;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 using Porta.Pty;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 /// <summary>
 /// 实例输入与命令服务：处理向服务器发送指令、PTY 输入输出、终端尺寸调整等。
@@ -23,13 +23,13 @@ namespace MSLX.Daemon.Services.InstanceServices;
 public class InstanceInputService : IInstanceConsoleService
 {
     private readonly ILogger<InstanceInputService> _logger;
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
     private readonly InstanceStateStore _stateStore;
     private readonly InstanceConsoleService _console;
 
     public InstanceInputService(
         ILogger<InstanceInputService> logger,
-        IMSLXEvents events,
+        IMKCEvents events,
         InstanceStateStore stateStore,
         InstanceConsoleService console)
     {
@@ -53,7 +53,7 @@ public class InstanceInputService : IInstanceConsoleService
             _events.PublishServerCommandExecuting(cmdArgs);
             if (cmdArgs.Cancel)
             {
-                _logger.LogInformation($"[MSLX] 实例 {instanceId} 的命令 [{command}] 已被插件拦截取消。");
+                _logger.LogInformation($"[MKC] 实例 {instanceId} 的命令 [{command}] 已被插件拦截取消。");
                 return false;
             }
 
@@ -64,8 +64,8 @@ public class InstanceInputService : IInstanceConsoleService
                     // 子进程溜出来情况的处理
                     if (!context.IsPtyMode && context.IsProcessExited && (!context.IsStdoutClosed || !context.IsStderrClosed))
                     {
-                        _console.RecordLog(instanceId, context, ">>> [MSLX-Daemon] 当前服务端处于特殊的进程状态，已脱离MSLX的进程监控。");
-                        _console.RecordLog(instanceId, context, ">>> [MSLX-Daemon] 因此目前无法向服务端发送指令，您可以重启后再尝试或在游戏内进行指令输入。");
+                        _console.RecordLog(instanceId, context, ">>> [MKC-Daemon] 当前服务端处于特殊的进程状态，已脱离MKC的进程监控。");
+                        _console.RecordLog(instanceId, context, ">>> [MKC-Daemon] 因此目前无法向服务端发送指令，您可以重启后再尝试或在游戏内进行指令输入。");
                         return false;
                     }
                 }
@@ -156,14 +156,14 @@ public class InstanceInputService : IInstanceConsoleService
                             WriteStandardInputCommand(context.Process, command);
                         }
                     }
-                    if (repeatCommandToLog) _console.RecordLog(instanceId, context, $"[MSLX-Daemon] 已发送命令{(sentViaRcon ? "(RCON)" : "")}: {command}");
+                    if (repeatCommandToLog) _console.RecordLog(instanceId, context, $"[MKC-Daemon] 已发送命令{(sentViaRcon ? "(RCON)" : "")}: {command}");
                     return true;
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"向服务器 [{instanceId}] 发送命令时出错");
-                _console.RecordLog(instanceId, context, $">>> [MSLX-MCServer] 发送命令失败: {ex.Message}");
+                _console.RecordLog(instanceId, context, $">>> [MKC-MCServer] 发送命令失败: {ex.Message}");
             }
         }
 

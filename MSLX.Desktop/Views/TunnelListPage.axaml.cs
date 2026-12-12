@@ -1,11 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Services;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
-using MSLX.Desktop.ViewModels;
-using MSLX.Desktop.Views.CreateTunnel.MSLFrp;
+using MKC.Desktop.Models;
+using MKC.Desktop.Services;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
+using MKC.Desktop.ViewModels;
+using MKC.Desktop.Views.CreateTunnel.MSLFrp;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -14,7 +14,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views;
+namespace MKC.Desktop.Views;
 
 public partial class TunnelListPage : UserControl
 {

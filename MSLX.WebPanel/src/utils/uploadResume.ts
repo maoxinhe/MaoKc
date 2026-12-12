@@ -26,7 +26,7 @@ export interface UploadResumeRecord {
   fileHandle?: UploadFileHandleLike;
 }
 
-const DB_NAME = 'mslx-upload-resume';
+const DB_NAME = 'mkc-upload-resume';
 const STORE_NAME = 'sessions';
 const DB_VERSION = 1;
 const HASH_WINDOW_SIZE = 1024 * 1024;

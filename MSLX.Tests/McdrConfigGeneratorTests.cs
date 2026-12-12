@@ -1,6 +1,6 @@
-using MSLX.Daemon.Utils.McdrConfig;
+using MKC.Daemon.Utils.McdrConfig;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class McdrConfigGeneratorTests
 {
@@ -93,7 +93,7 @@ public class McdrConfigGeneratorTests
         Assert.Contains("start_command: 'java -jar server.jar nogui'", yaml);
         Assert.Contains("encoding: utf8", yaml);
         Assert.Contains("decoding: utf8", yaml);
-        // MSLX 重定向 stdio，必须关闭高级控制台
+        // MKC 重定向 stdio，必须关闭高级控制台
         Assert.Contains("advanced_console: false", yaml);
     }
 

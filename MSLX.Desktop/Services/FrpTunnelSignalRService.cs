@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.SignalR.Client;
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using System;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Services
+namespace MKC.Desktop.Services
 {
     public class FrpTunnelSignalRService : IAsyncDisposable
     {

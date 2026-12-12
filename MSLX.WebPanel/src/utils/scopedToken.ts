@@ -2,10 +2,10 @@ import { request } from '@/utils/request';
 import { getPageNodeId, getNodeToken, getCachedNodeToken } from './nodeTarget';
 import { ref } from 'vue';
 
-const MEDIA_TOKEN_KEY = 'MSLX_MEDIA_TOKEN';
-const MEDIA_TOKEN_EXP_KEY = 'MSLX_MEDIA_TOKEN_EXP';
-const DOWNLOAD_TOKEN_KEY = 'MSLX_DOWNLOAD_TOKEN';
-const DOWNLOAD_TOKEN_EXP_KEY = 'MSLX_DOWNLOAD_TOKEN_EXP';
+const MEDIA_TOKEN_KEY = 'MKC_MEDIA_TOKEN';
+const MEDIA_TOKEN_EXP_KEY = 'MKC_MEDIA_TOKEN_EXP';
+const DOWNLOAD_TOKEN_KEY = 'MKC_DOWNLOAD_TOKEN';
+const DOWNLOAD_TOKEN_EXP_KEY = 'MKC_DOWNLOAD_TOKEN_EXP';
 
 let mediaEpoch = 0;
 let downloadEpoch = 0;

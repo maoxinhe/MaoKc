@@ -3,15 +3,15 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.FilesControllers;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Controllers.FilesControllers;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public sealed class UploadControllerTests
 {

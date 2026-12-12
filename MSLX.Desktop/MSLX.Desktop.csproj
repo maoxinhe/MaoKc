@@ -12,7 +12,7 @@
     <Version>$(DesktopBaseVersion)</Version>
 		<FileVersion>$(DesktopBaseVersion)</FileVersion>
 		<AssemblyVersion>$(DesktopBaseVersion)</AssemblyVersion>
-		<AssemblyName>MSLX-Desktop</AssemblyName>
+		<AssemblyName>MKC-Desktop</AssemblyName>
 		<AssemblyTitle>Maio KC Desktop</AssemblyTitle>
 		<AssemblyDescription>Maio KC Desktop</AssemblyDescription>
 		<AssemblyCompany>MSLTeam</AssemblyCompany>
@@ -56,7 +56,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\SukiUI\SukiUI\SukiUI.csproj" />
-		<ProjectReference Include="..\MSLX.SDK\MSLX.SDK.csproj" />
+		<ProjectReference Include="..\MKC.SDK\MKC.SDK.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

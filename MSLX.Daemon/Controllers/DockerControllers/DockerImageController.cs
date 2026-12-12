@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Docker;
+using MKC.Daemon.Utils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Docker;
 
-namespace MSLX.Daemon.Controllers.DockerControllers;
+namespace MKC.Daemon.Controllers.DockerControllers;
 
 /// <summary>
 /// 本地 Docker 镜像管理
@@ -56,7 +56,7 @@ public class DockerImageController : ControllerBase
     }
 
     /// <summary>
-    /// MSLX 内置运行时镜像清单及本地存在情况
+    /// MKC 内置运行时镜像清单及本地存在情况
     /// </summary>
     [HttpGet("presets")]
     public async Task<IActionResult> GetPresets()
@@ -261,7 +261,7 @@ public class DockerImageController : ControllerBase
         var message = status.ErrorType switch
         {
             "notInstalled" => "未检测到 docker 命令，请先在宿主机安装 Docker",
-            "sockNotMounted" => "Maio KC 运行在容器内但未挂载 /var/run/docker.sock，请参考文档挂载后重启容器：https://mslx.mslmc.cn/docs/install/docker/",
+            "sockNotMounted" => "Maio KC 运行在容器内但未挂载 /var/run/docker.sock，请参考文档挂载后重启容器：https://mkc.camzy.demo/docs/install/docker/",
             "permissionDenied" => "当前用户无权访问 Docker 守护进程，请将运行用户加入 docker 组或以更高权限运行",
             "daemonUnreachable" => "无法连接 Docker 守护进程，请确认 Docker 服务已启动",
             _ => "Docker 环境不可用"

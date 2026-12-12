@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using Cronos;
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 using Xunit;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class ScheduleTaskCronTests
 {

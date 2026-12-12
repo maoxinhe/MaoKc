@@ -1,14 +1,14 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.CreateInstance;
+namespace MKC.Desktop.Views.CreateInstance;
 
 public partial class ServerCoreSelectorView : UserControl
 {

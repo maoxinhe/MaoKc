@@ -1,4 +1,4 @@
-namespace MSLX.Daemon.Utils.BackgroundTasks;
+namespace MKC.Daemon.Utils.BackgroundTasks;
 
 // 注意这里的 <T>，表示这个队列是“通用”的
 public interface IBackgroundTaskQueue<T>

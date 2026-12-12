@@ -177,7 +177,7 @@ const formData = ref(<CreateInstanceQucikModeModel>{
   minM: 1024,
   maxM: 4096,
   args: '',
-  dockerImage: 'MSLX://DockerImage/Java/25',
+  dockerImage: 'MKC://DockerImage/Java/25',
   dockerPorts: '25565:25565',
 });
 
@@ -216,7 +216,7 @@ const dockerImagePresetVersion = ref('25'); // 默认 Java 25
 watch([javaType, dockerImageType, dockerImagePresetVersion], ([jType, type, ver]) => {
   if (jType === 'docker') {
     if (type === 'preset') {
-      formData.value.dockerImage = `MSLX://DockerImage/Java/${ver}`;
+      formData.value.dockerImage = `MKC://DockerImage/Java/${ver}`;
     }
   }
 });
@@ -367,9 +367,9 @@ watch(
     } else if (type === 'local') {
       formData.value.java = path;
     } else if (type === 'online') {
-      formData.value.java = ver ? `MSLX://Java/${ver}` : '';
+      formData.value.java = ver ? `MKC://Java/${ver}` : '';
     } else if (type === 'docker') {
-      formData.value.java = dockerImg.startsWith('MSLX://') ? 'docker-java' : 'docker-custom';
+      formData.value.java = dockerImg.startsWith('MKC://') ? 'docker-java' : 'docker-custom';
     }
 
     if (formData.value.java) {

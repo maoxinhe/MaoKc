@@ -1,14 +1,14 @@
 using Microsoft.IdentityModel.Tokens;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Node;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Node;
 using System.Security.Cryptography;
-using MSLX.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.NodeServices;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public static class JwtUtils
 {
@@ -17,7 +17,7 @@ public static class JwtUtils
     // 独立的签名密钥
     private static byte[] NodeSigningKey(SlaveNodeConfig node) =>
         HMACSHA256.HashData(Encoding.UTF8.GetBytes(IConfigBase.JwtSecret),
-            Encoding.UTF8.GetBytes($"MSLX.Node.v2:{node.NodeId}:{node.CommsKey}"));
+            Encoding.UTF8.GetBytes($"MKC.Node.v2:{node.NodeId}:{node.CommsKey}"));
 
     public static string GenerateNodeToken(UserInfo user, SlaveNodeConfig node, ClaimsPrincipal parent, string? scope = null)
     {

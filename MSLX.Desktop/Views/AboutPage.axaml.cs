@@ -1,9 +1,9 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Interactivity;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views;
+namespace MKC.Desktop.Views;
 
 public partial class AboutPage : UserControl
 {
@@ -66,7 +66,7 @@ public partial class AboutPage : UserControl
 
             var (success, data, msg) = await MSLAPIService.GetJsonDataAsync("/software/changelogs", "data", new Dictionary<string, string>
             {
-                { "software", "MSLX-Desktop" }
+                { "software", "MKC-Desktop" }
             });
 
             var logs = new List<UpdateLogModel>();

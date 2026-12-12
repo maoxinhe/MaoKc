@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 /// <summary>
 /// 实例运行时状态的存储：活跃实例、重启标记、客户端首选终端尺寸。

@@ -69,7 +69,7 @@ export function useHeaderPluginActions() {
       await entry.run(context);
     } catch (error) {
       if (leaves.value.has(entry) && pending.get(entry) === context) {
-        console.error(`[MSLX Plugin] 顶部操作失败 (${entry.pluginId}/${entry.id})`, error);
+        console.error(`[MKC Plugin] 顶部操作失败 (${entry.pluginId}/${entry.id})`, error);
         MessagePlugin.error(`执行「${entry.label}」失败`);
       }
     } finally {

@@ -1,7 +1,7 @@
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class ServerPropertiesPathUtilsEulaTests
 {

@@ -1,17 +1,17 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Settings;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Settings;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.PluginsService;
+using MKC.SDK.Models.Node;
 
-namespace MSLX.Daemon.Controllers;
+namespace MKC.Daemon.Controllers;
 
 [ApiController]
 [Route("api/settings")]
@@ -141,7 +141,7 @@ public class SettingsController : ControllerBase
     private static bool IsEmbeddedDaemon()
     {
         return string.Equals(
-            Environment.GetEnvironmentVariable("MSLX_EMBEDDED_DAEMON"),
+            Environment.GetEnvironmentVariable("MKC_EMBEDDED_DAEMON"),
             "true",
             StringComparison.OrdinalIgnoreCase);
     }
@@ -237,7 +237,7 @@ public class SettingsController : ControllerBase
             try { using var cert = X509Certificate2.CreateFromPem(certContent); subject = cert.Subject; }
             catch (System.Security.Cryptography.CryptographicException) { /* Invalid saved certificates remain editable. */ }
         }
-        isSelfSigned = subject?.Contains("MSLX Local Certificate") == true || subject?.Contains("MSLX Emergency Temporary Certificate") == true;
+        isSelfSigned = subject?.Contains("MKC Local Certificate") == true || subject?.Contains("MKC Emergency Temporary Certificate") == true;
 
         return Ok(new ApiResponse<SslSettingsResponse>
         {
@@ -278,7 +278,7 @@ public class SettingsController : ControllerBase
             {
                 using var rsa = RSA.Create(2048);
                 var dnBuilder = new X500DistinguishedNameBuilder();
-                dnBuilder.AddCommonName("MSLX Local Certificate");
+                dnBuilder.AddCommonName("MKC Local Certificate");
                 dnBuilder.AddOrganizationName("净善宫");
                 dnBuilder.AddOrganizationalUnitName("纳西妲最可爱啦!");
                 dnBuilder.AddLocalityName("Sumeru");

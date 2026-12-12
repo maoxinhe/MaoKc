@@ -1,4 +1,4 @@
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 /// <summary>
 /// 全局静态配置串行集合：凡是读写 IConfigBase 静态状态的测试类都必须加入此集合，

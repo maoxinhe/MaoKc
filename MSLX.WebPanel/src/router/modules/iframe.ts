@@ -16,11 +16,11 @@ export default [
 
     children: [
       {
-        path: 'MSLX',
-        name: 'MSLX',
+        path: 'MKC',
+        name: 'MKC',
         component: IFrame,
         meta: {
-          frameSrc: 'https://mslx.mslmc.cn',
+          frameSrc: 'https://mkc.camzy.demo',
           frameBlank: true,
           title: 'Maio KC 文档',
           icon: 'book',

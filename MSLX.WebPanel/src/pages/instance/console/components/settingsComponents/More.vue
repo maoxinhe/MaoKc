@@ -518,7 +518,7 @@ onMounted(async () => {
           <t-checkbox v-model="exportOptions.versions">包含核心版本库 (versions)</t-checkbox>
         </div>
         <p class="text-[12px] text-amber-600 mt-2">
-          注意: 导出任务会在后台运行，生成后的压缩包会自动保存在该实例的 <code>mslx-packs</code> 目录中。
+          注意: 导出任务会在后台运行，生成后的压缩包会自动保存在该实例的 <code>mkc-packs</code> 目录中。
         </p>
       </div>
     </t-dialog>

@@ -5,21 +5,21 @@ using System.Formats.Tar;
 using System.Text;
 using Downloader;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public class FrpProcessService : IFrpProcessService
 {
     private readonly ILogger<IFrpProcessService> _logger;
     private readonly IHubContext<FrpConsoleHub> _hubContext; 
     private readonly IHostApplicationLifetime _appLifetime; 
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
 
     // 用户http请求的httpclient
     private static readonly HttpClient _apiClient = new() { Timeout = TimeSpan.FromSeconds(30) };
@@ -42,7 +42,7 @@ public class FrpProcessService : IFrpProcessService
     private readonly string _frpcExecutablePath;
     private readonly string _toolsDir;
 
-    public FrpProcessService(ILogger<IFrpProcessService> logger, IHubContext<FrpConsoleHub> hubContext, IHostApplicationLifetime appLifetime, IMSLXEvents events)
+    public FrpProcessService(ILogger<IFrpProcessService> logger, IHubContext<FrpConsoleHub> hubContext, IHostApplicationLifetime appLifetime, IMKCEvents events)
     {
         _logger = logger;
         _hubContext = hubContext;
@@ -123,7 +123,7 @@ public class FrpProcessService : IFrpProcessService
         
             if (!File.Exists(configFilePath))
             {
-                RecordLog(id, context, $">>> [MSLX-FrpcService] 配置文件不存在: {configFilePath}");
+                RecordLog(id, context, $">>> [MKC-FrpcService] 配置文件不存在: {configFilePath}");
                 _activeProcesses.TryRemove(id, out _);
                 return;
             }
@@ -142,11 +142,11 @@ public class FrpProcessService : IFrpProcessService
                 {
                     targetExecutable = customClient;
                     isCustom = true;
-                    RecordLog(id, context, $">>> [MSLX-FrpcService] 使用自定义 Frpc 客户端: {targetExecutable}");
+                    RecordLog(id, context, $">>> [MKC-FrpcService] 使用自定义 Frpc 客户端: {targetExecutable}");
                 }
                 else
                 {
-                    RecordLog(id, context, $">>> [MSLX-FrpcService] 错误：指定的自定义 Frpc 客户端不存在: {customClient}");
+                    RecordLog(id, context, $">>> [MKC-FrpcService] 错误：指定的自定义 Frpc 客户端不存在: {customClient}");
                     _activeProcesses.TryRemove(id, out _);
                     return;
                 }
@@ -155,7 +155,7 @@ public class FrpProcessService : IFrpProcessService
             {
                 targetExecutable = localFolderClient;
                 isCustom = true;
-                RecordLog(id, context, $">>> [MSLX-FrpcService] 发现隧道专属 Frpc 客户端: {targetExecutable}");
+                RecordLog(id, context, $">>> [MKC-FrpcService] 发现隧道专属 Frpc 客户端: {targetExecutable}");
             }
 
             if (!isCustom)
@@ -164,7 +164,7 @@ public class FrpProcessService : IFrpProcessService
                 bool ready = await EnsureFrpcReadyAsync(id, context);
                 if (!ready)
                 {
-                    RecordLog(id, context, ">>> [MSLX-FrpcService] 核心文件下载失败，启动终止。");
+                    RecordLog(id, context, ">>> [MKC-FrpcService] 核心文件下载失败，启动终止。");
                     _activeProcesses.TryRemove(id, out _); // 移除占位
                     return;
                 }
@@ -195,7 +195,7 @@ public class FrpProcessService : IFrpProcessService
             string tunnelName = frpConfig["Name"]?.ToString() ?? id.ToString();
             string? serviceName = frpConfig["Service"]?.ToString();
 
-            _events.PublishFrpStarting(new MSLX.SDK.Events.FrpStartingEventArgs
+            _events.PublishFrpStarting(new MKC.SDK.Events.FrpStartingEventArgs
             {
                 TunnelId = id,
                 TunnelName = tunnelName,
@@ -204,7 +204,7 @@ public class FrpProcessService : IFrpProcessService
                 Config = frpConfig
             });
 
-            RecordLog(id, context, "[MSLX] 正在启动 Frpc 进程...");
+            RecordLog(id, context, "[MKC] 正在启动 Frpc 进程...");
 
             // 启动
             if (process.Start())
@@ -221,7 +221,7 @@ public class FrpProcessService : IFrpProcessService
                 {
                     int exitCode = -1;
                     try { exitCode = process.ExitCode; } catch { }
-                    _events.PublishFrpStopped(new MSLX.SDK.Events.FrpStoppedEventArgs
+                    _events.PublishFrpStopped(new MKC.SDK.Events.FrpStoppedEventArgs
                     {
                         TunnelId = id,
                         TunnelName = tunnelName,
@@ -229,7 +229,7 @@ public class FrpProcessService : IFrpProcessService
                     });
                 };
                 
-                _events.PublishFrpStarted(new MSLX.SDK.Events.FrpStartedEventArgs
+                _events.PublishFrpStarted(new MKC.SDK.Events.FrpStartedEventArgs
                 {
                     TunnelId = id,
                     TunnelName = tunnelName,
@@ -240,13 +240,13 @@ public class FrpProcessService : IFrpProcessService
             }
             else
             {
-                RecordLog(id, context, ">>> [MSLX-FrpcService] 进程启动失败！");
+                RecordLog(id, context, ">>> [MKC-FrpcService] 进程启动失败！");
                 _activeProcesses.TryRemove(id, out _);
             }
         }
         catch (Exception ex)
         {
-            RecordLog(id, context, $">>> [MSLX-FrpcService] 启动流程发生未捕获异常: {ex.Message}");
+            RecordLog(id, context, $">>> [MKC-FrpcService] 启动流程发生未捕获异常: {ex.Message}");
             _logger.LogError(ex, $"FRP 隧道 [{id}] 启动异常");
             _activeProcesses.TryRemove(id, out _);
         }
@@ -269,19 +269,19 @@ public class FrpProcessService : IFrpProcessService
             bool hasLocalFile = File.Exists(_frpcExecutablePath);
             if (!hasLocalFile)
             {
-                RecordLog(id, context, ">>> [MSLX-FrpcService] 检测到 Frpc 核心文件缺失，准备开始自动下载...");
+                RecordLog(id, context, ">>> [MKC-FrpcService] 检测到 Frpc 核心文件缺失，准备开始自动下载...");
                 bool downloadSuccess = await DownloadFrpcAsync(id, context, hasLocalFile: false);
                 if (downloadSuccess)
                 {
                     _lastUpdateCheckUtc = DateTime.UtcNow;
-                    RecordLog(id, context, ">>> [MSLX-FrpcService] 核心文件准备就绪，正在启动...");
+                    RecordLog(id, context, ">>> [MKC-FrpcService] 核心文件准备就绪，正在启动...");
                 }
                 return downloadSuccess;
             }
 
             if (IsDefaultFrpcInUse(id))
             {
-                RecordLog(id, context, ">>> [MSLX-FrpcService] 检测到已有隧道正在运行内置 Frpc，跳过本次更新检查。");
+                RecordLog(id, context, ">>> [MKC-FrpcService] 检测到已有隧道正在运行内置 Frpc，跳过本次更新检查。");
                 return true;
             }
 
@@ -328,8 +328,8 @@ public class FrpProcessService : IFrpProcessService
             }
 
             RecordLog(id, context, hasLocalFile
-                ? $">>> [MSLX-FrpcService] 正在检查 Frpc 更新 (当前版本: {localVersion})..."
-                : $">>> [MSLX-FrpcService] 正在获取版本信息 (System: {os}, Arch: {arch}{(isWin7 ? ", Win7 Legacy" : "")})...");
+                ? $">>> [MKC-FrpcService] 正在检查 Frpc 更新 (当前版本: {localVersion})..."
+                : $">>> [MKC-FrpcService] 正在获取版本信息 (System: {os}, Arch: {arch}{(isWin7 ? ", Win7 Legacy" : "")})...");
 
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(hasLocalFile ? 5 : 30));
             var jsonStr = await _apiClient.GetStringAsync("https://user.mslmc.net/api/frp/download", cts.Token);
@@ -340,8 +340,8 @@ public class FrpProcessService : IFrpProcessService
             if (cliList == null || !cliList.Any())
             {
                 RecordLog(id, context, hasLocalFile
-                    ? $">>> [MSLX-FrpcService] 检查更新失败：API 返回的版本列表为空，将使用本地版本 ({localVersion}) 启动。"
-                    : ">>> [MSLX-FrpcService] 错误：API 返回的版本列表为空。");
+                    ? $">>> [MKC-FrpcService] 检查更新失败：API 返回的版本列表为空，将使用本地版本 ({localVersion}) 启动。"
+                    : ">>> [MKC-FrpcService] 错误：API 返回的版本列表为空。");
                 return hasLocalFile;
             }
 
@@ -351,8 +351,8 @@ public class FrpProcessService : IFrpProcessService
             {
                 if (!hasLocalFile)
                 {
-                    RecordLog(id, context, ">>> [MSLX-FrpcService] 检测到 Windows 7 系统，正在查找 Frpc 兼容版本 (0.51.2)...");
-                    RecordLog(id, context, ">>> [MSLX-FrpcService] 此系统已经过时，建议你您升级到 Windows 10或者更高版本使用～");
+                    RecordLog(id, context, ">>> [MKC-FrpcService] 检测到 Windows 7 系统，正在查找 Frpc 兼容版本 (0.51.2)...");
+                    RecordLog(id, context, ">>> [MKC-FrpcService] 此系统已经过时，建议你您升级到 Windows 10或者更高版本使用～");
                 }
                 // 查找0.51.2版本
                 targetNode = cliList.FirstOrDefault(x => x["version"]?.ToString() == "0.51.2");
@@ -360,8 +360,8 @@ public class FrpProcessService : IFrpProcessService
                 if (targetNode == null)
                 {
                     RecordLog(id, context, hasLocalFile
-                        ? $">>> [MSLX-FrpcService] 未找到 0.51.2 兼容版本，将使用本地版本 ({localVersion}) 启动。"
-                        : ">>> [MSLX-FrpcService] 警告：未找到 0.51.2 兼容版本，启动取消！");
+                        ? $">>> [MKC-FrpcService] 未找到 0.51.2 兼容版本，将使用本地版本 ({localVersion}) 启动。"
+                        : ">>> [MKC-FrpcService] 警告：未找到 0.51.2 兼容版本，启动取消！");
                     return hasLocalFile;
                 }
             }
@@ -377,8 +377,8 @@ public class FrpProcessService : IFrpProcessService
             if (downloadNode == null)
             {
                 RecordLog(id, context, hasLocalFile
-                    ? $">>> [MSLX-FrpcService] 在版本 {targetNode?["version"]} 中未找到适配当前系统的下载项，将使用本地版本 ({localVersion}) 启动。"
-                    : $">>> [MSLX-FrpcService] 错误：在版本 {targetNode?["version"]} 中未找到适配当前系统的下载项。");
+                    ? $">>> [MKC-FrpcService] 在版本 {targetNode?["version"]} 中未找到适配当前系统的下载项，将使用本地版本 ({localVersion}) 启动。"
+                    : $">>> [MKC-FrpcService] 错误：在版本 {targetNode?["version"]} 中未找到适配当前系统的下载项。");
                 return hasLocalFile;
             }
 
@@ -389,13 +389,13 @@ public class FrpProcessService : IFrpProcessService
 
             if (hasLocalFile && string.Equals(localVersion, version, StringComparison.OrdinalIgnoreCase))
             {
-                RecordLog(id, context, $">>> [MSLX-FrpcService] 当前 Frpc 已是最新版本 (Ver: {localVersion})。");
+                RecordLog(id, context, $">>> [MKC-FrpcService] 当前 Frpc 已是最新版本 (Ver: {localVersion})。");
                 return true;
             }
 
             RecordLog(id, context, hasLocalFile
-                ? $">>> [MSLX-FrpcService] 发现新版本 Frpc ({localVersion} -> {version})，准备自动更新..."
-                : $">>> [MSLX-FrpcService] 获取成功 (Ver: {version})，准备下载...");
+                ? $">>> [MKC-FrpcService] 发现新版本 Frpc ({localVersion} -> {version})，准备自动更新..."
+                : $">>> [MKC-FrpcService] 获取成功 (Ver: {version})，准备下载...");
 
             // 临时文件名
             tempFileName = Path.Combine(_toolsDir, $"frpc_temp_{Guid.NewGuid()}");
@@ -418,7 +418,7 @@ public class FrpProcessService : IFrpProcessService
                     lastReportTime = DateTime.UtcNow;
                     double percent = Math.Round(e.ProgressPercentage, 1);
                     // 推送日志
-                    await _hubContext.Clients.Group(id.ToString()).SendAsync("ReceiveLog", $">>> [MSLX-FrpcService] 下载 Frpc 核心中... {percent}% ({ConvertBytes(e.ReceivedBytesSize)}/{ConvertBytes(e.TotalBytesToReceive)})");
+                    await _hubContext.Clients.Group(id.ToString()).SendAsync("ReceiveLog", $">>> [MKC-FrpcService] 下载 Frpc 核心中... {percent}% ({ConvertBytes(e.ReceivedBytesSize)}/{ConvertBytes(e.TotalBytesToReceive)})");
                 }
             };
 
@@ -438,34 +438,34 @@ public class FrpProcessService : IFrpProcessService
             if (!isDownloadSuccess)
             {
                 RecordLog(id, context, hasLocalFile
-                    ? $">>> [MSLX-FrpcService] 更新下载失败 ({downloadError})，将回退使用本地版本 ({localVersion}) 启动。"
-                    : $">>> [MSLX-FrpcService] 下载失败: {downloadError}");
+                    ? $">>> [MKC-FrpcService] 更新下载失败 ({downloadError})，将回退使用本地版本 ({localVersion}) 启动。"
+                    : $">>> [MKC-FrpcService] 下载失败: {downloadError}");
                 return hasLocalFile;
             }
 
-            RecordLog(id, context, ">>> [MSLX-FrpcService] 下载完成，正在解压...");
+            RecordLog(id, context, ">>> [MKC-FrpcService] 下载完成，正在解压...");
 
             bool extractSuccess = ExtractCoreFile(tempFileName, _toolsDir, os);
 
             if (extractSuccess)
             {
                 IConfigBase.Config.WriteConfigKey(FrpcVersionConfigKey, version);
-                RecordLog(id, context, $">>> [MSLX-FrpcService] Frpc 核心文件{(hasLocalFile ? "更新" : "安装")}成功 (Ver: {version})！");
+                RecordLog(id, context, $">>> [MKC-FrpcService] Frpc 核心文件{(hasLocalFile ? "更新" : "安装")}成功 (Ver: {version})！");
                 return true;
             }
             else
             {
                 RecordLog(id, context, hasLocalFile
-                    ? $">>> [MSLX-FrpcService] Frpc 更新解压失败，将回退使用本地版本 ({localVersion}) 启动。"
-                    : ">>> [MSLX-FrpcService] Frpc 安装失败：未在压缩包中找到核心文件。");
+                    ? $">>> [MKC-FrpcService] Frpc 更新解压失败，将回退使用本地版本 ({localVersion}) 启动。"
+                    : ">>> [MKC-FrpcService] Frpc 安装失败：未在压缩包中找到核心文件。");
                 return hasLocalFile;
             }
         }
         catch (Exception ex)
         {
             RecordLog(id, context, hasLocalFile
-                ? $">>> [MSLX-FrpcService] 检查/更新 Frpc 异常 ({ex.Message})，将回退使用本地版本 ({localVersion}) 启动。"
-                : $">>> [MSLX-FrpcService] 自动下载流程异常: {ex.Message}");
+                ? $">>> [MKC-FrpcService] 检查/更新 Frpc 异常 ({ex.Message})，将回退使用本地版本 ({localVersion}) 启动。"
+                : $">>> [MKC-FrpcService] 自动下载流程异常: {ex.Message}");
             return hasLocalFile;
         }
         finally
@@ -547,7 +547,7 @@ public class FrpProcessService : IFrpProcessService
         {
             var frpConfig = IConfigBase.FrpList.GetFrpConfig(id);
             string tunnelName = frpConfig?["Name"]?.ToString() ?? id.ToString();
-            _events.PublishFrpStopping(new MSLX.SDK.Events.FrpStoppingEventArgs
+            _events.PublishFrpStopping(new MKC.SDK.Events.FrpStoppingEventArgs
             {
                 TunnelId = id,
                 TunnelName = tunnelName
@@ -560,7 +560,7 @@ public class FrpProcessService : IFrpProcessService
                     context.Process.Kill(true); 
                     context.Process.WaitForExit(1000); 
                 }
-                RecordLog(id, context, "[MSLX] Frpc进程已经退出...");
+                RecordLog(id, context, "[MKC] Frpc进程已经退出...");
                 return true;
             }
             catch (Exception ex)
@@ -675,7 +675,7 @@ public class FrpProcessService : IFrpProcessService
         while (context.Logs.Count > MaxLogLines) context.Logs.TryDequeue(out _);
         _hubContext.Clients.Group(frpId.ToString()).SendAsync("ReceiveLog", data);
 
-        _events.PublishFrpLogReceived(new MSLX.SDK.Events.FrpLogEventArgs
+        _events.PublishFrpLogReceived(new MKC.SDK.Events.FrpLogEventArgs
         {
             TunnelId = frpId,
             LogLine = data

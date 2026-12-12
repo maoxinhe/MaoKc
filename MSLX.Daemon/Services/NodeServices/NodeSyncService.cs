@@ -1,17 +1,17 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
-using MSLX.SDK.Models.Node;
-using MSLX.SDK.Models.Plugins;
+using MKC.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
+using MKC.SDK.Models.Node;
+using MKC.SDK.Models.Plugins;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.NodeServices;
+namespace MKC.Daemon.Services.NodeServices;
 
 public sealed class NodeSyncService(PluginManager plugins, PluginPackageService packages, BackgroundTaskManager tasks, ILogger<NodeSyncService> logger)
 {

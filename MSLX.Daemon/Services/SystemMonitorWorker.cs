@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models.Node;
 using System.Text.Json;
 using System.Text;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public class SystemMonitorWorker : BackgroundService
 {

@@ -71,7 +71,7 @@ const browserWarning = computed(() => {
 
 // 判断是否是默认用户
 const isDefaultUser = computed(() => {
-  return userStore.userInfo?.username === 'mslx';
+  return userStore.userInfo?.username === 'mkc';
 });
 
 const pluginCount = computed(() => {
@@ -117,7 +117,7 @@ const getDelay = (baseIndex: number) => {
       v-if="isDefaultUser"
       theme="warning"
       title="安全风险提示"
-      message="检测到您当前正在使用默认账号 (mslx)。为了保障系统安全，请务必尽快修改用户名和密码！"
+      message="检测到您当前正在使用默认账号 (mkc)。为了保障系统安全，请务必尽快修改用户名和密码！"
       class="list-item-anim w-full shadow-sm"
       :style="{ animationDelay: browserWarning ? '0.05s' : '0s' }"
     >

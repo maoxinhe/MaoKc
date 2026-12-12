@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace MSLX.Daemon.Services.PluginsService;
+namespace MKC.Daemon.Services.PluginsService;
 
 public class PluginHubActivator<THub> : IHubActivator<THub> where THub : Hub
 {

@@ -1,23 +1,23 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/instance/backups")]
 [ApiController]
 public class BackupManagerController : ControllerBase
 {
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
     private readonly InstanceBackupOperations _operations;
     private readonly InstanceStateStore _state;
 
-    public BackupManagerController(IMSLXEvents events, InstanceBackupOperations operations, InstanceStateStore state)
+    public BackupManagerController(IMKCEvents events, InstanceBackupOperations operations, InstanceStateStore state)
     {
         _events = events;
         _operations = operations;

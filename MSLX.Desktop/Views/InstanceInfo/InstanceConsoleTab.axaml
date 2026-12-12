@@ -3,10 +3,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:terminal="using:Iciclecreek.Terminal"
-             xmlns:local="clr-namespace:MSLX.Desktop.Views.InstanceInfo"
+             xmlns:local="clr-namespace:MKC.Desktop.Views.InstanceInfo"
              xmlns:micon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
-             x:Class="MSLX.Desktop.Views.InstanceInfo.InstanceConsoleTab">
+             x:Class="MKC.Desktop.Views.InstanceInfo.InstanceConsoleTab">
 
   <!-- 统一控制台毛玻璃窗口容器 (根据白昼/黑夜主题自适应为白毛玻璃或黑毛玻璃) -->
   <Border x:Name="ConsoleContainer"

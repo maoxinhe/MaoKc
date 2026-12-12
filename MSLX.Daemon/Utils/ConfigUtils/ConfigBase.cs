@@ -2,7 +2,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils;
+namespace MKC.Daemon.Utils.ConfigUtils;
 
 public static class IConfigBase
 {
@@ -48,7 +48,7 @@ public static class IConfigBase
         if (isMacAppBundle)
         {
             // MacOS 且在 .app 包内
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MSLX","MSLXData",
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MKC","MKCData",
                 "DaemonData");
         }
 

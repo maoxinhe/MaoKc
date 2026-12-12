@@ -1,6 +1,6 @@
 using Avalonia.Controls.Primitives;
 
-namespace MSLX.Desktop;
+namespace MKC.Desktop;
 
 public class DownloadManageControl : TemplatedControl
 {

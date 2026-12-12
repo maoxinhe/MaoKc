@@ -44,13 +44,13 @@ export async function postUploadLocalPlugin(fileId: string, fileName?: string, n
 // 插件市场
 export async function getMarketCategories() {
   return await request.get<import('@/api/model/plugins').PluginCategoryModel[]>({
-    url: 'https://mslx-plugins-api.mslmc.net/api/categories/list',
+    url: 'https://plugins-api.mkc.camzy.demo/api/categories/list',
   });
 }
 
 export async function getMarketPluginList(params: { keyword?: string; page?: number; size?: number; categoryId?: number }) {
   return await request.get<MarketPluginPageModel>({
-    url: 'https://mslx-plugins-api.mslmc.net/api/plugins/list',
+    url: 'https://plugins-api.mkc.camzy.demo/api/plugins/list',
     params,
   });
 }
@@ -58,7 +58,7 @@ export async function getMarketPluginList(params: { keyword?: string; page?: num
 
 export async function getMarketPluginVersions(appId: string, params: { page?: number; size?: number }) {
   return await request.get<MarketPluginVersionPageModel>({
-    url: `https://mslx-plugins-api.mslmc.net/api/plugins/versions/list/${appId}`,
+    url: `https://plugins-api.mkc.camzy.demo/api/plugins/versions/list/${appId}`,
     params,
   });
 }
@@ -66,7 +66,7 @@ export async function getMarketPluginVersions(appId: string, params: { page?: nu
 // 插件检查更新接口
 export async function getPluginUpdates(plugins: string) {
   return await request.get<(MarketPluginVersionModel & { appId: string })[]>({
-    url: 'https://mslx-plugins-api.mslmc.net/api/plugins/versions/check-updates',
+    url: 'https://plugins-api.mkc.camzy.demo/api/plugins/versions/check-updates',
     params: { plugins },
   });
 }

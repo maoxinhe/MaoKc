@@ -1,6 +1,6 @@
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.SDK.Models.Tasks;
+namespace MKC.SDK.Models.Tasks;
     /// <summary>
     /// 封装一个创建服务器任务所需的所有信息
     /// </summary>

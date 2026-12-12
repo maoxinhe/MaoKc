@@ -1,4 +1,4 @@
-name: 构建 MSLX-Daemon Dev 版本 (依赖框架)
+name: 构建 MKC-Daemon Dev 版本 (依赖框架)
 
 on:
   push:
@@ -35,14 +35,14 @@ jobs:
 
       - name: 编译网页控制台Dev
         run: |
-          pnpm --filter ./MSLX.WebPanel install --no-frozen-lockfile
-          pnpm --filter ./MSLX.WebPanel build
+          pnpm --filter ./MKC.WebPanel install --no-frozen-lockfile
+          pnpm --filter ./MKC.WebPanel build
 
       - name: 暂存前端产物
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: ./MSLX.Daemon/Frontend/ 
+          path: ./MKC.Daemon/Frontend/ 
           retention-days: 1 
 
   build-backend:
@@ -52,14 +52,14 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: linux,   arch: x64,        rid: linux-x64,        bin: 'MSLX-Daemon',     runner: ubuntu-latest }
-          - { os: linux,   arch: arm64,      rid: linux-arm64,      bin: 'MSLX-Daemon',     runner: ubuntu-latest }
-          - { os: linux,   arch: musl-x64,   rid: linux-musl-x64,   bin: 'MSLX-Daemon',     runner: ubuntu-latest }
-          - { os: linux,   arch: musl-arm64, rid: linux-musl-arm64, bin: 'MSLX-Daemon',     runner: ubuntu-latest }
-          - { os: windows, arch: x64,        rid: win-x64,          bin: 'MSLX-Daemon.exe', runner: ubuntu-latest }
-          - { os: windows, arch: arm64,      rid: win-arm64,        bin: 'MSLX-Daemon.exe', runner: ubuntu-latest }
-          - { os: osx,     arch: x64,        rid: osx-x64,          bin: 'MSLX-Daemon',     runner: macos-latest }
-          - { os: osx,     arch: arm64,      rid: osx-arm64,        bin: 'MSLX-Daemon',     runner: macos-latest }
+          - { os: linux,   arch: x64,        rid: linux-x64,        bin: 'MKC-Daemon',     runner: ubuntu-latest }
+          - { os: linux,   arch: arm64,      rid: linux-arm64,      bin: 'MKC-Daemon',     runner: ubuntu-latest }
+          - { os: linux,   arch: musl-x64,   rid: linux-musl-x64,   bin: 'MKC-Daemon',     runner: ubuntu-latest }
+          - { os: linux,   arch: musl-arm64, rid: linux-musl-arm64, bin: 'MKC-Daemon',     runner: ubuntu-latest }
+          - { os: windows, arch: x64,        rid: win-x64,          bin: 'MKC-Daemon.exe', runner: ubuntu-latest }
+          - { os: windows, arch: arm64,      rid: win-arm64,        bin: 'MKC-Daemon.exe', runner: ubuntu-latest }
+          - { os: osx,     arch: x64,        rid: osx-x64,          bin: 'MKC-Daemon',     runner: macos-latest }
+          - { os: osx,     arch: arm64,      rid: osx-arm64,        bin: 'MKC-Daemon',     runner: macos-latest }
 
     steps:
       - name: 签出代码
@@ -77,7 +77,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: frontend-dist
-          path: ./MSLX.Daemon/Frontend/ 
+          path: ./MKC.Daemon/Frontend/ 
           merge-multiple: true
 
       - name: 设置 .NET 环境
@@ -103,8 +103,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          CERTIFICATE_PATH="$RUNNER_TEMP/mslx-developer-id.p12"
-          KEYCHAIN_PATH="$RUNNER_TEMP/mslx-signing.keychain-db"
+          CERTIFICATE_PATH="$RUNNER_TEMP/mkc-developer-id.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/mkc-signing.keychain-db"
           KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
           echo "::add-mask::$KEYCHAIN_PASSWORD"
           echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
@@ -146,12 +146,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          BASE_NAME="MSLX-Daemon_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
+          BASE_NAME="MKC-Daemon_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
           PUBLISH_DIR="./publish_temp"
           DIST_DIR="./dist"
           mkdir -p $DIST_DIR
           
-          dotnet publish ./MSLX.Daemon/MSLX.Daemon.csproj \
+          dotnet publish ./MKC.Daemon/MKC.Daemon.csproj \
             -c Release \
             -r ${{ matrix.rid }} \
             --no-self-contained \
@@ -167,7 +167,7 @@ jobs:
               --force \
               --timestamp \
               --options runtime \
-              --entitlements ./MSLX.Daemon/macOS.entitlements \
+              --entitlements ./MKC.Daemon/macOS.entitlements \
               --keychain "$KEYCHAIN_PATH" \
               --sign "$SIGNING_IDENTITY" \
               "$PUBLISH_DIR/${{ matrix.bin }}"
@@ -192,7 +192,7 @@ jobs:
       - name: 清理 macOS 签名凭据
         if: always() && matrix.os == 'osx' && github.event_name != 'pull_request'
         run: |
-          rm -f "$RUNNER_TEMP/mslx-developer-id.p12"
+          rm -f "$RUNNER_TEMP/mkc-developer-id.p12"
           if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
             security delete-keychain "$KEYCHAIN_PATH" || true
           fi

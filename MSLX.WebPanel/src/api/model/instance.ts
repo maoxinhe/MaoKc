@@ -129,7 +129,7 @@ export interface UpdateInstanceModel {
   dockerDownloadRate?: string; // 格式: "1mb"
 
   dockerExtraArgs?: string; // 额外透传的 docker run 原生参数
-  dockerExtraHosts?: string; // 额外 Hosts 映射，格式: "host.mslx.internal:host-gateway"
+  dockerExtraHosts?: string; // 额外 Hosts 映射，格式: "host.mkc.internal:host-gateway"
 
   // 可选
   coreFileKey?: string;
@@ -191,7 +191,7 @@ export interface InstanceSettingsModel {
   dockerDownloadRate?: string; // 格式: "1mb"
 
   dockerExtraArgs?: string; // 额外透传的 docker run 原生参数
-  dockerExtraHosts?: string; // 额外 Hosts 映射，格式: "host.mslx.internal:host-gateway"
+  dockerExtraHosts?: string; // 额外 Hosts 映射，格式: "host.mkc.internal:host-gateway"
 }
 
 export interface UpdateInstanceResponseModel {

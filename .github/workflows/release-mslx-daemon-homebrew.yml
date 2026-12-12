@@ -2,7 +2,7 @@ name: 推送 Homebrew 更新
 
 on:
   workflow_run:
-    workflows: ["发布 MSLX-Daemon"]
+    workflows: ["发布 MKC-Daemon"]
     types: [completed]
   workflow_dispatch:
 
@@ -10,14 +10,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: mslx-daemon-homebrew-bump
+  group: mkc-daemon-homebrew-bump
   cancel-in-progress: false
 
 env:
   TAP_REPOSITORY: MSLTeam/homebrew-tap
   TAP_NAME: MSLTeam/tap
-  FORMULA_PATH: Formula/mslx-daemon.rb
-  FORMULA_NAME: mslx-daemon
+  FORMULA_PATH: Formula/mkc-daemon.rb
+  FORMULA_NAME: mkc-daemon
   ENABLE_AUTO_MERGE: ${{ vars.ENABLE_AUTO_MERGE || 'enable' }}
 
 jobs:
@@ -131,8 +131,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p prepared/Formula assets
-          arm_url="https://github.com/MSLTeam/MSLX/releases/download/v${VERSION}/MSLX-Daemon_v${VERSION}_osx-arm64.tar.gz"
-          intel_url="https://github.com/MSLTeam/MSLX/releases/download/v${VERSION}/MSLX-Daemon_v${VERSION}_osx-x64.tar.gz"
+          arm_url="https://github.com/MSLTeam/MKC/releases/download/v${VERSION}/MKC-Daemon_v${VERSION}_osx-arm64.tar.gz"
+          intel_url="https://github.com/MSLTeam/MKC/releases/download/v${VERSION}/MKC-Daemon_v${VERSION}_osx-x64.tar.gz"
           curl --fail --location --retry 12 --retry-delay 10 --retry-all-errors \
             --output assets/arm64.tar.gz "${arm_url}"
           curl --fail --location --retry 12 --retry-delay 10 --retry-all-errors \

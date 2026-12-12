@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MSLX.Desktop.ViewModels;
+namespace MKC.Desktop.ViewModels;
 
 public partial class PlayerConnectionPageViewModel : ViewModelBase
 {

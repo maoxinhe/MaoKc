@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     internal class DialogService
     {

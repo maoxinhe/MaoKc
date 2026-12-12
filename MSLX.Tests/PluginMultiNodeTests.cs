@@ -1,23 +1,23 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK;
-using MSLX.SDK.Models.Node;
-using MSLX.SDK.Models.Plugins;
+using MKC.Daemon.Controllers;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK;
+using MKC.SDK.Models.Node;
+using MKC.SDK.Models.Plugins;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Middleware;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Middleware;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public class PluginMultiNodeTests
@@ -41,7 +41,7 @@ public class PluginMultiNodeTests
     public void LegacyPlugin_DefaultsToNoTest_AndInvalidSdkDeclarationIsRejected()
     {
         var manager = new PluginManager();
-        var metadata = manager.GetPluginMetadata(typeof(global::MSLX.NodeTestPlugin.TestPlugin).Assembly.Location, true)!;
+        var metadata = manager.GetPluginMetadata(typeof(global::MKC.NodeTestPlugin.TestPlugin).Assembly.Location, true)!;
         Assert.Equal(PluginMultiNodeSupport.NoTest, metadata.SupportsMultiNode);
         Assert.Throws<InvalidDataException>(() => PluginManager.ValidateMetadata(new InvalidDeclaration()));
         Assert.Throws<JsonSerializationException>(() => JsonConvert.SerializeObject((PluginMultiNodeSupport)99));
@@ -164,7 +164,7 @@ public class PluginMultiNodeTests
         IConfigBase.Initialize(NullLoggerFactory.Instance);
         var manager = new PluginManager(); // No running host: loading deliberately fails.
         var packages = new PluginPackageService(manager, NullLogger<PluginPackageService>.Instance);
-        var id = "mslx-plugin-node-fixture";
+        var id = "mkc-plugin-node-fixture";
         var root = Path.Combine(IConfigBase.GetAppDataPath(), "Plugins");
         Directory.CreateDirectory(root);
         var dll = Path.Combine(root, id + ".dll");
@@ -175,13 +175,13 @@ public class PluginMultiNodeTests
         var priorConfig = hadConfig ? PluginPackageService.ReadConfig(id) : null;
         try
         {
-            File.Copy(typeof(global::MSLX.NodeTestPlugin.TestPlugin).Assembly.Location, dll);
+            File.Copy(typeof(global::MKC.NodeTestPlugin.TestPlugin).Assembly.Location, dll);
             await using (var stream = new FileStream(dll, FileMode.Append)) await stream.WriteAsync(new byte[] { 1, 2, 3 }, TestContext.Current.CancellationToken);
             File.WriteAllText(dll + ".disabled", "");
             IConfigBase.GetPluginConfigService(id).WriteConfig(new JObject { ["marker"] = "old-secret" });
             var oldHash = PluginPackageService.FileHash(dll);
             var manifest = packages.Describe(id)!;
-            File.Copy(typeof(global::MSLX.NodeTestPlugin.TestPlugin).Assembly.Location, candidate);
+            File.Copy(typeof(global::MKC.NodeTestPlugin.TestPlugin).Assembly.Location, candidate);
             await Assert.ThrowsAsync<IOException>(() => packages.InstallAsync(candidate, new UploadPluginRequest
             {
                 ExpectedPluginId = id, Enabled = true, ExpectedRevision = manifest.Revision,

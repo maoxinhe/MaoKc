@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Models.Resources
+namespace MKC.SDK.Models.Resources
 {
     using System.Collections.Generic;
 

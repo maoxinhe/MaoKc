@@ -1,14 +1,14 @@
 using System.IO.Compression;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.InstanceControllers;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Controllers.InstanceControllers;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public sealed class ServerPackTests : IDisposable
 {
@@ -16,7 +16,7 @@ public sealed class ServerPackTests : IDisposable
     private const string ForgeLibraries = "libraries/net/minecraftforge/forge/1.21.1-52.1.0";
     private const string ModernProfile = """{"spec":1,"minecraft":"1.21.1","processors":[]}""";
     private const string LegacyProfile = """{"install":{"minecraft":"1.7.10"},"versionInfo":{}}""";
-    private readonly string _root = Directory.CreateTempSubdirectory("mslx-server-pack-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("mkc-server-pack-").FullName;
     private readonly ServerDeploymentService _deployment = new(NullLogger<ServerDeploymentService>.Instance, null!);
 
     public ServerPackTests() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -135,7 +135,7 @@ public sealed class ServerPackTests : IDisposable
         SeedInstallationFiles(source);
         File.WriteAllText(Path.Combine(source, ServerPackArchive.MetadataFileName), """{"config":{"java":"17","core":"old.jar"}}""");
 
-        var server = new McServerInfo.ServerInfo { Name = "Forge", Base = source, Core = ShimCore, Java = "MSLX://Java/21" };
+        var server = new McServerInfo.ServerInfo { Name = "Forge", Base = source, Core = ShimCore, Java = "MKC://Java/21" };
         var exporter = new InstanceExportController(null!, new JavaScannerStub(), null!);
         var firstPath = Path.Combine(_root, "first.zip");
         await exporter.WritePackAsync(server, new(), firstPath, (_, _) => { }, TestContext.Current.CancellationToken);
@@ -152,8 +152,8 @@ public sealed class ServerPackTests : IDisposable
     }
 
     [Theory]
-    [InlineData("docker-java", "MSLX://DockerImage/Java/21", "21")]
-    [InlineData("docker-java", "docker.mslmc.cn/xiaoyululu/mslx-runtime:java21", "21")]
+    [InlineData("docker-java", "MKC://DockerImage/Java/21", "21")]
+    [InlineData("docker-java", "registry.mkc.camzy.demo/mkc/mkc-runtime:java21", "21")]
     [InlineData("/jdk/bin/java", "", "8")]
     [InlineData("docker-custom", "example/image:2026", null)]
     public async Task ExportRecordsKnownJavaMajorWithoutGuessing(string java, string dockerImage, string? expected)

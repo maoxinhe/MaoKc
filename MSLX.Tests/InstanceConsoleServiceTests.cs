@@ -1,13 +1,13 @@
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Tests.Fakes;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Tests.Fakes;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class InstanceConsoleServiceTests
 {
     private readonly FakeHubContext<InstanceConsoleHub> _hub = new();
-    private readonly FakeMSLXEvents _events = new();
+    private readonly FakeMKCEvents _events = new();
     private readonly InstanceConsoleService _console;
 
     public InstanceConsoleServiceTests()

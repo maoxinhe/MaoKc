@@ -1,4 +1,4 @@
-﻿namespace MSLX.SDK.Models
+﻿namespace MKC.SDK.Models
 {
     public class ApiResponse<T>
     {

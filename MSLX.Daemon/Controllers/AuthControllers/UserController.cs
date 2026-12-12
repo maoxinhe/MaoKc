@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.Daemon.Services;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.Daemon.Services;
 
-namespace MSLX.Daemon.Controllers.AuthControllers;
+namespace MKC.Daemon.Controllers.AuthControllers;
 
 [ApiController]
 [Route("api/user")]

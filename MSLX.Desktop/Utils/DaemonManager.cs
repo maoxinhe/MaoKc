@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -16,7 +16,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     /// <summary>
     /// Daemon程序管理器，负责解压、安装和启动Daemon程序
@@ -30,8 +30,8 @@ namespace MSLX.Desktop.Utils
         /// </summary>
         public static event Action<string>? DaemonLogReceived;
 
-        private const string DaemonReadyMarker = "MSLX 守护进程服务已就绪";
-        private const string HomebrewFormulaName = "mslx-daemon";
+        private const string DaemonReadyMarker = "MKC 守护进程服务已就绪";
+        private const string HomebrewFormulaName = "mkc-daemon";
 
         /// <summary>
         /// 验证DaemonApiKey
@@ -228,7 +228,7 @@ namespace MSLX.Desktop.Utils
         public static string? GetBundledDaemonPath()
         {
             return PlatformHelper.IsMacAppBundle()
-                ? Path.Combine(AppContext.BaseDirectory, "MSLX-Daemon")
+                ? Path.Combine(AppContext.BaseDirectory, "MKC-Daemon")
                 : null;
         }
 
@@ -294,7 +294,7 @@ namespace MSLX.Desktop.Utils
         }
 
         /// <summary>
-        /// 停止当前机器上由 Homebrew 管理的 MSLX-Daemon 服务，避免占用内置 Daemon 的端口。
+        /// 停止当前机器上由 Homebrew 管理的 MKC-Daemon 服务，避免占用内置 Daemon 的端口。
         /// </summary>
         private static async Task<(bool Success, string Message)> StopHomebrewDaemonServices()
         {
@@ -340,10 +340,10 @@ namespace MSLX.Desktop.Utils
 
                 if (!stopResult.Success)
                 {
-                    return (false, $"停止 Homebrew MSLX-Daemon 服务失败：{stopResult.Message}");
+                    return (false, $"停止 Homebrew MKC-Daemon 服务失败：{stopResult.Message}");
                 }
 
-                DaemonLogReceived?.Invoke("[Desktop] Homebrew MSLX-Daemon 服务已停止。");
+                DaemonLogReceived?.Invoke("[Desktop] Homebrew MKC-Daemon 服务已停止。");
             }
 
             return (true, string.Empty);
@@ -499,8 +499,8 @@ namespace MSLX.Desktop.Utils
 
                 if (isBundledDaemon)
                 {
-                    processStartInfo.Environment["MSLX_EMBEDDED_DAEMON"] = "true";
-                    processStartInfo.Environment["MSLX_DESKTOP_PID"] = Environment.ProcessId.ToString();
+                    processStartInfo.Environment["MKC_EMBEDDED_DAEMON"] = "true";
+                    processStartInfo.Environment["MKC_DESKTOP_PID"] = Environment.ProcessId.ToString();
                 }
 
                 DaemonProcess = Process.Start(processStartInfo);
@@ -635,11 +635,11 @@ namespace MSLX.Desktop.Utils
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                return "MSLX-Daemon.exe";
+                return "MKC-Daemon.exe";
             }
             else
             {
-                return "MSLX-Daemon";
+                return "MKC-Daemon";
             }
         }
 
@@ -784,7 +784,7 @@ namespace MSLX.Desktop.Utils
         /// </summary>
         private static string GetDaemonProcessName()
         {
-            return "MSLX-Daemon";
+            return "MKC-Daemon";
         }
 
         public static Process? FindDaemonProcess()

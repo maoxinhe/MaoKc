@@ -137,7 +137,7 @@ const handleInstallVersion = async (version: MarketPluginVersionModel) => {
       return (
         appId
           .split('-')
-          .map((word) => (word.toLowerCase() === 'mslx' ? 'MSLX' : word.charAt(0).toUpperCase() + word.slice(1)))
+          .map((word) => (word.toLowerCase() === 'mkc' ? 'MKC' : word.charAt(0).toUpperCase() + word.slice(1)))
           .join('.') + '.dll'
       );
     };
@@ -356,7 +356,7 @@ cleanupPluginPage(() => { if (installState.timer) clearInterval(installState.tim
             <t-button
               variant="outline"
               shape="round"
-              :href="`https://mslx-plugins.mslmc.net/plugins/${item.appId}`"
+              :href="`https://plugins.mkc.camzy.demo/plugins/${item.appId}`"
               target="_blank"
               class="hover:!text-primary hover:!border-primary"
             >

@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Services;
+using MKC.Daemon.Services;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public sealed class UploadSessionServiceTests : IDisposable
 {

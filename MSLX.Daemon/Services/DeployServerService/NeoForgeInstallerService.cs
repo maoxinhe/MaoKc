@@ -2,11 +2,11 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services.DeployServerService;
+namespace MKC.Daemon.Services.DeployServerService;
 
 public class NeoForgeInstallerService
 {
@@ -705,14 +705,14 @@ public class NeoForgeInstallerService
 
                 if (isDockerBuildMode)
                 {
-                    string cleanedCmdLine = cmdLine.Replace(InstallBasePath, "/mslx-data").Replace("\\", "/");
+                    string cleanedCmdLine = cmdLine.Replace(InstallBasePath, "/mkc-data").Replace("\\", "/");
                     cleanedCmdLine = cleanedCmdLine.Replace(";", ":");
 
                     string realImageName = dockerImagePath;
-                    if (dockerImagePath.StartsWith("MSLX://DockerImage/Java/", StringComparison.OrdinalIgnoreCase))
+                    if (dockerImagePath.StartsWith("MKC://DockerImage/Java/", StringComparison.OrdinalIgnoreCase))
                     {
-                        var tag = dockerImagePath.Replace("MSLX://DockerImage/Java/", "").Trim();
-                        realImageName = $"docker.mslmc.cn/xiaoyululu/mslx-runtime:java{tag}";
+                        var tag = dockerImagePath.Replace("MKC://DockerImage/Java/", "").Trim();
+                        realImageName = $"registry.mkc.camzy.demo/mkc/mkc-runtime:java{tag}";
                     }
 
                     string finalHostInstallPath = InstallBasePath; // 默认使用原生物理路径
@@ -722,11 +722,11 @@ public class NeoForgeInstallerService
                         // 检查是否正确挂载
                         if (!File.Exists("/var/run/docker.sock"))
                         {
-                            _logger.LogError($"[MSLX-Docker] ❌ 容器化运行严重错误：未检测到 Docker 通信管道（/var/run/docker.sock）！");
-                            ReportLog( $"\n[MSLX-Docker] ❌ 错误：MSLX-Daemon 处于 Docker 容器中运行，但未挂载宿主机的 sock 管道！\n[MSLX-Docker] 💡 解决办法：请检查启动指令/Docker Compose配置文件，确保挂载了以下路径：/var/run/docker.sock:/var/run/docker.sock\n[MSLX-Docker] 相关文档: https://mslx.mslmc.cn/docs/install/docker/\n\n",-1);
+                            _logger.LogError($"[MKC-Docker] ❌ 容器化运行严重错误：未检测到 Docker 通信管道（/var/run/docker.sock）！");
+                            ReportLog( $"\n[MKC-Docker] ❌ 错误：MKC-Daemon 处于 Docker 容器中运行，但未挂载宿主机的 sock 管道！\n[MKC-Docker] 💡 解决办法：请检查启动指令/Docker Compose配置文件，确保挂载了以下路径：/var/run/docker.sock:/var/run/docker.sock\n[MKC-Docker] 相关文档: https://mkc.camzy.demo/docs/install/docker/\n\n",-1);
                             return (false, InstallMcVersion);
                         }
-                        ReportLog("[Docker 容器沙盒构建] 检测到当前 MSLX-Daemon 处于容器内，正在查询宿主机物理挂载源...\n");
+                        ReportLog("[Docker 容器沙盒构建] 检测到当前 MKC-Daemon 处于容器内，正在查询宿主机物理挂载源...\n");
                         string? hostDataRoot = await GetHostPhysicalDataPathAsync();
 
                         if (!string.IsNullOrWhiteSpace(hostDataRoot))
@@ -743,7 +743,7 @@ public class NeoForgeInstallerService
                     ReportLog($"[Docker 容器沙盒构建] 执行任务: java {cleanedCmdLine}\n");
 
                     process.StartInfo.FileName = "docker";
-                    process.StartInfo.Arguments = $"run -i --rm -v \"{finalHostInstallPath}:/mslx-data\" -w /mslx-data {realImageName} java {cleanedCmdLine}";
+                    process.StartInfo.Arguments = $"run -i --rm -v \"{finalHostInstallPath}:/mkc-data\" -w /mkc-data {realImageName} java {cleanedCmdLine}";
                 }
                 else
                 {

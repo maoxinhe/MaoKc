@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.NodesControllers;
-using MSLX.Daemon.Middleware;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Node;
+using MKC.Daemon.Controllers.NodesControllers;
+using MKC.Daemon.Middleware;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Node;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public sealed class NodeApiKeyTests : IDisposable

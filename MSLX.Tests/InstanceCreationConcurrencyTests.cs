@@ -3,25 +3,25 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.InstanceControllers;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
-using MSLX.SDK.Models.Instance;
-using MSLX.SDK.Models.Tasks;
-using MSLX.Tests.Fakes;
+using MKC.Daemon.Controllers.InstanceControllers;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
+using MKC.SDK.Models.Instance;
+using MKC.SDK.Models.Tasks;
+using MKC.Tests.Fakes;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public sealed class InstanceCreationConcurrencyTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("mslx-creation-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("mkc-creation-").FullName;
     private readonly ServerListConfig _original = IConfigBase.ServerList;
     private readonly ServerListConfig _serverList;
 

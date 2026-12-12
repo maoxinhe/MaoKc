@@ -8,7 +8,7 @@ on:
 
 env:
   # Docker Hub 镜像名
-  IMAGE_NAME: xiaoyululu/mslx-daemon
+  IMAGE_NAME: mkc/mkc-daemon
   # 腾讯云仓库地址 (香港)
   TENCENT_REGISTRY: hkccr.ccs.tencentyun.com
 
@@ -46,8 +46,8 @@ jobs:
 
       - name: 编译网页控制台Dev
         run: |
-          pnpm --filter ./MSLX.WebPanel install --no-frozen-lockfile
-          pnpm --filter ./MSLX.WebPanel build
+          pnpm --filter ./MKC.WebPanel install --no-frozen-lockfile
+          pnpm --filter ./MKC.WebPanel build
 
       # --- Docker Hub ---
       - name: 登录 Docker Hub
@@ -78,7 +78,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./MSLX.Daemon/Dockerfile
+          file: ./MKC.Daemon/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -89,7 +89,7 @@ jobs:
 
       - name: 触发 CNB 容器镜像同步
         env:
-          CNB_REPO_SLUG: "mslmc/mslx-docker-push"
+          CNB_REPO_SLUG: "mslmc/mkc-docker-push"
           CNB_TOKEN: ${{ secrets.CNB_DOCKER_REPO_TOKEN }}
         run: |
           echo "测试版 dev 镜像已成功推送到各大仓库，正在激活 CNB 镜像站进行增量中转同步..."

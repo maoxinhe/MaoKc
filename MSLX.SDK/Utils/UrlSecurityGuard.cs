@@ -2,7 +2,7 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 
-namespace MSLX.SDK.Utils;
+namespace MKC.SDK.Utils;
 
 public static class UrlSecurityGuard
 {

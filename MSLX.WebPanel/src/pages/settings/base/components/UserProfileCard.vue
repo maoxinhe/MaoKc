@@ -384,7 +384,7 @@ const handleAvatarClick = () => {
                     size="small"
                     class="hover:!bg-[var(--color-primary)]/10 hover:!text-[var(--color-primary)] !h-auto !w-auto !p-1.5 !rounded-md"
                     title="Maio KC 守护进程 API文档"
-                    @click="changeUrl('https://apidoc-mslx.mslmc.cn')"
+                    @click="changeUrl('https://apidoc.mkc.camzy.demo')"
                   >
                     <document-location-icon />
                   </t-button>

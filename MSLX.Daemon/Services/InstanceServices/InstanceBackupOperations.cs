@@ -2,14 +2,14 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using CliWrap;
 using CliWrap.Buffered;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 public sealed class BackupOperationRequest
 {
@@ -26,7 +26,7 @@ public sealed class InstanceBackupOperations(
     BackgroundTaskManager tasks,
     InstanceConsoleService console,
     IInstanceConsoleService instanceConsole,
-    IMSLXEvents events,
+    IMKCEvents events,
     ILogger<InstanceBackupOperations> logger)
 {
     internal string? Queue(McServerInfo.ServerInfo server, string archivePath, BackupOperationRequest request, string userId)
@@ -106,7 +106,7 @@ public sealed class InstanceBackupOperations(
     private async Task<string> ExtractAsync(McServerInfo.ServerInfo server, string archivePath, string taskId)
     {
         string basePath = Path.GetFullPath(server.Base);
-        string outputRoot = Path.Combine(basePath, "mslx-restores");
+        string outputRoot = Path.Combine(basePath, "mkc-restores");
         if (GetWorldCandidates(server).Any(world => BackupArchive.IsWithin(world, outputRoot) ||
                                                   BackupArchive.IsWithin(outputRoot, world)))
             throw new InvalidOperationException("新目录恢复位置与实例存档重叠，请检查 WorldPath");
@@ -160,7 +160,7 @@ public sealed class InstanceBackupOperations(
                 {
                     var targets = ResolveTargets(server, archivePath, roots);
                     string parent = Path.GetDirectoryName(targets[0])!;
-                    workspace = Path.Combine(parent, $"mslx-before-restore-{DateTime.Now:yyyyMMdd_HHmmss}-{Guid.NewGuid():N}");
+                    workspace = Path.Combine(parent, $"mkc-before-restore-{DateTime.Now:yyyyMMdd_HHmmss}-{Guid.NewGuid():N}");
                     staging = Path.Combine(workspace, "incoming");
                     previous = Path.Combine(workspace, "previous");
                     BackupArchive.EnsureNoLinks(basePath, staging);
@@ -352,7 +352,7 @@ public sealed class InstanceBackupOperations(
             try
             {
                 result = await Cli.Wrap(OperatingSystem.IsWindows() ? "docker.exe" : "docker")
-                    .WithArguments(["ps", "--filter", $"name=^/mslx-container-{instanceId}$", "--quiet"])
+                    .WithArguments(["ps", "--filter", $"name=^/mkc-container-{instanceId}$", "--quiet"])
                     .WithValidation(CommandResultValidation.None).ExecuteBufferedAsync(deadline.Token);
             }
             catch (Exception ex) when (ex is OperationCanceledException or System.ComponentModel.Win32Exception or IOException)

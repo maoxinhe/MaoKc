@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Cronos;
 
-namespace MSLX.SDK.Models.Instance;
+namespace MKC.SDK.Models.Instance;
 
 public class ScheduleTask
 {

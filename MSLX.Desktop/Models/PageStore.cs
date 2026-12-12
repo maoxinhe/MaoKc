@@ -1,13 +1,13 @@
 using Material.Icons;
 using Material.Icons.Avalonia;
-using MSLX.Desktop.Views;
-using MSLX.Desktop.Views.CreateInstance;
-using MSLX.Desktop.Views.CreateTunnel.MSLFrp;
-using MSLX.Desktop.Views.LinkDaemon;
+using MKC.Desktop.Views;
+using MKC.Desktop.Views.CreateInstance;
+using MKC.Desktop.Views.CreateTunnel.MSLFrp;
+using MKC.Desktop.Views.LinkDaemon;
 using SukiUI.Controls;
 using System.Collections.ObjectModel;
 
-namespace MSLX.Desktop.Models
+namespace MKC.Desktop.Models
 {
     internal class PageStore
     {

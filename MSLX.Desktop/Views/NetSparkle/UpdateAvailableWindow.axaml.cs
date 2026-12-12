@@ -12,7 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MSLX.Desktop.Views.NetSparkle;
+namespace MKC.Desktop.Views.NetSparkle;
 
 internal partial class UpdateAvailableWindow : SukiWindow, IUpdateAvailable
 {

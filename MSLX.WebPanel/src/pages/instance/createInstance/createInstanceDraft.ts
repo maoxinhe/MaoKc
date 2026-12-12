@@ -19,7 +19,7 @@ export interface StoredCreateInstanceDraft<T = Record<string, unknown>> {
 
 export function getCreateInstanceDraftKey(mode: CreateInstanceDraftMode, nodeId = getPageNodeId()): string {
   // 保留整合包模式已有的键，避免丢失现有的刷新恢复数据。
-  return mode === 'package' ? `mslx-create-package-draft:${nodeId}` : `mslx-create-${mode}-draft:${nodeId}`;
+  return mode === 'package' ? `mkc-create-package-draft:${nodeId}` : `mkc-create-${mode}-draft:${nodeId}`;
 }
 
 export function readCreateInstanceDraft<T = Record<string, unknown>>(

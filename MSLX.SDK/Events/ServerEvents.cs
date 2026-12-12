@@ -1,6 +1,6 @@
-using MSLX.SDK.Models;
+using MKC.SDK.Models;
 
-namespace MSLX.SDK.Events;
+namespace MKC.SDK.Events;
 
 /// <summary>
 /// 服务器准备启动事件参数

@@ -1,4 +1,4 @@
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils.API
+namespace MKC.Desktop.Utils.API
 {
     internal class MSLAPIService
     {
@@ -27,7 +27,7 @@ namespace MSLX.Desktop.Utils.API
                 url + path,
                 queryParameters,
                 headers => headers.Add("DeviceID", ConfigStore.DeviceID),
-                UAManager.UAType.MSLX);
+                UAManager.UAType.MKC);
         }
 
         /// <summary>

@@ -5,10 +5,10 @@
 			 xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
 			 xmlns:sukitheme="clr-namespace:SukiUI.Theme;assembly=SukiUI"
 			 xmlns:micon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-			 xmlns:ctrl="using:MSLX.Desktop.Controls"
+			 xmlns:ctrl="using:MKC.Desktop.Controls"
 			 xmlns:avedit="https://github.com/avaloniaui/avaloniaedit"
 			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
-			 x:Class="MSLX.Desktop.Views.HomePage">
+			 x:Class="MKC.Desktop.Views.HomePage">
 
 	<UserControl.Styles>
 		<Style Selector="Border.InfoItem">

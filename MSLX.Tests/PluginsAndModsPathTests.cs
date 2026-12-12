@@ -5,22 +5,22 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.FilesControllers;
-using MSLX.Daemon.Controllers.InstanceControllers;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Controllers.FilesControllers;
+using MKC.Daemon.Controllers.InstanceControllers;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public sealed class PluginsAndModsPathTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"mslx-pm-{Guid.NewGuid():N}");
+    private readonly string _root = Path.Combine(Path.GetTempPath(), $"mkc-pm-{Guid.NewGuid():N}");
     private readonly ServerListConfig _previousServers = IConfigBase.ServerList;
     private readonly UserListConfig _previousUsers = IConfigBase.UserList;
     private readonly Dictionary<string, string?> _files;
@@ -143,7 +143,7 @@ public sealed class PluginsAndModsPathTests : IDisposable
         while (zip == null)
         {
             timeout.Token.ThrowIfCancellationRequested();
-            try { zip = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(Path.Combine(_root, "mslx-packs"), "*.zip"))); }
+            try { zip = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(Path.Combine(_root, "mkc-packs"), "*.zip"))); }
             catch (IOException) { await Task.Delay(20, timeout.Token); }
         }
         using (zip)
@@ -194,7 +194,7 @@ public sealed class PluginsAndModsPathTests : IDisposable
         while (zip == null)
         {
             timeout.Token.ThrowIfCancellationRequested();
-            try { zip = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(Path.Combine(_root, "mslx-packs"), "*.zip"))); }
+            try { zip = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(Path.Combine(_root, "mkc-packs"), "*.zip"))); }
             catch (IOException) { await Task.Delay(20, timeout.Token); }
         }
         using (zip)

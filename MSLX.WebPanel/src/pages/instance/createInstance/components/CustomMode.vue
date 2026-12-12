@@ -29,7 +29,7 @@ const formData = reactive(<CreateInstanceQucikModeModel>{
   maxM: 1027,
   args: '',
   ignoreEula: true,
-  dockerImage: 'MSLX://DockerImage/Java/25',
+  dockerImage: 'MKC://DockerImage/Java/25',
   dockerPorts: '25565:25565',
 });
 
@@ -76,7 +76,7 @@ watch([isDockerActive, dockerImageType, dockerImagePresetVersion], ([active, typ
   if (active) {
     formData.java = 'docker-custom';
     if (type === 'preset') {
-      formData.dockerImage = `MSLX://DockerImage/Java/${ver}`;
+      formData.dockerImage = `MKC://DockerImage/Java/${ver}`;
     }
   } else {
     formData.java = 'none'; // 退回普通自由进程模式
@@ -128,7 +128,7 @@ const goToHome = () => {
     maxM: 1027,
     args: '',
     ignoreEula: true,
-    dockerImage: 'MSLX://DockerImage/Java/25',
+    dockerImage: 'MKC://DockerImage/Java/25',
     dockerPorts: '25565:25565',
   });
   removeCreateInstanceDraft('custom');

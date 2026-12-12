@@ -68,7 +68,7 @@ let commandBuffer = '';
 const inputCommand = ref('');
 
 // === 命令历史记录功能 ===
-const LOCAL_STORAGE_KEY = 'mslx_console_history';
+const LOCAL_STORAGE_KEY = 'mkc_console_history';
 const commandHistory = ref<string[]>([]);
 const historyIndex = ref(-1);
 
@@ -243,7 +243,7 @@ const colorizePtyChunk = (chunk: string): string => {
         part.includes('FATAL') ||
         part.includes('DEBUG') ||
         /^\[\d{2}:\d{2}:\d{2}/.test(part) ||
-        part.includes('[MSLX') ||
+        part.includes('[MKC') ||
         part.includes('[System]') ||
         part.startsWith('>>>');
 
@@ -484,7 +484,7 @@ const connectStore = async () => {
     logTerm?.writeln(coloredMsg);
 
     const isDaemonNotice =
-      msg.startsWith('[MSLX') ||
+      msg.startsWith('[MKC') ||
       msg.startsWith('>>>') ||
       msg.startsWith('[System]') ||
       msg.startsWith('[RCON]');

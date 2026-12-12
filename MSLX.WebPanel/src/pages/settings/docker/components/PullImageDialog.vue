@@ -129,7 +129,7 @@ onUnmounted(stopPolling);
           @enter="handleSubmit"
         />
         <span class="text-xs text-[var(--td-text-color-placeholder)]">
-          支持 Maio KC 内置运行时伪协议（MSLX://DockerImage/Java/21），也支持私有仓库地址
+          支持 Maio KC 内置运行时伪协议（MKC://DockerImage/Java/21），也支持私有仓库地址
         </span>
       </div>
 

@@ -1,6 +1,6 @@
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.SDK.Models.Node;
+namespace MKC.SDK.Models.Node;
 
 public class SettingsSyncRequest
 {

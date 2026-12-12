@@ -1,4 +1,4 @@
-name: 构建 MSLX-Desktop Dev 版本 (依赖框架)
+name: 构建 MKC-Desktop Dev 版本 (依赖框架)
 
 on:
   push:
@@ -16,12 +16,12 @@ jobs:
       matrix:
         include:
           # 定义输出的程序文件名
-          - { os: linux,   arch: x64,   rid: linux-x64,   bin: 'MSLX-Desktop',     runner: ubuntu-latest }
-          - { os: linux,   arch: arm64, rid: linux-arm64, bin: 'MSLX-Desktop',     runner: ubuntu-latest }
-          - { os: windows, arch: x64,   rid: win-x64,     bin: 'MSLX-Desktop.exe', runner: ubuntu-latest }
-          - { os: windows, arch: arm64, rid: win-arm64,   bin: 'MSLX-Desktop.exe', runner: ubuntu-latest }
-          - { os: osx,     arch: x64,   rid: osx-x64,     bin: 'MSLX-Desktop',     runner: macos-latest }
-          - { os: osx,     arch: arm64, rid: osx-arm64,   bin: 'MSLX-Desktop',     runner: macos-latest }
+          - { os: linux,   arch: x64,   rid: linux-x64,   bin: 'MKC-Desktop',     runner: ubuntu-latest }
+          - { os: linux,   arch: arm64, rid: linux-arm64, bin: 'MKC-Desktop',     runner: ubuntu-latest }
+          - { os: windows, arch: x64,   rid: win-x64,     bin: 'MKC-Desktop.exe', runner: ubuntu-latest }
+          - { os: windows, arch: arm64, rid: win-arm64,   bin: 'MKC-Desktop.exe', runner: ubuntu-latest }
+          - { os: osx,     arch: x64,   rid: osx-x64,     bin: 'MKC-Desktop',     runner: macos-latest }
+          - { os: osx,     arch: arm64, rid: osx-arm64,   bin: 'MKC-Desktop',     runner: macos-latest }
 
     steps:
       - name: 签出代码
@@ -58,8 +58,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          CERTIFICATE_PATH="$RUNNER_TEMP/mslx-developer-id.p12"
-          KEYCHAIN_PATH="$RUNNER_TEMP/mslx-signing.keychain-db"
+          CERTIFICATE_PATH="$RUNNER_TEMP/mkc-developer-id.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/mkc-signing.keychain-db"
           KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
           echo "::add-mask::$KEYCHAIN_PASSWORD"
           echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
@@ -102,13 +102,13 @@ jobs:
           set -euo pipefail
 
           # 定义路径
-          BASE_NAME="MSLX-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
+          BASE_NAME="MKC-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
           PUBLISH_DIR="./publish_temp"
           DIST_DIR="./dist"
           mkdir -p $DIST_DIR
           
           # 执行发布
-          dotnet publish ./MSLX.Desktop/MSLX.Desktop.csproj \
+          dotnet publish ./MKC.Desktop/MKC.Desktop.csproj \
             -c Release \
             -r ${{ matrix.rid }} \
             --no-self-contained \
@@ -124,7 +124,7 @@ jobs:
               --force \
               --timestamp \
               --options runtime \
-              --entitlements ./MSLX.Desktop/macOS.entitlements \
+              --entitlements ./MKC.Desktop/macOS.entitlements \
               --keychain "$KEYCHAIN_PATH" \
               --sign "$SIGNING_IDENTITY" \
               "$PUBLISH_DIR/${{ matrix.bin }}"
@@ -161,7 +161,7 @@ jobs:
       - name: 清理 macOS 签名凭据
         if: always() && matrix.os == 'osx' && github.event_name != 'pull_request'
         run: |
-          rm -f "$RUNNER_TEMP/mslx-developer-id.p12"
+          rm -f "$RUNNER_TEMP/mkc-developer-id.p12"
           if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
             security delete-keychain "$KEYCHAIN_PATH" || true
           fi

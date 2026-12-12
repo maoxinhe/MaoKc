@@ -1,6 +1,6 @@
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.SDK.Events;
+namespace MKC.SDK.Events;
 
 /// <summary>
 /// FRP 隧道准备启动事件参数

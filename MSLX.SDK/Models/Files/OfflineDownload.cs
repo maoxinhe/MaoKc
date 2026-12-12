@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using MSLX.SDK.Attributes;
+using MKC.SDK.Attributes;
 
-namespace MSLX.SDK.Models.Files;
+namespace MKC.SDK.Models.Files;
 
 public class OfflineDownloadRequest
 {

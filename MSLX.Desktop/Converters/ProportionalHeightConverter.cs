@@ -2,7 +2,7 @@
 using System;
 using System.Globalization;
 
-namespace MSLX.Desktop.Converters;
+namespace MKC.Desktop.Converters;
 
 /// <summary>
 /// 将一个 double（通常是容器高度）按 ConverterParameter 指定的比例进行缩放。

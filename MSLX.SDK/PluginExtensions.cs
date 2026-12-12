@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Builder;
-using MSLX.SDK.Attributes;
+using MKC.SDK.Attributes;
 
-namespace MSLX.SDK;
+namespace MKC.SDK;
 
 public static class PluginExtensions
 {
     public static Interfaces.IPluginConfigBridge Config(this IPlugin plugin)
     {
-        return MSLX.Config.GetPluginConfig(plugin.Id);
+        return MKC.Config.GetPluginConfig(plugin.Id);
     }
 
     /// <summary>

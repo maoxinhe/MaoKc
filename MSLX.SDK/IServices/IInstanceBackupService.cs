@@ -1,4 +1,4 @@
-namespace MSLX.SDK.IServices;
+namespace MKC.SDK.IServices;
 
 /// <summary>
 /// 实例备份服务

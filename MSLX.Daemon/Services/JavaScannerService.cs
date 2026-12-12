@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public class JavaScannerService : IJavaScannerService
 {

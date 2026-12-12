@@ -1,15 +1,15 @@
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class DockerImageResolverTests
 {
     [Theory]
-    [InlineData("MSLX://DockerImage/Java/21", "docker.mslmc.cn/xiaoyululu/mslx-runtime:java21")]
-    [InlineData("MSLX://DockerImage/Java/8", "docker.mslmc.cn/xiaoyululu/mslx-runtime:java8")]
-    [InlineData("mslx://dockerimage/java/25", "docker.mslmc.cn/xiaoyululu/mslx-runtime:java25")]
-    [InlineData("  MSLX://DockerImage/Java/17  ", "docker.mslmc.cn/xiaoyululu/mslx-runtime:java17")]
+    [InlineData("MKC://DockerImage/Java/21", "registry.mkc.camzy.demo/mkc/mkc-runtime:java21")]
+    [InlineData("MKC://DockerImage/Java/8", "registry.mkc.camzy.demo/mkc/mkc-runtime:java8")]
+    [InlineData("mkc://dockerimage/java/25", "registry.mkc.camzy.demo/mkc/mkc-runtime:java25")]
+    [InlineData("  MKC://DockerImage/Java/17  ", "registry.mkc.camzy.demo/mkc/mkc-runtime:java17")]
     public void Resolve_expands_builtin_runtime_pseudo_protocol(string input, string expected)
     {
         Assert.Equal(expected, DockerImageResolver.Resolve(input));
@@ -28,8 +28,8 @@ public class DockerImageResolverTests
     [Fact]
     public void Resolve_falls_back_to_java21_when_version_missing()
     {
-        Assert.Equal("docker.mslmc.cn/xiaoyululu/mslx-runtime:java21",
-            DockerImageResolver.Resolve("MSLX://DockerImage/Java/"));
+        Assert.Equal("registry.mkc.camzy.demo/mkc/mkc-runtime:java21",
+            DockerImageResolver.Resolve("MKC://DockerImage/Java/"));
     }
 
     [Theory]
@@ -47,7 +47,7 @@ public class DockerImageResolverTests
 
     [Theory]
     [InlineData("nginx:latest")]
-    [InlineData("docker.mslmc.cn/xiaoyululu/mslx-runtime:java21")]
+    [InlineData("registry.mkc.camzy.demo/mkc/mkc-runtime:java21")]
     [InlineData("registry.example.com:5000/team/app@sha256:0123456789abcdef")]
     [InlineData("app:1.0.0-beta+build1")]
     public void IsValidReference_accepts_normal_references(string input)
@@ -102,13 +102,13 @@ public class DockerImageResolverTests
     }
 
     [Theory]
-    [InlineData("MSLX://DockerImage/Java/21", true)]
-    [InlineData("docker.mslmc.cn/xiaoyululu/mslx-runtime:java21", true)]
+    [InlineData("MKC://DockerImage/Java/21", true)]
+    [InlineData("registry.mkc.camzy.demo/mkc/mkc-runtime:java21", true)]
     [InlineData("nginx:latest", false)]
     [InlineData(null, false)]
-    public void IsMslxRuntime_detects_builtin_runtime(string? input, bool expected)
+    public void IsMkcRuntime_detects_builtin_runtime(string? input, bool expected)
     {
-        Assert.Equal(expected, DockerImageResolver.IsMslxRuntime(input));
+        Assert.Equal(expected, DockerImageResolver.IsMkcRuntime(input));
     }
 
     [Fact]
@@ -152,12 +152,12 @@ public class DockerImageListParsingTests
     public void ParseImageList_marks_builtin_runtime_images()
     {
         const string stdout =
-            """{"CreatedAt":"2026-06-01 10:00:00 +0800 CST","Digest":"sha256:1234","ID":"sha256:777777777777","Repository":"docker.mslmc.cn/xiaoyululu/mslx-runtime","Size":"320MB","Tag":"java21"}""";
+            """{"CreatedAt":"2026-06-01 10:00:00 +0800 CST","Digest":"sha256:1234","ID":"sha256:777777777777","Repository":"registry.mkc.camzy.demo/mkc/mkc-runtime","Size":"320MB","Tag":"java21"}""";
 
         var image = Assert.Single(DockerService.ParseImageList(stdout));
 
-        Assert.True(image.IsMslxRuntime);
-        Assert.Equal("docker.mslmc.cn/xiaoyululu/mslx-runtime:java21", image.Reference);
+        Assert.True(image.IsMkcRuntime);
+        Assert.Equal("registry.mkc.camzy.demo/mkc/mkc-runtime:java21", image.Reference);
         Assert.Equal("sha256:1234", image.Digest);
     }
 

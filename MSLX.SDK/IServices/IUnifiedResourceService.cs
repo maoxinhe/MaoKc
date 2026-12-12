@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using MSLX.SDK.Models.Resources;
+using MKC.SDK.Models.Resources;
 
-namespace MSLX.SDK.IServices
+namespace MKC.SDK.IServices
 {
     public interface IUnifiedResourceService
     {

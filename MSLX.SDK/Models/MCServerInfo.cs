@@ -1,7 +1,7 @@
 
 using System.Text;
 
-namespace MSLX.SDK.Models;
+namespace MKC.SDK.Models;
 
 public class McServerInfo
 {
@@ -22,7 +22,7 @@ public class McServerInfo
         public string StopCommand { get; set; } = "stop";
         public int BackupMaxCount { get; set; } = 20;
         public int BackupDelay { get; set; } = 10;
-        public string BackupPath { get; set; } = "MSLX://Backup/Instance";
+        public string BackupPath { get; set; } = "MKC://Backup/Instance";
         public bool AllowOriginASCIIColors { get; set; } = true;
         public bool EnablePty { get; set; } = false;
         public bool MonitorPlayers { get; set; } = true;
@@ -44,14 +44,14 @@ public class McServerInfo
         public string RconMode { get; set; } = "off";
         
         // ====== Docker 字段 ======
-        public string DockerImage { get; set; } = "MSLX://DockerImage/Java/25";
-        public string DockerWorkingDir { get; set; } = "/mslx-data";
+        public string DockerImage { get; set; } = "MKC://DockerImage/Java/25";
+        public string DockerWorkingDir { get; set; } = "/mkc-data";
         public string? DockerVolumes { get; set; } // 格式: "/data:/data,/etc/timezone:/etc/timezone"
         public string? DockerEnvVars { get; set; } // 格式: "EULA=true,TZ=Asia/Shanghai"
         public string? DockerNetworkMode { get; set; } // "bridge", "host", "none" 等
         public string? DockerNetworkAlias { get; set; } // 网络别名
         public string DockerPorts { get; set; } = "255665:25565"; // 格式: "25565:25565,8080:80"
-        public string? DockerExtraHosts { get; set; } // 格式: "host.mslx.internal:host-gateway,db.local:192.168.1.100"
+        public string? DockerExtraHosts { get; set; } // 格式: "host.mkc.internal:host-gateway,db.local:192.168.1.100"
 
         // 资源限制（Cgroups 映射）
         public int? DockerCpuPercentage { get; set; } // CPU使用率限制 (1-100)

@@ -1,9 +1,9 @@
 using Avalonia.Controls;
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using SukiUI.Controls;
 using System.Linq;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     public class SideMenuHelper
     {

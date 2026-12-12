@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.Daemon.Services;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Controllers.InstanceControllers;
+namespace MKC.Daemon.Controllers.InstanceControllers;
 
 [Route("api/java")]
 [ApiController]

@@ -4,7 +4,7 @@ import * as Vue from 'vue';
 import * as VueRouter from 'vue-router';
 import * as Pinia from 'pinia';
 import * as TDesign from 'tdesign-vue-next';
-import * as MSLXStores from './store';
+import * as MKCStores from './store';
 import 'tdesign-vue-next/es/style/index.css';
 
 import '@/style/tailwind/index.css'; // tailwind css
@@ -27,9 +27,9 @@ Object.assign(TDesign.Drawer.props?.closeBtn ?? {}, { default: true });
 (window as any).VueRouter = VueRouter;
 (window as any).Pinia = Pinia;
 (window as any).TDesign = TDesign;
-(window as any).mslxRequest = request;
-(window as any).MSLX_Stores = MSLXStores;
-(window as any).MSLX_NodeContext = { create: createPluginNodeContext, use: usePluginNodeContext };
+(window as any).mkcRequest = request;
+(window as any).MKC_Stores = MKCStores;
+(window as any).MKC_NodeContext = { create: createPluginNodeContext, use: usePluginNodeContext };
 (window as any).useFileUpload = useFileUpload;
 
 const app = createApp(App);

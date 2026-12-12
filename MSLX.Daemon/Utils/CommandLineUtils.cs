@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public static class CommandLineUtils
 {

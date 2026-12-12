@@ -3,12 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Views;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Views;
 using System;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop
+namespace MKC.Desktop
 {
     public partial class App : Application
     {

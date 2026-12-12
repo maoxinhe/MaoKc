@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Interfaces;
+namespace MKC.SDK.Interfaces;
 
 public interface IDownloadService
 {

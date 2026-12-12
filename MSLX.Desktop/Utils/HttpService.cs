@@ -10,7 +10,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     /// <summary>
     /// HTTP响应包装类
@@ -73,7 +73,7 @@ namespace MSLX.Desktop.Utils
             string url,
             object? queryParameters = null,
             Action<HttpRequestHeaders>? configureHeaders = null,
-            UAManager.UAType uaType = UAManager.UAType.MSLX,
+            UAManager.UAType uaType = UAManager.UAType.MKC,
             string? customUA = null)
         {
             var response = await GetAsync(url, queryParameters, configureHeaders, uaType, customUA);
@@ -101,7 +101,7 @@ namespace MSLX.Desktop.Utils
             string url,
             object? queryParameters = null,
             Action<HttpRequestHeaders>? configureHeaders = null,
-            UAManager.UAType uaType = UAManager.UAType.MSLX,
+            UAManager.UAType uaType = UAManager.UAType.MKC,
             string? customUA = null,
             CancellationToken cancellationToken = default)
         {
@@ -172,7 +172,7 @@ namespace MSLX.Desktop.Utils
             PostContentType contentType = PostContentType.Json,
             object? parameterData = null,
             Action<HttpRequestHeaders>? configureHeaders = null,
-            UAManager.UAType uaType = UAManager.UAType.MSLX,
+            UAManager.UAType uaType = UAManager.UAType.MKC,
             string? customUA = null)
         {
             var httpResponse = new HttpResponse();
@@ -389,7 +389,7 @@ namespace MSLX.Desktop.Utils
         /// </summary>
         public enum UAType
         {
-            MSLX,
+            MKC,
             Win,
             Linux,
             Mac,
@@ -398,8 +398,8 @@ namespace MSLX.Desktop.Utils
             Custom
         }
 
-        private static readonly string _mslxUA =
-            $"MSLTeam-MSLX/{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
+        private static readonly string _mkcUA =
+            $"MSLTeam-MKC/{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
 
         private static readonly string _winUA =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -421,11 +421,11 @@ namespace MSLX.Desktop.Utils
         /// </summary>
         /// <param name="type">User-Agent类型</param>
         /// <returns>User-Agent字符串</returns>
-        public static string GetUA(UAType type = UAType.MSLX)
+        public static string GetUA(UAType type = UAType.MKC)
         {
             return type switch
             {
-                UAType.MSLX => _mslxUA,
+                UAType.MKC => _mkcUA,
                 UAType.Win => _winUA,
                 UAType.Linux => _linuxUA,
                 UAType.Mac => _macUA,

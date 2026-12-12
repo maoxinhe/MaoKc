@@ -34,10 +34,10 @@ const colorizeServerLog = (log: string, mode: number = -1): string => {
 
   // 启动器/系统前缀处理
   if (log.startsWith('[System]')) log = log.replace(/^\[System\]/, `[${c.blue.bold('System')}]`);
-  if (log.includes('[MSLX-Backup]')) log = log.replace(/\[MSLX-Backup\]/g, `[${c.yellow.bold('MSLX-Backup')}]`);
-  if (log.includes('[MSLX-Daemon]')) log = log.replace(/\[MSLX-Daemon\]/g, `[${c.blue.bold('MSLX-Daemon')}]`);
-  if (log.includes('[MSLX-MCServer]')) log = log.replace(/\[MSLX-MCServer\]/g, `[${c.cyan.bold('MSLX-MCServer')}]`);
-  if (log.includes('[MSLX]')) log = log.replace(/\[MSLX\]/g, `[${c.cyan.bold('MSLX')}]`);
+  if (log.includes('[MKC-Backup]')) log = log.replace(/\[MKC-Backup\]/g, `[${c.yellow.bold('MKC-Backup')}]`);
+  if (log.includes('[MKC-Daemon]')) log = log.replace(/\[MKC-Daemon\]/g, `[${c.blue.bold('MKC-Daemon')}]`);
+  if (log.includes('[MKC-MCServer]')) log = log.replace(/\[MKC-MCServer\]/g, `[${c.cyan.bold('MKC-MCServer')}]`);
+  if (log.includes('[MKC]')) log = log.replace(/\[MKC\]/g, `[${c.cyan.bold('MKC')}]`);
   if (log.includes('[RCON]')) log = log.replace(/\[RCON\]/g, `[${c.green.bold('RCON')}]`);
 
   // >>> 前缀根据语义染色（默认品牌青色，警告黄色，错误红色）
@@ -51,8 +51,8 @@ const colorizeServerLog = (log: string, mode: number = -1): string => {
     }
   }
 
-  // 针对 MSLX / System 体系的生命周期与状态关键词染色
-  if (log.includes('[MSLX') || log.includes('[System]') || log.startsWith('>>>')) {
+  // 针对 MKC / System 体系的生命周期与状态关键词染色
+  if (log.includes('[MKC') || log.includes('[System]') || log.startsWith('>>>')) {
     // 启动成功
     log = log.replace(
       /(服务器进程已通过 PTY 启动|服务器进程已启动|启动成功)/g,
@@ -186,7 +186,7 @@ const colorizeServerLog = (log: string, mode: number = -1): string => {
 
   // 组件名称 [Component]
   log = log.replace(/(?<=:\s|^)\s*\[([a-zA-Z0-9_\-.\s]+)\](?=\s)/g, (match, content) => {
-    if (content === 'System' || content.includes('MSLX')) return match;
+    if (content === 'System' || content.includes('MKC')) return match;
     return ` [${c.bold.black(content)}]`;
   });
 

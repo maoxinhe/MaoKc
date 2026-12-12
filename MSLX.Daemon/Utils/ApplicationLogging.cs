@@ -1,4 +1,4 @@
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 /// <summary>
 /// 共享的静态日志工厂

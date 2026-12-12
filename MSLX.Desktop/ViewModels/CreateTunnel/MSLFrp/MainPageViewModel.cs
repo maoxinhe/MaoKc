@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
-using static MSLX.Desktop.Models.MSLFrpModel;
+using static MKC.Desktop.Models.MSLFrpModel;
 
-namespace MSLX.Desktop.ViewModels.CreateTunnel.MSLFrp
+namespace MKC.Desktop.ViewModels.CreateTunnel.MSLFrp
 {
     public partial class MainPageViewModel : ViewModelBase
     {

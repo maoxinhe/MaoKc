@@ -8,7 +8,7 @@ on:
 
 env:
   # Docker Hub 镜像名
-  IMAGE_NAME: xiaoyululu/mslx-daemon
+  IMAGE_NAME: mkc/mkc-daemon
   # 腾讯云仓库地址 (香港)
   TENCENT_REGISTRY: hkccr.ccs.tencentyun.com
 
@@ -36,14 +36,14 @@ jobs:
 
       - name: 编译网页控制台Release
         run: |
-          pnpm --filter ./MSLX.WebPanel install --no-frozen-lockfile
-          pnpm --filter ./MSLX.WebPanel build
+          pnpm --filter ./MKC.WebPanel install --no-frozen-lockfile
+          pnpm --filter ./MKC.WebPanel build
 
       - name: 暂存前端产物
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: ./MSLX.Daemon/Frontend/ 
+          path: ./MKC.Daemon/Frontend/ 
           retention-days: 1 
 
   build-and-push:
@@ -57,7 +57,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: frontend-dist
-          path: ./MSLX.Daemon/Frontend/ 
+          path: ./MKC.Daemon/Frontend/ 
           merge-multiple: true
 
 
@@ -99,7 +99,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./MSLX.Daemon/Dockerfile
+          file: ./MKC.Daemon/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           # tags 会自动包含 Docker Hub 和 香港 两个目标
@@ -111,7 +111,7 @@ jobs:
 
       - name: 触发 CNB 容器镜像同步
         env:
-          CNB_REPO_SLUG: "mslmc/mslx-docker-push"
+          CNB_REPO_SLUG: "mslmc/mkc-docker-push"
           CNB_TOKEN: ${{ secrets.CNB_DOCKER_REPO_TOKEN }}
         run: |
           echo "香港 TCR 镜像仓库已成功接收最新推送，正在向 CNB 下达全量同步指令..."

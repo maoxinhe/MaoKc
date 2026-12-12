@@ -1,11 +1,11 @@
 using Newtonsoft.Json.Linq;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance; 
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance; 
 
-namespace MSLX.SDK.Interfaces;
+namespace MKC.SDK.Interfaces;
 
 
-public interface IMSLXConfig
+public interface IMKCConfig
 {
     string GetAppDataPath();
     string GetAppConfigPath();

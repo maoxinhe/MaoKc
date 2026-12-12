@@ -1,6 +1,6 @@
-﻿namespace MSLX.SDK.Interfaces;
+﻿namespace MKC.SDK.Interfaces;
 
-public interface IMSLXLogger
+public interface IMKCLogger
 {
     void Info(string message);
     void Warn(string message);

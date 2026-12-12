@@ -1,9 +1,9 @@
 using System.Dynamic;
 using System.Security.Cryptography;
 using System.Text;
-using MSLX.SDK.Models.Files;
+using MKC.SDK.Models.Files;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public class FileUtils
 {

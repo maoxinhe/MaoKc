@@ -324,7 +324,7 @@ onUnmounted(() => {
             <b>官方文档</b> 更新。<br />
             <t-link
               theme="primary"
-              href="https://mslx.mslmc.cn/docs/install/docker/"
+              href="https://mkc.camzy.demo/docs/install/docker/"
               target="_blank"
               class="mt-1 align-baseline"
             >
@@ -394,11 +394,11 @@ onUnmounted(() => {
           <template #message>
             <strong>Linux 用户提示：</strong>
             <ul class="m-0 mt-1 pl-4 leading-relaxed opacity-90 space-y-1">
-              <li>若启用 <strong>Systemd</strong> 托管，请确保服务名称为 <code>mslx</code>，否则无法自动重启服务。</li>
+              <li>若启用 <strong>Systemd</strong> 托管，请确保服务名称为 <code>mkc</code>，否则无法自动重启服务。</li>
               <li>
                 如果更新完成后仍然是旧版本，请尝试手动重启服务或手动更新！<t-link
                   theme="primary"
-                  href="https://mslx.mslmc.cn/docs/install/linux/"
+                  href="https://mkc.camzy.demo/docs/install/linux/"
                   target="_blank"
                   class="align-baseline font-bold"
                   >官方文档</t-link

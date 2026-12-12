@@ -1,10 +1,10 @@
 using Avalonia.Controls;
 using Material.Icons;
 using Material.Icons.Avalonia;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
-using MSLX.Desktop.Views.CreateInstance;
+using MKC.Desktop.Models;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
+using MKC.Desktop.Views.CreateInstance;
 using Newtonsoft.Json.Linq;
 using SukiUI.Controls;
 using SukiUI.Dialogs;
@@ -16,7 +16,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views;
+namespace MKC.Desktop.Views;
 
 public partial class InstanceListPage : UserControl
 {

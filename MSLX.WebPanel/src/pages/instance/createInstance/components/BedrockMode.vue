@@ -79,7 +79,7 @@ const formData = ref<BedrockCreateModel>({
   ignoreEula: true,
   deployMode: 'native', // native 或 docker
   imageType: 'builtIn', // builtIn 或 custom
-  dockerImage: 'MSLX://DockerImage/Java/25',
+  dockerImage: 'MKC://DockerImage/Java/25',
   dockerPorts: '',
 });
 
@@ -174,7 +174,7 @@ watch(
   () => formData.value.imageType,
   (newType) => {
     if (newType === 'builtIn') {
-      formData.value.dockerImage = 'MSLX://DockerImage/Java/25';
+      formData.value.dockerImage = 'MKC://DockerImage/Java/25';
     } else {
       formData.value.dockerImage = '';
     }
@@ -409,7 +409,7 @@ const goToHome = () => {
     deployMode: isMac.value ? 'docker' : 'native',
     java: isMac.value ? 'docker-custom' : 'none',
     imageType: 'builtIn',
-    dockerImage: 'MSLX://DockerImage/Java/25',
+    dockerImage: 'MKC://DockerImage/Java/25',
     args:
       isMac.value || formData.value.deployMode === 'docker'
         ? './bedrock_server'

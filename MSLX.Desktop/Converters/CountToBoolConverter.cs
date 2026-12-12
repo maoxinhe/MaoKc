@@ -2,7 +2,7 @@ using Avalonia.Data.Converters;
 using System;
 using System.Globalization;
 
-namespace MSLX.Desktop.Converters;
+namespace MKC.Desktop.Converters;
 
 /// <summary>
 /// 集合计数转布尔值：Count > 0 返回 true

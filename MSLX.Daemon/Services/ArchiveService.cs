@@ -2,14 +2,14 @@ using System.IO.Compression;
 using System.Text;
 using CliWrap;
 using ICSharpCode.SharpZipLib.Zip;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models.Files;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models.Files;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 using SharpCompress.Readers;
 using SharpCompress.Writers;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public class ArchiveService
 {

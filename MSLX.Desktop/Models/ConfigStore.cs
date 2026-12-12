@@ -1,6 +1,6 @@
 using System;
 
-namespace MSLX.Desktop.Models
+namespace MKC.Desktop.Models
 {
     internal static class ConfigStore
     {

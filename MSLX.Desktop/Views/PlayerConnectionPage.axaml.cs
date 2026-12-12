@@ -2,10 +2,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using MSLX.Desktop.Services;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
-using MSLX.Desktop.ViewModels;
+using MKC.Desktop.Services;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
+using MKC.Desktop.ViewModels;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -15,7 +15,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views;
+namespace MKC.Desktop.Views;
 
 public partial class PlayerConnectionPage : UserControl
 {

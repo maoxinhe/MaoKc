@@ -1,17 +1,17 @@
 using System.Net.Http.Json;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Plugins;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Plugins;
 
-namespace MSLX.Daemon.Services.PluginsService;
+namespace MKC.Daemon.Services.PluginsService;
 
 internal sealed class RecommendedPluginPreinstaller(
     PluginPackageService packages,
     IHostApplicationLifetime lifetime,
     ILogger<RecommendedPluginPreinstaller> logger) : BackgroundService
 {
-    private const string MarketApi = "https://mslx-plugins-api.mslmc.net/api/plugins";
+    private const string MarketApi = "https://plugins-api.mkc.camzy.demo/api/plugins";
     private static readonly ParallelDownloader Downloader = new(maxTryAgainOnFailure: 2);
 
     public static bool IsFirstStartup(string dataPath)

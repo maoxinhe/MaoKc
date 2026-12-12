@@ -117,7 +117,7 @@ custom_domains = ["bracket.example.com"]
 });
 
 test('verifies generated TOML against frpc binary syntax validation', () => {
-  const frpcPath = path.resolve(__dirname, '../../MSLX.Daemon/bin/Debug/net10.0/DaemonData/Tools/frpc');
+  const frpcPath = path.resolve(__dirname, '../../MKC.Daemon/bin/Debug/net10.0/DaemonData/Tools/frpc');
   if (!fs.existsSync(frpcPath)) {
     return; // Skip binary check if frpc binary is not present in build output
   }

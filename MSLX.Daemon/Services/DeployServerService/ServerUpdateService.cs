@@ -1,15 +1,15 @@
 using Downloader;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
-using MSLX.Daemon.Services.DeployServerService;
-using MSLX.Daemon.Utils.BackgroundTasks;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models.Tasks;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
+using MKC.Daemon.Services.DeployServerService;
+using MKC.Daemon.Utils.BackgroundTasks;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models.Tasks;
 
-namespace MSLX.Daemon.Services.DeployServerService;
+namespace MKC.Daemon.Services.DeployServerService;
 
 public class ServerUpdateService : BackgroundService
 {
@@ -41,7 +41,7 @@ public class ServerUpdateService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("[MSLX-Service] 服务器更新后台服务已启动。");
+        _logger.LogInformation("[MKC-Service] 服务器更新后台服务已启动。");
 
         try
         {
@@ -74,11 +74,11 @@ public class ServerUpdateService : BackgroundService
         }
         catch (OperationCanceledException)
         {
-            _logger.LogInformation("[MSLX-Service] 服务器更新服务已停止（正常退出）。");
+            _logger.LogInformation("[MKC-Service] 服务器更新服务已停止（正常退出）。");
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "[MSLX-Service] 服务器更新服务发生致命错误。");
+            _logger.LogCritical(ex, "[MKC-Service] 服务器更新服务发生致命错误。");
         }
     }
 

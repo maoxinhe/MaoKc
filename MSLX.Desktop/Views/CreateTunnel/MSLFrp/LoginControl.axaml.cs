@@ -3,8 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -14,7 +14,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.CreateTunnel.MSLFrp;
+namespace MKC.Desktop.Views.CreateTunnel.MSLFrp;
 
 public partial class LoginControl : UserControl
 {

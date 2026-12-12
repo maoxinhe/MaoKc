@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Attributes;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Attributes;
 using System.Net;
-using MSLX.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.NodeServices;
 using System.Security.Claims;
 
-namespace MSLX.Daemon.Middleware
+namespace MKC.Daemon.Middleware
 {
     public class AuthMiddleware
     {

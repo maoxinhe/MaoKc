@@ -2,12 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="using:MSLX.Desktop.ViewModels.CreateTunnel.MSLFrp"
-             xmlns:models="using:MSLX.Desktop.Models"
+             xmlns:vm="using:MKC.Desktop.ViewModels.CreateTunnel.MSLFrp"
+             xmlns:models="using:MKC.Desktop.Models"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
-			 xmlns:converters="clr-namespace:MSLX.Desktop.Converters"
+			 xmlns:converters="clr-namespace:MKC.Desktop.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="MSLX.Desktop.Views.CreateTunnel.MSLFrp.MainPage"
+             x:Class="MKC.Desktop.Views.CreateTunnel.MSLFrp.MainPage"
              x:DataType="vm:MainPageViewModel">
     <UserControl.DataContext>
         <vm:MainPageViewModel/>
@@ -254,7 +254,7 @@
                     <TextBlock Text="填写隧道信息：" FontSize="16" FontWeight="Bold"/>
                     <StackPanel Orientation="Horizontal" Spacing="5">
                       <TextBlock VerticalAlignment="Center" Text="隧道名称："/>
-                      <TextBox x:Name="CreateNameBox" Text="MSLX_Tunnel" MinWidth="150"/>
+                      <TextBox x:Name="CreateNameBox" Text="MKC_Tunnel" MinWidth="150"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="5">
                       <TextBlock VerticalAlignment="Center" Text="协议类型："/>

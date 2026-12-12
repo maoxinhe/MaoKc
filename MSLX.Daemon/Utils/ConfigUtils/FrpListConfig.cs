@@ -1,6 +1,6 @@
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils
+namespace MKC.Daemon.Utils.ConfigUtils
 {
     public class FrpListConfig : IDisposable
     {

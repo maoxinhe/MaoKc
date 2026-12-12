@@ -1,16 +1,16 @@
 ﻿using System.Diagnostics;
 using System.Reflection;
-using MSLX.SDK.Interfaces;
+using MKC.SDK.Interfaces;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 
-namespace MSLX.Daemon.Adapters;
+namespace MKC.Daemon.Adapters;
 
-public class DaemonLoggerProvider : IMSLXLogger
+public class DaemonLoggerProvider : IMKCLogger
 {
     private readonly ILoggerFactory _loggerFactory;
     private readonly ConcurrentDictionary<string, ILogger> _loggerCache = new();
-    private readonly Assembly _sdkAssembly = typeof(MSLX.SDK.MSLX).Assembly;
+    private readonly Assembly _sdkAssembly = typeof(MKC.SDK.MKC).Assembly;
     private readonly Assembly _adapterAssembly = typeof(DaemonLoggerProvider).Assembly;
 
     public DaemonLoggerProvider(ILoggerFactory loggerFactory)

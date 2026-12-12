@@ -428,7 +428,7 @@ onMounted(() => {
               <template #help>
                 <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block">
                   (可选但强烈建议) 安全防护：请在您的 CDN 回源规则或 Nginx 代理规则中强制添加请求头
-                  <code>X-MSLX-CDN-Secret-Key</code>，值为此处的密钥。<br />
+                  <code>X-MKC-CDN-Secret-Key</code>，值为此处的密钥。<br />
                   清空此密钥将不再校验请求头，存在被伪造 IP 的风险。
                 </span>
               </template>

@@ -1,12 +1,12 @@
 using System.Reflection;
-using MSLX.SDK.Events;
+using MKC.SDK.Events;
 
-namespace MSLX.SDK.Interfaces;
+namespace MKC.SDK.Interfaces;
 
 /// <summary>
-/// MSLX 全局事件总线，供插件订阅服务端与守护进程的核心生命周期事件
+/// MKC 全局事件总线，供插件订阅服务端与守护进程的核心生命周期事件
 /// </summary>
-public interface IMSLXEvents
+public interface IMKCEvents
 {
     #region 备份相关事件
     /// <summary>

@@ -1,6 +1,6 @@
-﻿using MSLX.Daemon.Utils.ConfigUtils;
+﻿using MKC.Daemon.Utils.ConfigUtils;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public class TempFileCleanupService : BackgroundService
 {

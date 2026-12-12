@@ -1,6 +1,6 @@
 using System.Threading.Channels;
 
-namespace MSLX.Daemon.Utils.BackgroundTasks;
+namespace MKC.Daemon.Utils.BackgroundTasks;
 
 public class BackgroundTaskQueue<T> : IBackgroundTaskQueue<T>
 {

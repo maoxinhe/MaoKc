@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils
+namespace MKC.Daemon.Utils.ConfigUtils
 {
     public class IConfigService : IDisposable
     {

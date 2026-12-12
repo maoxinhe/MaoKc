@@ -3,12 +3,12 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Services;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
+using MKC.Desktop.Models;
+using MKC.Desktop.Services;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json.Linq;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
@@ -22,7 +22,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.InstanceInfo;
+namespace MKC.Desktop.Views.InstanceInfo;
 
 public partial class InstanceSettingsTab : UserControl
 {
@@ -260,7 +260,7 @@ public partial class InstanceSettingsTab : UserControl
         // 备份设置
         BackupMaxCountBox.Value = s.BackupMaxCount > 0 ? s.BackupMaxCount : 20;
         BackupDelayBox.Value = s.BackupDelay >= 0 ? s.BackupDelay : 10;
-        if (s.BackupPath == "MSLX://Backup/Instance" || s.BackupPath == "MSLX://Backup/Data")
+        if (s.BackupPath == "MKC://Backup/Instance" || s.BackupPath == "MKC://Backup/Data")
         {
             SelectComboByTag(BackupLocationCombo, s.BackupPath);
             CustomBackupPathBox.IsVisible = false;
@@ -345,7 +345,7 @@ public partial class InstanceSettingsTab : UserControl
         {
             if (java == "docker-java" || java == "docker-custom")
             {
-                bool isPreset = string.IsNullOrEmpty(s.DockerImage) || s.DockerImage.StartsWith("MSLX://DockerImage/Java/");
+                bool isPreset = string.IsNullOrEmpty(s.DockerImage) || s.DockerImage.StartsWith("MKC://DockerImage/Java/");
                 SelectComboByTag(JavaTypeCombo, isPreset ? "mcdr-docker-java" : "mcdr-docker-custom");
             }
             else
@@ -368,10 +368,10 @@ public partial class InstanceSettingsTab : UserControl
         {
             SelectComboByTag(JavaTypeCombo, "env");
         }
-        else if (java.StartsWith("MSLX://Java/"))
+        else if (java.StartsWith("MKC://Java/"))
         {
             SelectComboByTag(JavaTypeCombo, "online");
-            string ver = java.Replace("MSLX://Java/", "");
+            string ver = java.Replace("MKC://Java/", "");
             SelectComboByTag(OnlineJavaCombo, ver);
         }
         else
@@ -394,10 +394,10 @@ public partial class InstanceSettingsTab : UserControl
 
     private void ParseDockerSettings(McServerInfo.ServerInfo s)
     {
-        DockerImageBox.Text = s.DockerImage ?? "MSLX://DockerImage/Java/25";
-        if (s.DockerImage?.StartsWith("MSLX://DockerImage/Java/") == true)
+        DockerImageBox.Text = s.DockerImage ?? "MKC://DockerImage/Java/25";
+        if (s.DockerImage?.StartsWith("MKC://DockerImage/Java/") == true)
         {
-            string ver = s.DockerImage.Replace("MSLX://DockerImage/Java/", "");
+            string ver = s.DockerImage.Replace("MKC://DockerImage/Java/", "");
             SelectComboByTag(DockerJavaVersionCombo, ver);
         }
         else
@@ -406,11 +406,11 @@ public partial class InstanceSettingsTab : UserControl
         }
 
         // 工作目录
-        if (s.DockerWorkingDir == "/mslx-data" || string.IsNullOrEmpty(s.DockerWorkingDir))
+        if (s.DockerWorkingDir == "/mkc-data" || string.IsNullOrEmpty(s.DockerWorkingDir))
         {
             WorkDirDefaultRadio.IsChecked = true;
             DockerWorkingDirBox.IsVisible = false;
-            DockerWorkingDirBox.Text = "/mslx-data";
+            DockerWorkingDirBox.Text = "/mkc-data";
         }
         else
         {
@@ -516,12 +516,12 @@ public partial class InstanceSettingsTab : UserControl
         if (GetSelectedComboTag(MaxMUnitCombo) == "GB") maxMValue *= 1024;
 
         string javaVal = "none";
-        string dockerImg = DockerImageBox.Text ?? "MSLX://DockerImage/Java/25";
+        string dockerImg = DockerImageBox.Text ?? "MKC://DockerImage/Java/25";
 
         if (javaTypeTag == "online")
         {
             string ver = GetSelectedComboTag(OnlineJavaCombo) ?? "";
-            javaVal = string.IsNullOrEmpty(ver) ? "" : $"MSLX://Java/{ver}";
+            javaVal = string.IsNullOrEmpty(ver) ? "" : $"MKC://Java/{ver}";
         }
         else if (javaTypeTag == "local")
         {
@@ -539,7 +539,7 @@ public partial class InstanceSettingsTab : UserControl
         {
             javaVal = "docker-java";
             string dockerVer = GetSelectedComboTag(DockerJavaVersionCombo) ?? "21";
-            dockerImg = $"MSLX://DockerImage/Java/{dockerVer}";
+            dockerImg = $"MKC://DockerImage/Java/{dockerVer}";
         }
         else if (javaTypeTag == "docker-custom")
         {
@@ -553,7 +553,7 @@ public partial class InstanceSettingsTab : UserControl
         {
             javaVal = "docker-custom";
             string dockerVer = GetSelectedComboTag(DockerJavaVersionCombo) ?? "21";
-            dockerImg = $"MSLX://DockerImage/Java/{dockerVer}";
+            dockerImg = $"MKC://DockerImage/Java/{dockerVer}";
         }
         else if (javaTypeTag == "mcdr-docker-custom")
         {
@@ -608,14 +608,14 @@ public partial class InstanceSettingsTab : UserControl
             .Select(h => $"{h.Domain.Trim()}:{h.IP.Trim()}"));
 
         // 工作目录
-        string workingDir = WorkDirCustomRadio.IsChecked == true ? (DockerWorkingDirBox.Text ?? "/mslx-data") : "/mslx-data";
+        string workingDir = WorkDirCustomRadio.IsChecked == true ? (DockerWorkingDirBox.Text ?? "/mkc-data") : "/mkc-data";
 
         // Yggdrasil API
         string authTag = GetSelectedComboTag(AuthSelectCombo) ?? "none";
         string yggdrasil = authTag == "custom" ? (CustomAuthUrlBox.Text ?? "") : (authTag == "none" ? "" : authTag);
 
         // 备份路径
-        string backupLocTag = GetSelectedComboTag(BackupLocationCombo) ?? "MSLX://Backup/Instance";
+        string backupLocTag = GetSelectedComboTag(BackupLocationCombo) ?? "MKC://Backup/Instance";
         string backupPathVal = backupLocTag == "custom" ? (CustomBackupPathBox.Text ?? "") : backupLocTag;
 
         // RCON 通讯模式
@@ -812,7 +812,7 @@ public partial class InstanceSettingsTab : UserControl
 
     private void OnBackupLocationSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        string tag = GetSelectedComboTag(BackupLocationCombo) ?? "MSLX://Backup/Instance";
+        string tag = GetSelectedComboTag(BackupLocationCombo) ?? "MKC://Backup/Instance";
         CustomBackupPathBox.IsVisible = tag == "custom";
     }
 

@@ -30,11 +30,11 @@ const toggleSettingPanel = () => {
 };
 
 const navToGitHub = () => {
-  window.open('https://github.com/MSLTeam/MSLX');
+  window.open('https://github.com/MSLTeam/MKC');
 };
 
 const navToHelper = () => {
-  window.open('https://mslx.mslmc.cn');
+  window.open('https://mkc.camzy.demo');
 };
 </script>
 

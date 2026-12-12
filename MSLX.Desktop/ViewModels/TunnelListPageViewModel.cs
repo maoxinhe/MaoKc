@@ -1,12 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using MSLX.Desktop.Models;
+using MKC.Desktop.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
-using static MSLX.Desktop.Models.MSLFrpModel;
+using static MKC.Desktop.Models.MSLFrpModel;
 
-namespace MSLX.Desktop.ViewModels
+namespace MKC.Desktop.ViewModels
 {
     public partial class TunnelListPageViewModel : ViewModelBase
     {

@@ -1,8 +1,8 @@
 using Newtonsoft.Json.Linq;
-using MSLX.SDK.Models.Node;
+using MKC.SDK.Models.Node;
 using Newtonsoft.Json;
 
-namespace MSLX.Daemon.Utils.ConfigUtils
+namespace MKC.Daemon.Utils.ConfigUtils
 {
     public class MasterNodesConfig : IDisposable
     {

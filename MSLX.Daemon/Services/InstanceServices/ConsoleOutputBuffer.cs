@@ -1,4 +1,4 @@
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 public sealed record ConsoleCursor(string StreamId, long Sequence);
 public sealed record ConsoleFrame(long Sequence, string Text);

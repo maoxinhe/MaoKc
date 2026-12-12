@@ -2,9 +2,9 @@ using Newtonsoft.Json.Linq;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using static MSLX.Daemon.Utils.HttpService;
+using static MKC.Daemon.Utils.HttpService;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
     // MSLAPI3
     public class MSLApi
     {
@@ -68,7 +68,7 @@ namespace MSLX.Daemon.Utils;
         public static async Task<HttpService.HttpResponse> GetAsync(string path, Dictionary<string, string>? queryParameters)
         {
             using var service = new HttpService();
-            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MSLX));
+            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MKC));
             string url = ApiUrl + path;
             if (queryParameters != null && queryParameters.Count > 0)
             {
@@ -92,7 +92,7 @@ namespace MSLX.Daemon.Utils;
         public static async Task<HttpService.HttpResponse> PostAsync(string path, PostContentType postContentType, object data)
         {
             using var service = new HttpService();
-            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MSLX));
+            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MKC));
             var postRequest = new HttpService.HttpRequest
             {
                 Url = ApiUrl + path,
@@ -118,7 +118,7 @@ namespace MSLX.Daemon.Utils;
         public static async Task<HttpService.HttpResponse> GetAsync(string path, Dictionary<string, string>? queryParameters, Dictionary<string, string>? headers = null)
         {
             using var service = new HttpService();
-            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MSLX));
+            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MKC));
             string url = ApiUrl + path;
             if (queryParameters != null && queryParameters.Count > 0)
             {
@@ -142,7 +142,7 @@ namespace MSLX.Daemon.Utils;
         public static async Task<HttpService.HttpResponse> PostAsync(string path, PostContentType postContentType, object data, Dictionary<string, string>? headers = null)
         {
             using var service = new HttpService();
-            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MSLX));
+            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MKC));
             var postRequest = new HttpService.HttpRequest
             {
                 Url = ApiUrl + path,
@@ -175,7 +175,7 @@ namespace MSLX.Daemon.Utils;
             using var service = new HttpService(timeout: timeout);
             
             // 默认设置 UA，防止被拦截
-            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MSLX));
+            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MKC));
 
             // 智能拼接 Query 参数
             if (queryParameters != null && queryParameters.Count > 0)
@@ -210,7 +210,7 @@ namespace MSLX.Daemon.Utils;
             TimeSpan? timeout = null)
         {
             using var service = new HttpService(timeout: timeout);
-            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MSLX));
+            service.SetDefaultHeadersUA(UAManager.GetUA(UAManager.UAType.MKC));
 
             var postRequest = new HttpService.HttpRequest
             {
@@ -428,18 +428,18 @@ namespace MSLX.Daemon.Utils;
     // ==========================================
     public class UAManager
     {
-        public enum UAType { MSLX, Win, Linux, Mac }
+        public enum UAType { MKC, Win, Linux, Mac }
 
-        private static readonly string _mslxUA = $"MSLX/{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version} Daemon/{PlatFormServices.GetFormattedVersion()} (.NET/{Environment.Version})";
+        private static readonly string _mkcUA = $"MKC/{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version} Daemon/{PlatFormServices.GetFormattedVersion()} (.NET/{Environment.Version})";
         private static readonly string _winUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36";
         private static readonly string _linuxUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36";
         private static readonly string _macUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36";
 
-        public static string GetUA(UAType type = UAType.MSLX)
+        public static string GetUA(UAType type = UAType.MKC)
         {
             return type switch
             {
-                UAType.MSLX => _mslxUA,
+                UAType.MKC => _mkcUA,
                 UAType.Win => _winUA,
                 UAType.Linux => _linuxUA,
                 UAType.Mac => _macUA,

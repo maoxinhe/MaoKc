@@ -1,4 +1,4 @@
-namespace MSLX.SDK.Events;
+namespace MKC.SDK.Events;
 
 /// <summary>
 /// 计划任务开始执行事件参数

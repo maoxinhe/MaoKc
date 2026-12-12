@@ -4,14 +4,14 @@ using System.Text.RegularExpressions;
 using CliWrap;
 using CliWrap.Buffered;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Docker;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Docker;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 /// <summary>
 /// 本地 Docker 镜像管理服务
@@ -207,7 +207,7 @@ public class DockerService : IDockerService
                 SizeBytes = DockerImageResolver.ParseSizeToBytes(size),
                 CreatedAt = json["CreatedAt"]?.ToString() ?? "",
                 IsDangling = isDangling,
-                IsMslxRuntime = DockerImageResolver.IsMslxRuntime(repository)
+                IsMkcRuntime = DockerImageResolver.IsMkcRuntime(repository)
             });
         }
 
@@ -219,7 +219,7 @@ public class DockerService : IDockerService
     /// </summary>
     private void AttachInstanceUsage(List<DockerImageInfo> images)
     {
-        List<MSLX.SDK.Models.McServerInfo.ServerInfo> servers;
+        List<MKC.SDK.Models.McServerInfo.ServerInfo> servers;
         try
         {
             servers = IConfigBase.ServerList.GetServerList();

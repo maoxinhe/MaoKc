@@ -3,10 +3,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:micon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:controls="clr-namespace:MSLX.Desktop.Controls"
+             xmlns:controls="clr-namespace:MKC.Desktop.Controls"
              x:DataType="controls:EmptyStateControl"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="300"
-             x:Class="MSLX.Desktop.Controls.EmptyStateControl">
+             x:Class="MKC.Desktop.Controls.EmptyStateControl">
     
     <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Center"

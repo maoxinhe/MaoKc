@@ -176,7 +176,7 @@ const handleUpdate = async (pluginId: string, currentVersion: string) => {
       return (
         appId
           .split('-')
-          .map((word) => (word.toLowerCase() === 'mslx' ? 'MSLX' : word.charAt(0).toUpperCase() + word.slice(1)))
+          .map((word) => (word.toLowerCase() === 'mkc' ? 'MKC' : word.charAt(0).toUpperCase() + word.slice(1)))
           .join('.') + '.dll'
       );
     };

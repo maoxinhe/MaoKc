@@ -1,15 +1,15 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
-using MSLX.Desktop.Models;
-using MSLX.Desktop.Services;
-using MSLX.Desktop.Utils;
+using MKC.Desktop.Models;
+using MKC.Desktop.Services;
+using MKC.Desktop.Utils;
 using SukiUI.Dialogs;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace MSLX.Desktop.Views.InstanceInfo;
+namespace MKC.Desktop.Views.InstanceInfo;
 
 public partial class InstancePage : UserControl
 {
@@ -117,9 +117,9 @@ public partial class InstancePage : UserControl
     {
         Dispatcher.UIThread.Post(() =>
         {
-            if (log.StartsWith("[MSLX]"))
+            if (log.StartsWith("[MKC]"))
             {
-                // 接收到MSLX日志时，查询一下当前实例状态，更新UI
+                // 接收到MKC日志时，查询一下当前实例状态，更新UI
                 _ = RefreshInfoAsync();
             }
 
@@ -147,7 +147,7 @@ public partial class InstancePage : UserControl
         // SignalR 回调在后台线程，必须切换到 UI 线程弹窗
         Dispatcher.UIThread.Post(() =>
         {
-            ConsoleTab.AppendLog("[MSLX] 检测到 EULA 未签署，请在弹窗中确认是否同意。", LogLevel.Warn);
+            ConsoleTab.AppendLog("[MKC] 检测到 EULA 未签署，请在弹窗中确认是否同意。", LogLevel.Warn);
 
             DialogService.DialogManager.CreateDialog()
                 .OfType(Avalonia.Controls.Notifications.NotificationType.Warning)
@@ -169,12 +169,12 @@ public partial class InstancePage : UserControl
 
         if (ok)
         {
-            ConsoleTab.AppendLog("[MSLX] 已同意 EULA，服务器将继续启动...", LogLevel.Info);
+            ConsoleTab.AppendLog("[MKC] 已同意 EULA，服务器将继续启动...", LogLevel.Info);
             await RefreshInfoAsync();
         }
         else
         {
-            ConsoleTab.AppendLog($"[MSLX] EULA 操作失败: {msg}", LogLevel.Error);
+            ConsoleTab.AppendLog($"[MKC] EULA 操作失败: {msg}", LogLevel.Error);
         }
     }
     #endregion

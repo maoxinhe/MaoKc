@@ -1,7 +1,7 @@
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Services.InstanceServices;
+using MKC.Daemon.Services;
+using MKC.Daemon.Services.InstanceServices;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class InstanceStateStoreTests
 {

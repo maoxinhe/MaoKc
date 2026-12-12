@@ -3,9 +3,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
-             xmlns:conv="clr-namespace:MSLX.Desktop.Converters"
+             xmlns:conv="clr-namespace:MKC.Desktop.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="MSLX.Desktop.Views.LinkDaemon.WelcomePage">
+             x:Class="MKC.Desktop.Views.LinkDaemon.WelcomePage">
 
 	<UserControl.Resources>
 		<conv:ProportionalHeightConverter x:Key="ProportionalHeightConverter"/>
@@ -40,7 +40,7 @@
                   VerticalAlignment="Center" HorizontalAlignment="Stretch">
 
 				<StackPanel Grid.Row="0" HorizontalAlignment="Center">
-					<Image Source="avares://MSLX-Desktop/Assets/icon.ico" Width="108" Height="108">
+					<Image Source="avares://MKC-Desktop/Assets/icon.ico" Width="108" Height="108">
 						<Image.Transitions>
 							<Transitions>
 								<TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" Easing="CubicEaseOut"/>

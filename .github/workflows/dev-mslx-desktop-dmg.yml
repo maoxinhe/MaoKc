@@ -1,4 +1,4 @@
-name: 构建 MSLX-Desktop Dev 版本 (macOS DMG包)
+name: 构建 MKC-Desktop Dev 版本 (macOS DMG包)
 
 on:
   push:
@@ -15,8 +15,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { arch: x64,   rid: osx-x64,   bin: 'MSLX-Desktop' }
-          - { arch: arm64, rid: osx-arm64, bin: 'MSLX-Desktop' }
+          - { arch: x64,   rid: osx-x64,   bin: 'MKC-Desktop' }
+          - { arch: arm64, rid: osx-arm64, bin: 'MKC-Desktop' }
 
     steps:
       - name: 签出代码
@@ -53,8 +53,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          CERTIFICATE_PATH="$RUNNER_TEMP/mslx-developer-id.p12"
-          KEYCHAIN_PATH="$RUNNER_TEMP/mslx-signing.keychain-db"
+          CERTIFICATE_PATH="$RUNNER_TEMP/mkc-developer-id.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/mkc-signing.keychain-db"
           KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
           echo "::add-mask::$KEYCHAIN_PASSWORD"
           echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
@@ -102,7 +102,7 @@ jobs:
           DIST_DIR="./dist"
           mkdir -p "$DIST_DIR"
 
-          TARGET_TFM=$(sed -n "s:.*<TargetFramework>\(net[0-9]*\.[0-9]*\)</TargetFramework>.*:\1:p" MSLX.Desktop/MSLX.Desktop.csproj | head -n 1)
+          TARGET_TFM=$(sed -n "s:.*<TargetFramework>\(net[0-9]*\.[0-9]*\)</TargetFramework>.*:\1:p" MKC.Desktop/MKC.Desktop.csproj | head -n 1)
           DOTNET_MAJOR=$(echo "$TARGET_TFM" | sed -E "s/net([0-9]+)\..*/\1/")
           DOTNET_MAJOR=${DOTNET_MAJOR:-10}
 
@@ -115,7 +115,7 @@ jobs:
           echo "共享 .NET Runtime 版本: $DOTNET_RUNTIME_VERSION"
           echo "DOTNET_RUNTIME_VERSION=$DOTNET_RUNTIME_VERSION" >> "$GITHUB_ENV"
           
-          dotnet publish ./MSLX.Desktop/MSLX.Desktop.csproj \
+          dotnet publish ./MKC.Desktop/MKC.Desktop.csproj \
             -c Release \
             -r ${{ matrix.rid }} \
             --self-contained false \
@@ -127,7 +127,7 @@ jobs:
             -o "$DESKTOP_PUBLISH_DIR" \
             -p:IncludeNativeLibrariesForSelfExtract=true
 
-          dotnet publish ./MSLX.Daemon/MSLX.Daemon.csproj \
+          dotnet publish ./MKC.Daemon/MKC.Daemon.csproj \
             -c Release \
             -r ${{ matrix.rid }} \
             --self-contained false \
@@ -155,11 +155,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          BASE_NAME="MSLX-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
+          BASE_NAME="MKC-Desktop_${{ env.VERSION_NAME }}_${{ matrix.rid }}"
           DIST_DIR="./dist"
           
           echo "开始手动构建 macOS .app 结构..."
-          APP_NAME="MSLX.app"
+          APP_NAME="MKC.app"
           APP_DIR="dmg_build/$APP_NAME"
           
           mkdir -p "$APP_DIR/Contents/MacOS"
@@ -168,9 +168,9 @@ jobs:
           
           # 1. MacOS 目录只放置可执行文件
           cp "./publish_desktop_temp/${{ matrix.bin }}" "$APP_DIR/Contents/MacOS/"
-          cp "./publish_daemon_temp/MSLX-Daemon" "$APP_DIR/Contents/MacOS/"
+          cp "./publish_daemon_temp/MKC-Daemon" "$APP_DIR/Contents/MacOS/"
           chmod +x "$APP_DIR/Contents/MacOS/${{ matrix.bin }}"
-          chmod +x "$APP_DIR/Contents/MacOS/MSLX-Daemon"
+          chmod +x "$APP_DIR/Contents/MacOS/MKC-Daemon"
 
           # 2. Desktop 与 Daemon 共用一套私有 .NET / ASP.NET Core Runtime
           DOTNET_ROOT="$APP_DIR/Contents/Resources/dotnet"
@@ -213,7 +213,7 @@ jobs:
           test -z "$(find "$APP_DIR/Contents/MacOS" -mindepth 1 -maxdepth 1 -type f ! -perm -111 -print -quit)"
           
           # 3. 拷贝图标文件及设置本地化资源目录
-          cp ./MSLX.Desktop/Assets/icon.icns "$APP_DIR/Contents/Resources/icon.icns"
+          cp ./MKC.Desktop/Assets/icon.icns "$APP_DIR/Contents/Resources/icon.icns"
           mkdir -p "$APP_DIR/Contents/Resources/zh_CN.lproj"
           mkdir -p "$APP_DIR/Contents/Resources/zh-Hans.lproj"
           
@@ -235,13 +235,13 @@ jobs:
               <key>CFBundleIconFile</key>
               <string>icon.icns</string>
               <key>CFBundleIdentifier</key>
-              <string>cn.mslmc.mslx</string>
+              <string>cn.mslmc.mkc</string>
               <key>CFBundlePackageType</key>
               <string>APPL</string>
               <key>CFBundleName</key>
-              <string>MSLX</string>
+              <string>MKC</string>
               <key>CFBundleDisplayName</key>
-              <string>MSLX</string>
+              <string>MKC</string>
               <key>CFBundleVersion</key>
               <string>1.0.0</string>
               <key>CFBundleShortVersionString</key>
@@ -280,14 +280,14 @@ jobs:
 
             for FILE_PATH in \
               "$APP_DIR/Contents/MacOS/${{ matrix.bin }}" \
-              "$APP_DIR/Contents/MacOS/MSLX-Daemon"; do
+              "$APP_DIR/Contents/MacOS/MKC-Daemon"; do
               if file "$FILE_PATH" | grep -q 'Mach-O'; then
                 echo "签名可执行文件: $FILE_PATH"
                 codesign \
                   --force \
                   --timestamp \
                   --options runtime \
-                  --entitlements ./MSLX.Desktop/macOS.entitlements \
+                  --entitlements ./MKC.Desktop/macOS.entitlements \
                   --keychain "$KEYCHAIN_PATH" \
                   --sign "$SIGNING_IDENTITY" \
                   "$FILE_PATH"
@@ -298,7 +298,7 @@ jobs:
               --force \
               --timestamp \
               --options runtime \
-              --entitlements ./MSLX.Desktop/macOS.entitlements \
+              --entitlements ./MKC.Desktop/macOS.entitlements \
               --keychain "$KEYCHAIN_PATH" \
               --sign "$SIGNING_IDENTITY" \
               "$APP_DIR"
@@ -310,8 +310,8 @@ jobs:
           
           # create-dmg 对 .app 进行打包，加入极简美化参数
           create-dmg \
-            --volname "MSLX Installer" \
-            --volicon "../MSLX.Desktop/Assets/icon.icns" \
+            --volname "MKC Installer" \
+            --volicon "../MKC.Desktop/Assets/icon.icns" \
             --window-pos 200 120 \
             --window-size 500 300 \
             --icon-size 120 \
@@ -343,7 +343,7 @@ jobs:
       - name: 清理签名凭据
         if: always() && github.event_name != 'pull_request'
         run: |
-          rm -f "$RUNNER_TEMP/mslx-developer-id.p12"
+          rm -f "$RUNNER_TEMP/mkc-developer-id.p12"
           if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
             security delete-keychain "$KEYCHAIN_PATH" || true
           fi

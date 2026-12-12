@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils.ConfigUtils;
 using System.Security.Claims;
-using MSLX.SDK.IServices;
+using MKC.SDK.IServices;
 
-namespace MSLX.Daemon.Hubs;
+namespace MKC.Daemon.Hubs;
 
 [Authorize]
 public class FrpConsoleHub : Hub

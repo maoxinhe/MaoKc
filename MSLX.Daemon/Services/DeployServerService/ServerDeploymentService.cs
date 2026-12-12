@@ -1,12 +1,12 @@
 using CliWrap;
 using CliWrap.EventStream;
 using Downloader;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.Daemon.Utils.McdrConfig;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Files;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.McdrConfig;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Files;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -16,7 +16,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MSLX.Daemon.Services.DeployServerService;
+namespace MKC.Daemon.Services.DeployServerService;
 
 /// <summary>
 /// 核心部署服务：负责下载、解压、文件移动、Forge安装等具体子操作
@@ -58,7 +58,7 @@ public class ServerDeploymentService
             string packageFileKey = Guid.NewGuid().ToString("N");
             string savePath = Path.Combine(IConfigBase.GetAppDataPath(), "Temp", "Uploads", packageFileKey + ".tmp");
             
-            string? mirrorUrl = MSLX.Daemon.Utils.DownloadMirrorHelper.GetMirrorUrl(packageFileUrl);
+            string? mirrorUrl = MKC.Daemon.Utils.DownloadMirrorHelper.GetMirrorUrl(packageFileUrl);
             bool success = false;
             
             if (mirrorUrl != null)
@@ -271,7 +271,7 @@ public class ServerDeploymentService
     private async Task DeployMrpackAsync(string sourceFilePath, string targetDir, ReportProgress report,
         CancellationToken ct)
     {
-        string stagingDir = Path.Combine(targetDir, $".mslx-mrpack-{Guid.NewGuid():N}");
+        string stagingDir = Path.Combine(targetDir, $".mkc-mrpack-{Guid.NewGuid():N}");
         Directory.CreateDirectory(stagingDir);
 
         try
@@ -760,9 +760,9 @@ public class ServerDeploymentService
     /// </summary>
     public async Task EnsureJavaAsync(string serverId, string javaConfig, ReportProgress report, CancellationToken? ct)
     {
-        if (string.IsNullOrEmpty(javaConfig) || !javaConfig.Contains("MSLX://Java/")) return;
+        if (string.IsNullOrEmpty(javaConfig) || !javaConfig.Contains("MKC://Java/")) return;
 
-        string javaVersion = javaConfig.Replace("MSLX://Java/", "");
+        string javaVersion = javaConfig.Replace("MKC://Java/", "");
         string javaBaseDir = Path.Combine(IConfigBase.GetAppDataPath(), "Tools", "Java");
         string finalJavaDir = Path.Combine(javaBaseDir, javaVersion);
         string javaExec = PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java";
@@ -1025,7 +1025,7 @@ public class ServerDeploymentService
     /// 返回值: 如果安装成功并需要修改启动命令，返回新的启动参数(args)；否则返回 null
     /// </summary>
     public async Task<string?> InstallForgeIfNeededAsync(string serverId, string baseDir, string coreName,
-        string javaConfig, ReportProgress report, string dockerImagePath = "MSLX://DockerImage/Java/25")
+        string javaConfig, ReportProgress report, string dockerImagePath = "MKC://DockerImage/Java/25")
     {
         try
         {
@@ -1051,9 +1051,9 @@ public class ServerDeploymentService
 
             // 解析真实的 Java 路径
             string javaPath = javaConfig;
-            if (javaConfig.Contains("MSLX://Java/"))
+            if (javaConfig.Contains("MKC://Java/"))
             {
-                string version = javaConfig.Replace("MSLX://Java/", "");
+                string version = javaConfig.Replace("MKC://Java/", "");
                 javaPath = Path.Combine(IConfigBase.GetAppDataPath(), "Tools", "Java", version, "bin",
                     PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java");
             }
@@ -1274,7 +1274,7 @@ public class ServerDeploymentService
             Handler = handler,
             Encoding = "utf8",
             Decoding = "utf8",
-            AdvancedConsole = false, // MSLX 重定向了 stdio，必须关闭
+            AdvancedConsole = false, // MKC 重定向了 stdio，必须关闭
             PluginPipInstallExtraArgs = string.IsNullOrWhiteSpace(request.mcdrPipMirror)
                 ? null
                 : $"-i {request.mcdrPipMirror.Trim()}"
@@ -1292,16 +1292,16 @@ public class ServerDeploymentService
     }
 
     /// <summary>
-    /// 将 MSLX 的 Java 配置解析为可执行文件路径。
+    /// 将 MKC 的 Java 配置解析为可执行文件路径。
     /// </summary>
     private string ResolveJavaExecPath(string? javaConfig)
     {
         if (string.IsNullOrWhiteSpace(javaConfig) || javaConfig is "java" or "none" or "docker-java" or "docker-custom")
             return "java";
 
-        if (javaConfig.StartsWith("MSLX://Java/"))
+        if (javaConfig.StartsWith("MKC://Java/"))
         {
-            string version = javaConfig.Replace("MSLX://Java/", "");
+            string version = javaConfig.Replace("MKC://Java/", "");
             return Path.Combine(IConfigBase.GetAppDataPath(), "Tools", "Java", version, "bin",
                 PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java");
         }
@@ -1419,7 +1419,7 @@ public class ServerDeploymentService
             MaxTryAgainOnFailure = 5,
             RequestConfiguration =
                 {
-                    UserAgent = $"MSLX/{PlatFormServices.GetFormattedVersion()} Downloader/{ParallelDownloader.GetDownloaderVersion()} (.NET/{Environment.Version})"
+                    UserAgent = $"MKC/{PlatFormServices.GetFormattedVersion()} Downloader/{ParallelDownloader.GetDownloaderVersion()} (.NET/{Environment.Version})"
                 }
         };
         var downloader = new DownloadService(downloadOpt);
@@ -1539,7 +1539,7 @@ public class ServerDeploymentService
     public async Task ExtractJavaSmartAsync(string archivePath, string version, string baseDir)
     {
         string finalDestDir = Path.Combine(baseDir, version);
-        string tempExtractPath = Path.Combine(Path.GetTempPath(), $"MSLX_Java_{Guid.NewGuid()}");
+        string tempExtractPath = Path.Combine(Path.GetTempPath(), $"MKC_Java_{Guid.NewGuid()}");
 
         try
         {

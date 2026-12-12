@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Tasks;
+namespace MKC.SDK.Models.Tasks;
 
 public class CancelCreationRequest
 {

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace MSLX.Desktop.Converters
+namespace MKC.Desktop.Converters
 {
     public class FrpTunnelStatusToBrushConverter : IValueConverter
     {

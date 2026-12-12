@@ -224,7 +224,7 @@ const formData = ref(<CreateInstanceQucikModeModel>{
   mcdrHandler: '',
   mcdrInstall: true,
   mcdrPipMirror: 'https://pypi.tuna.tsinghua.edu.cn/simple',
-  dockerImage: 'MSLX://DockerImage/Java/25',
+  dockerImage: 'MKC://DockerImage/Java/25',
   dockerPorts: '25565:25565',
 });
 
@@ -357,7 +357,7 @@ watch(deployMode, (val) => {
 watch([javaType, dockerImageType, dockerImagePresetVersion], ([jType, type, ver]) => {
   if (jType === 'docker') {
     if (type === 'preset') {
-      formData.value.dockerImage = `MSLX://DockerImage/Java/${ver}`;
+      formData.value.dockerImage = `MKC://DockerImage/Java/${ver}`;
     }
   }
 });
@@ -373,7 +373,7 @@ watch(
     } else if (type === 'local') {
       formData.value.java = path;
     } else if (type === 'online') {
-      formData.value.java = ver ? `MSLX://Java/${ver}` : '';
+      formData.value.java = ver ? `MKC://Java/${ver}` : '';
     } else if (type === 'docker') {
       formData.value.java = 'docker-custom';
     }

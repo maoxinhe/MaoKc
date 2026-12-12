@@ -1,13 +1,13 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Services.NodeServices;
-using MSLX.Daemon.Services.PluginsService;
-using MSLX.Daemon.Utils;
-using MSLX.SDK.Models;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Services.NodeServices;
+using MKC.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils;
+using MKC.SDK.Models;
+using MKC.Daemon.Utils.ConfigUtils;
 
-namespace MSLX.Daemon.Controllers.PluginsController;
+namespace MKC.Daemon.Controllers.PluginsController;
 
 [ApiController]
 [Route("api/plugins")]
@@ -110,7 +110,7 @@ public class PluginListController : ControllerBase
                 developer = p.Metadata.Developer,
                 authorUrl = p.Metadata.AuthorUrl,
                 pluginUrl = p.Metadata.PluginUrl,
-                entryPath = $"/plugins/{p.Metadata.Id.ToLower()}/{p.Metadata.Version.ToLower()}/mslx-plugin-entry.js",
+                entryPath = $"/plugins/{p.Metadata.Id.ToLower()}/{p.Metadata.Version.ToLower()}/mkc-plugin-entry.js",
                 path = p.DllPath,
                 status = status,
                 supportsMultiNode = p.Metadata.SupportsMultiNode,
@@ -131,7 +131,7 @@ public class PluginListController : ControllerBase
             developer = p.Metadata.Developer,
             authorUrl = p.Metadata.AuthorUrl,
             pluginUrl = p.Metadata.PluginUrl,
-            entryPath = $"/plugins/{p.Metadata.Id.ToLower()}/{p.Metadata.Version.ToLower()}/mslx-plugin-entry.js",
+            entryPath = $"/plugins/{p.Metadata.Id.ToLower()}/{p.Metadata.Version.ToLower()}/mkc-plugin-entry.js",
             status = status,
             supportsMultiNode = p.Metadata.SupportsMultiNode,
             hasPublicPages = p.Metadata.HasPublicPages,
@@ -282,7 +282,7 @@ public class PluginListController : ControllerBase
                 developer = metadata.Developer,
                 authorUrl = metadata.AuthorUrl ?? "",
                 pluginUrl = metadata.PluginUrl ?? "",
-                entryPath = $"/plugins/{metadata.Id.ToLower()}/{metadata.Version.ToLower()}/mslx-plugin-entry.js",
+                entryPath = $"/plugins/{metadata.Id.ToLower()}/{metadata.Version.ToLower()}/mkc-plugin-entry.js",
                 path = dllPath,
                 status = status,
                 supportsMultiNode = metadata.SupportsMultiNode,
@@ -306,7 +306,7 @@ public class PluginListController : ControllerBase
             entryPath = "",
             path = dllPath,
             status = status,
-            supportsMultiNode = MSLX.SDK.Models.Plugins.PluginMultiNodeSupport.NoTest,
+            supportsMultiNode = MKC.SDK.Models.Plugins.PluginMultiNodeSupport.NoTest,
             hasPublicPages = false,
             isPublicAccessEnabled = false
         };

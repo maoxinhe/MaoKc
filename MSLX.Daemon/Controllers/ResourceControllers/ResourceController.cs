@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Resources;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Resources;
 
-namespace MSLX.Daemon.Controllers.ResourceControllers
+namespace MKC.Daemon.Controllers.ResourceControllers
 {
     [ApiController]
     [Route("api/resource")]

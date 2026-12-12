@@ -97,13 +97,13 @@ export default defineConfig(async ({ mode:_mode }: ConfigEnv): Promise<UserConfi
                 id.includes('axios') ||
                 id.includes('signalr')
               ) {
-                return 'mslx-core';
+                return 'mkc-core';
               }
-              if (id.includes('echarts') || id.includes('zrender')) return 'mslx-libs-charts';
-              if (id.includes('prettier')) return 'mslx-libs-formatter';
-              if (id.includes('md-editor-v3') || id.includes('codemirror') || id.includes('highlight.js')) return 'mslx-libs-editor';
-              if (id.includes('artplayer')) return 'mslx-libs-artplayer';
-              return 'mslx-libs';
+              if (id.includes('echarts') || id.includes('zrender')) return 'mkc-libs-charts';
+              if (id.includes('prettier')) return 'mkc-libs-formatter';
+              if (id.includes('md-editor-v3') || id.includes('codemirror') || id.includes('highlight.js')) return 'mkc-libs-editor';
+              if (id.includes('artplayer')) return 'mkc-libs-artplayer';
+              return 'mkc-libs';
             }
           },
 
@@ -112,18 +112,18 @@ export default defineConfig(async ({ mode:_mode }: ConfigEnv): Promise<UserConfi
             const extIndex = name.lastIndexOf('.');
             const baseName = extIndex !== -1 ? name.slice(0, extIndex) : name;
             const kebabName = baseName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-            return kebabName.startsWith('mslx-')
+            return kebabName.startsWith('mkc-')
               ? `assets/[ext]/${kebabName}.[hash].[ext]`
-              : `assets/[ext]/mslx-${kebabName}.[hash].[ext]`;
+              : `assets/[ext]/mkc-${kebabName}.[hash].[ext]`;
           },
 
-          entryFileNames: 'assets/js/mslx-entry.[hash].js',
+          entryFileNames: 'assets/js/mkc-entry.[hash].js',
           chunkFileNames: (chunkInfo) => {
             const name = chunkInfo.name || '';
             const kebabName = name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-            return kebabName.startsWith('mslx-')
+            return kebabName.startsWith('mkc-')
               ? `assets/js/${kebabName}.[hash].js`
-              : `assets/js/mslx-${kebabName}.[hash].js`;
+              : `assets/js/mkc-${kebabName}.[hash].js`;
           },
         },
       },

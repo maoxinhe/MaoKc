@@ -1,12 +1,12 @@
 using CliWrap;
 using CliWrap.Buffered;
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
+using MKC.Daemon.Hubs;
 using System.Diagnostics;
 using System.Management;
-using MSLX.Daemon.Utils;
+using MKC.Daemon.Utils;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 /// <summary>
 /// 实例资源监控后台服务：周期采集运行中实例的 CPU/内存占用（原生进程与 Docker 容器），
@@ -72,7 +72,7 @@ public class InstanceMonitorWorker : BackgroundService
                             {
                                 if (context.IsInitializing) continue;
 
-                                string containerName = $"mslx-container-{instanceId}";
+                                string containerName = $"mkc-container-{instanceId}";
                                 if (dockerStatsMap != null && dockerStatsMap.TryGetValue(containerName, out var stats))
                                 {
                                     await _hubContext.Clients.Group(instanceId.ToString()).SendAsync("ReceiveStatus",
@@ -209,7 +209,7 @@ public class InstanceMonitorWorker : BackgroundService
 
         try
         {
-            var containerNames = dockerInstanceIds.Select(id => $"mslx-container-{id}").ToList();
+            var containerNames = dockerInstanceIds.Select(id => $"mkc-container-{id}").ToList();
             var args = new List<string> { "stats", "--no-stream", "--format", "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}" };
             args.AddRange(containerNames);
 
@@ -224,7 +224,7 @@ public class InstanceMonitorWorker : BackgroundService
             var lines = result.StandardOutput.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines)
             {
-                // 输出格式: "mslx-container-1|150.35%|345.2MiB / 8GiB"
+                // 输出格式: "mkc-container-1|150.35%|345.2MiB / 8GiB"
                 var parsed = InstanceMetricsUtils.ParseDockerStatsLine(line);
                 if (parsed == null) continue;
 

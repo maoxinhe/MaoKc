@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MSLX.Desktop.Utils
+namespace MKC.Desktop.Utils
 {
     internal static class MacOsNativeHelper
     {

@@ -1,7 +1,7 @@
 using Avalonia;
 using System;
 
-namespace MSLX.Desktop
+namespace MKC.Desktop
 {
     internal class Program
     {

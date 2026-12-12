@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 
-namespace MSLX.Daemon.Controllers.AuthControllers;
+namespace MKC.Daemon.Controllers.AuthControllers;
 
 [ApiController]
 [Route("api/admin/user")]
@@ -21,7 +21,7 @@ public class AdminUserController : ControllerBase
 
         var dtoList = users.Select(u => new UserDto
         {
-            Security = new AccountSecuritySummary { TotpEnabled = MSLX.Daemon.Services.AccountSecurityService.HasTotp(u) },
+            Security = new AccountSecuritySummary { TotpEnabled = MKC.Daemon.Services.AccountSecurityService.HasTotp(u) },
             Id = u.Id,
             Username = u.Username,
             Name = u.Name,

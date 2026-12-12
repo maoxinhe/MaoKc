@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Files;
+namespace MKC.SDK.Models.Files;
 
 public class FileItem
 {

@@ -1,11 +1,11 @@
 using Cronos;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models.Instance;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.Daemon.Services
+namespace MKC.Daemon.Services
 {
     public class TaskSchedulerService : BackgroundService
     {
@@ -13,7 +13,7 @@ namespace MSLX.Daemon.Services
         private readonly IInstanceLifecycleService _lifecycleService;
         private readonly IInstanceConsoleService _consoleService;
         private readonly IInstanceBackupService _backupService;
-        private readonly IMSLXEvents _events;
+        private readonly IMKCEvents _events;
         private DateTime _lastCheckDateUtc = DateTime.MinValue.Date;
 
         internal TimeSpan RestartTickDelay { get; set; } = TimeSpan.FromSeconds(1);
@@ -24,7 +24,7 @@ namespace MSLX.Daemon.Services
             IInstanceLifecycleService lifecycleService,
             IInstanceConsoleService consoleService,
             IInstanceBackupService backupService,
-            IMSLXEvents events)
+            IMKCEvents events)
         {
             _logger = logger;
             _lifecycleService = lifecycleService;
@@ -35,7 +35,7 @@ namespace MSLX.Daemon.Services
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation("[MSLX-Scheduler] 定时任务调度器已启动");
+            _logger.LogInformation("[MKC-Scheduler] 定时任务调度器已启动");
 
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
 
@@ -59,7 +59,7 @@ namespace MSLX.Daemon.Services
                 // 正常退出
             }
 
-            _logger.LogInformation(">>> [MSLX-Scheduler] 定时任务调度器已停止");
+            _logger.LogInformation(">>> [MKC-Scheduler] 定时任务调度器已停止");
         }
 
         private async Task ProcessTasksAsync()
@@ -81,13 +81,13 @@ namespace MSLX.Daemon.Services
                 }
             }
 
-            // MSLX定时任务（按天）
+            // MKC定时任务（按天）
             if (_lastCheckDateUtc != nowUtc.Date)
             {
                 _lastCheckDateUtc = nowUtc.Date;
                 _ = Task.Run(() =>
                 {
-                    _logger.LogInformation("[MSLX-Scheduler] 正在执行每日实例过期性安全巡检...");
+                    _logger.LogInformation("[MKC-Scheduler] 正在执行每日实例过期性安全巡检...");
 
                     var serverList = IConfigBase.ServerList.GetServerList();
 
@@ -99,8 +99,8 @@ namespace MSLX.Daemon.Services
                         {
                             if (_lifecycleService.IsServerRunning(instanceId))
                             {
-                                _logger.LogWarning($"[MSLX-Guard] 检测到运行中的实例 [{server.Name} (ID: {instanceId})] 已过期，正在执行下线...");
-                                _consoleService.SendCommand(instanceId, "say [MSLX] 该服务器租约已到期，系统即将关闭此实例。");
+                                _logger.LogWarning($"[MKC-Guard] 检测到运行中的实例 [{server.Name} (ID: {instanceId})] 已过期，正在执行下线...");
+                                _consoleService.SendCommand(instanceId, "say [MKC] 该服务器租约已到期，系统即将关闭此实例。");
                                 _lifecycleService.StopServer(instanceId);
                             }
                         }
@@ -163,7 +163,7 @@ namespace MSLX.Daemon.Services
             _events.PublishTaskExecuting(executingArgs);
             if (executingArgs.Cancel)
             {
-                _logger.LogInformation($"[MSLX-Scheduler] 任务 [{task.Name}] 已被插件拦截取消执行。");
+                _logger.LogInformation($"[MKC-Scheduler] 任务 [{task.Name}] 已被插件拦截取消执行。");
                 return;
             }
 
@@ -319,7 +319,7 @@ namespace MSLX.Daemon.Services
             {
                 if (!_lifecycleService.IsServerRunning(instanceId))
                 {
-                    _logger.LogInformation($"[MSLX-Scheduler] 实例 {instanceId} 在重启倒计时期间已停止，取消重启操作。");
+                    _logger.LogInformation($"[MKC-Scheduler] 实例 {instanceId} 在重启倒计时期间已停止，取消重启操作。");
                     return (false, $"实例 {instanceId} 在重启倒计时期间已停止，重启操作已取消");
                 }
 
@@ -331,7 +331,7 @@ namespace MSLX.Daemon.Services
                 await DelayIfPositiveAsync(RestartTickDelay);
             }
 
-            _consoleService.SendCommand(instanceId, "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSLX\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"服务器即将重启...\",\"color\":\"aqua\"}]");
+            _consoleService.SendCommand(instanceId, "tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MKC\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"服务器即将重启...\",\"color\":\"aqua\"}]");
             await DelayIfPositiveAsync(RestartTickDelay); // 确保发包给客户端
 
             // 执行停止
@@ -367,7 +367,7 @@ namespace MSLX.Daemon.Services
 
         private static string FormatRestartBroadcast(int seconds)
         {
-            return $"tellraw @a [{{\"text\":\"[\",\"color\":\"yellow\"}},{{\"text\":\"MSLX\",\"color\":\"green\"}},{{\"text\":\"]\",\"color\":\"yellow\"}},{{\"text\":\"服务器将在 {seconds} 秒后重启\",\"color\":\"aqua\"}}]";
+            return $"tellraw @a [{{\"text\":\"[\",\"color\":\"yellow\"}},{{\"text\":\"MKC\",\"color\":\"green\"}},{{\"text\":\"]\",\"color\":\"yellow\"}},{{\"text\":\"服务器将在 {seconds} 秒后重启\",\"color\":\"aqua\"}}]";
         }
     }
 }

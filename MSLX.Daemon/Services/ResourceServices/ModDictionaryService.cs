@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
-namespace MSLX.Daemon.Services.ResourceServices
+namespace MKC.Daemon.Services.ResourceServices
 {
     public class ModDictionaryService
     {
@@ -26,7 +26,7 @@ namespace MSLX.Daemon.Services.ResourceServices
                 var assembly = typeof(ModDictionaryService).Assembly;
                 // 嵌入资源名格式：<默认命名空间>.<目录>.<文件名>
                 var resourceName = assembly.GetManifestResourceNames()
-                    .FirstOrDefault(n => n.EndsWith("MSLX_ModDictionary.json", StringComparison.OrdinalIgnoreCase));
+                    .FirstOrDefault(n => n.EndsWith("MKC_ModDictionary.json", StringComparison.OrdinalIgnoreCase));
 
                 if (resourceName == null)
                 {

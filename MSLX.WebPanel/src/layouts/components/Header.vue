@@ -113,15 +113,15 @@ const handleLogout = () => {
 };
 
 const navToGitHub = () => {
-  window.open('https://github.com/MSLTeam/MSLX');
+  window.open('https://github.com/MSLTeam/MKC');
 };
 
 const navToCNB = () => {
-  window.open('https://cnb.cool/mslmc/mslx');
+  window.open('https://cnb.cool/mslmc/mkc');
 };
 
 const navToHelper = () => {
-  window.open('https://mslx.mslmc.cn');
+  window.open('https://mkc.camzy.demo');
 };
 
 const mobileOperations = computed<HeaderMenuItem[]>(() => [
@@ -451,7 +451,7 @@ const handleAvatarClick = () => {
   border-bottom: none !important;
 }
 
-.mslx-webpanel-header-layout {
+.mkc-webpanel-header-layout {
   height: 100%;
 }
 

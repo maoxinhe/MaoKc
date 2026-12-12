@@ -176,7 +176,7 @@ async function handleAnalyze() {
 }
 
 async function handleCopy() {
-  const finalText = `我正在使用 Maio KC 开服器（mslx.mslmc.cn）尝试开一个我的世界（Minecraft）服务器，使用的核心是${formData.coreVersion}，
+  const finalText = `我正在使用 Maio KC 开服器（mkc.camzy.demo）尝试开一个我的世界（Minecraft）服务器，使用的核心是${formData.coreVersion}，
   添加的模组有：${formData.modsList ? formData.modsList : '无'}，添加的插件有：${formData.pluginsList ? formData.pluginsList : '无'}。错误日志：${formData.logContent}。请帮我分析下是什么问题并且如何解决这个问题。`;
   await copyText(finalText,true,'完整内容已经复制到剪贴板，您可以前往其他的AI粘贴寻求解决方案！');
 }

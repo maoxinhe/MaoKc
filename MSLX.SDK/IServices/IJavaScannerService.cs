@@ -1,6 +1,6 @@
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.SDK.IServices;
+namespace MKC.SDK.IServices;
 
 public interface IJavaScannerService
 {

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace MSLX.SDK
+namespace MKC.SDK
 {
     public interface IPlugin
     {

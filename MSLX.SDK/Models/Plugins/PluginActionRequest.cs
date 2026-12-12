@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Plugins;
+namespace MKC.SDK.Models.Plugins;
 
 public class PluginActionRequest
 {

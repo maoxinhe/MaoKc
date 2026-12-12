@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Resources
+namespace MKC.SDK.Models.Resources
 {
     public class Resource
     {

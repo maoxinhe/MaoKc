@@ -5,13 +5,13 @@ using Fido2NetLib;
 using Fido2NetLib.Objects;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 using OtpNet;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public sealed class AccountSecurityException(string message, int status = 400) : Exception(message)
 {
@@ -21,7 +21,7 @@ public sealed class AccountSecurityException(string message, int status = 400) :
 public sealed class AccountSecurityService(IMemoryCache cache, IDataProtectionProvider protection, TimeProvider? clock = null)
 {
     private readonly object _gate = new();
-    private readonly IDataProtector _protector = protection.CreateProtector("MSLX.Account.Totp.v1");
+    private readonly IDataProtector _protector = protection.CreateProtector("MKC.Account.Totp.v1");
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
     private sealed record Pending(string Purpose, string Origin, string? UserId, int Version, string Payload, string Name = "", DateTimeOffset ExpiresAt = default);
@@ -81,7 +81,7 @@ public sealed class AccountSecurityService(IMemoryCache cache, IDataProtectionPr
         });
         var secret = Base32Encoding.ToString(KeyGeneration.GenerateRandomKey(20));
         var id = Store(new("totp", "", current.Id, current.TokenVersion, secret));
-        var uri = $"otpauth://totp/{Uri.EscapeDataString("MSLX:" + current.Username)}?secret={secret}&issuer=MSLX&algorithm=SHA1&digits=6&period=30";
+        var uri = $"otpauth://totp/{Uri.EscapeDataString("MKC:" + current.Username)}?secret={secret}&issuer=MKC&algorithm=SHA1&digits=6&period=30";
         return new { setupId = id, secret, uri };
     }
 
@@ -237,7 +237,7 @@ public sealed class AccountSecurityService(IMemoryCache cache, IDataProtectionPr
     public static (string Origin, string RpId) Site(HttpRequest request, bool allowOriginHint = false)
     {
         var browserOrigin = request.Headers.Origin.ToString().Trim();
-        var originHint = request.Headers["X-MSLX-Public-Origin"].ToString().Trim();
+        var originHint = request.Headers["X-MKC-Public-Origin"].ToString().Trim();
         var useOriginHint = allowOriginHint && browserOrigin.Length == 0 && originHint.Length > 0;
         var suppliedOrigin = useOriginHint ? originHint : browserOrigin;
         var host = request.Host.Host;
@@ -273,7 +273,7 @@ public sealed class AccountSecurityService(IMemoryCache cache, IDataProtectionPr
 
     private static Fido2 Fido(string origin, string rpId) => new(new Fido2Configuration
     {
-        RPID = rpId, RPName = "MSLX", Origins = new HashSet<string> { origin }, Timeout = 300000
+        RPID = rpId, RPName = "MKC", Origins = new HashSet<string> { origin }, Timeout = 300000
     });
 
     public object LoginOptions(HttpRequest request)

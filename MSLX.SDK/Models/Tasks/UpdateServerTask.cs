@@ -1,6 +1,6 @@
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 
-namespace MSLX.SDK.Models.Tasks;
+namespace MKC.SDK.Models.Tasks;
 
 public class UpdateServerTask
 {

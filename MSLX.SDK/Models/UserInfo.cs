@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
-namespace MSLX.SDK.Models;
+namespace MKC.SDK.Models;
 
 public class UserInfo
 {

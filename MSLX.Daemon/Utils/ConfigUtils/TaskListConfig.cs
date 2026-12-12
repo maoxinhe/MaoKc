@@ -1,7 +1,7 @@
-using MSLX.SDK.Models.Instance;
+using MKC.SDK.Models.Instance;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Utils.ConfigUtils
+namespace MKC.Daemon.Utils.ConfigUtils
 {
     public class TaskListConfig : IDisposable
     {

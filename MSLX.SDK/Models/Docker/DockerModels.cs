@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MSLX.SDK.Models.Docker;
+namespace MKC.SDK.Models.Docker;
 
 /// <summary>
 /// Docker 环境探测结果
@@ -19,7 +19,7 @@ public class DockerEnvStatus
     /// <summary>服务端系统类型 linux / windows （正常都linux）</summary>
     public string? OsType { get; set; }
 
-    /// <summary>MSLX 自身是否运行在容器内</summary>
+    /// <summary>MKC 自身是否运行在容器内</summary>
     public bool InContainer { get; set; }
 
     /// <summary>容器内是否挂载了 /var/run/docker.sock</summary>
@@ -61,8 +61,8 @@ public class DockerImageInfo
     /// <summary>是否是无 tag 的悬空镜像</summary>
     public bool IsDangling { get; set; }
 
-    /// <summary>是否是 MSLX 内置运行时镜像</summary>
-    public bool IsMslxRuntime { get; set; }
+    /// <summary>是否是 MKC 内置运行时镜像</summary>
+    public bool IsMkcRuntime { get; set; }
 
     /// <summary>引用了该镜像的实例（ID 与名称）</summary>
     public List<DockerImageUsage> UsedBy { get; set; } = new();
@@ -85,7 +85,7 @@ public class DockerImageUsage
 /// </summary>
 public class DockerPresetImage
 {
-    /// <summary>伪协议，如 MSLX://DockerImage/Java/21</summary>
+    /// <summary>伪协议，如 MKC://DockerImage/Java/21</summary>
     public string Pseudo { get; set; } = string.Empty;
 
     /// <summary>解析后的真实镜像地址</summary>
@@ -126,7 +126,7 @@ public class DockerImageDetail
 
 public class DockerPullRequest
 {
-    /// <summary>镜像引用，支持 MSLX:// 伪协议；不含 tag 时默认 latest</summary>
+    /// <summary>镜像引用，支持 MKC:// 伪协议；不含 tag 时默认 latest</summary>
     [Required(ErrorMessage = "镜像名称不能为空")]
     public string Image { get; set; } = string.Empty;
 

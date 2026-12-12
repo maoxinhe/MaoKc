@@ -2,10 +2,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using MSLX.Desktop.Models;
-using MSLX.SDK.Models.Settings;
-using MSLX.Desktop.Utils;
-using MSLX.Desktop.Utils.API;
+using MKC.Desktop.Models;
+using MKC.SDK.Models.Settings;
+using MKC.Desktop.Utils;
+using MKC.Desktop.Utils.API;
 using Newtonsoft.Json.Linq;
 using SukiUI.Toasts;
 using System;
@@ -19,7 +19,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using SukiUI;
 using SukiUI.Models;
 
-namespace MSLX.Desktop.Views;
+namespace MKC.Desktop.Views;
 
 public partial class SettingsPage : UserControl
 {
@@ -357,7 +357,7 @@ public partial class SettingsPage : UserControl
     {
         try
         {
-            Process.Start(new ProcessStartInfo("https://mslx.mslmc.cn/docs/config/remote-access/") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("https://mkc.camzy.demo/docs/config/remote-access/") { UseShellExecute = true });
         }
         catch { }
     }

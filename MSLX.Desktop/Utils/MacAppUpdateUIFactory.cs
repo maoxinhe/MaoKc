@@ -1,17 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
-using MSLX.Desktop.Views.NetSparkle;
+using MKC.Desktop.Views.NetSparkle;
 using NetSparkleUpdater;
 using NetSparkleUpdater.Interfaces;
 using SukiUI.Toasts;
 using System;
 using System.Collections.Generic;
 
-namespace MSLX.Desktop.Utils;
+namespace MKC.Desktop.Utils;
 
 /// <summary>
-/// 使用 MSLX 主题承载 NetSparkle 更新流程，保留 NetSparkle 的下载和签名验证能力。
+/// 使用 MKC 主题承载 NetSparkle 更新流程，保留 NetSparkle 的下载和签名验证能力。
 /// </summary>
 internal sealed class MacAppUpdateUIFactory : IUIFactory
 {

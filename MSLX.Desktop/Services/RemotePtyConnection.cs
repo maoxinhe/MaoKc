@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Porta.Pty;
 
-namespace MSLX.Desktop.Services;
+namespace MKC.Desktop.Services;
 
 /// <summary>
 /// 将远程 SignalR PTY 会话桥接为本地 IPtyConnection，供 TerminalControl 挂载
@@ -54,7 +54,7 @@ public class RemotePtyConnection : IPtyConnection
     private void OnLogReceived(string log)
     {
         if (_isDisposed || string.IsNullOrEmpty(log)) return;
-        if (log.StartsWith("[MSLX") || log.StartsWith(">>>") || log.StartsWith("[System]") || log.StartsWith("[RCON]"))
+        if (log.StartsWith("[MKC") || log.StartsWith(">>>") || log.StartsWith("[System]") || log.StartsWith("[RCON]"))
         {
             try
             {

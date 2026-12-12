@@ -1,15 +1,15 @@
 using Microsoft.AspNetCore.SignalR;
-using MSLX.Daemon.Hubs;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Events;
-using MSLX.SDK.Interfaces;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
+using MKC.Daemon.Hubs;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Events;
+using MKC.SDK.Interfaces;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
 using System.Diagnostics;
 using System.Text;
 
-namespace MSLX.Daemon.Services.InstanceServices;
+namespace MKC.Daemon.Services.InstanceServices;
 
 public class InstanceLifecycleService : IInstanceLifecycleService
 {
@@ -18,12 +18,12 @@ public class InstanceLifecycleService : IInstanceLifecycleService
     private readonly IHubContext<InstanceConsoleHub> _hubContext;
     private readonly IHostApplicationLifetime _appLifetime;
     private readonly IFrpProcessService _frpService;
-    private readonly IMSLXEvents _events;
+    private readonly IMKCEvents _events;
     private readonly InstanceStateStore _stateStore;
     private readonly InstanceConsoleService _console;
     private readonly IServiceProvider _serviceProvider;
     private readonly InstanceLauncherService _launcher;
-    private readonly MSLX.SDK.IServices.IInstanceConsoleService _instanceConsole;
+    private readonly MKC.SDK.IServices.IInstanceConsoleService _instanceConsole;
 
     // 短时间内崩溃重启限制（300 秒内最多崩溃 5 次，超过则熔断放弃自动重启）
     private readonly CrashRestartGuard _crashGuard = new(windowSeconds: 300, maxCount: 5);
@@ -33,10 +33,10 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         IHubContext<InstanceConsoleHub> hubContext,
         IHostApplicationLifetime appLifetime,
         IFrpProcessService frpService,
-        IMSLXEvents events,
+        IMKCEvents events,
         InstanceStateStore stateStore,
         InstanceConsoleService console,
-        IServiceProvider serviceProvider, InstanceLauncherService launcher, MSLX.SDK.IServices.IInstanceConsoleService instanceConsole)
+        IServiceProvider serviceProvider, InstanceLauncherService launcher, MKC.SDK.IServices.IInstanceConsoleService instanceConsole)
     {
         _logger = logger;
         _hubContext = hubContext;
@@ -244,14 +244,14 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                     context.StopWasForced = true;
                                     // 没有StdIn 只能kill了
                                     _console.RecordLog(instanceId, context,
-                                        ">>> [MSLX-Daemon] 服务端处于特殊接管状态，无法发送安全停止命令，正在强制结束进程...");
+                                        ">>> [MKC-Daemon] 服务端处于特殊接管状态，无法发送安全停止命令，正在强制结束进程...");
 
                                     if (isDockerMode)
                                     {
                                         Process.Start(new ProcessStartInfo
                                         {
                                             FileName = "docker",
-                                            Arguments = $"rm -f mslx-container-{instanceId}",
+                                            Arguments = $"rm -f mkc-container-{instanceId}",
                                             CreateNoWindow = true,
                                             UseShellExecute = false
                                         })?.WaitForExit(3000);
@@ -274,14 +274,14 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                             Process.Start(new ProcessStartInfo
                                             {
                                                 FileName = "docker",
-                                                Arguments = $"rm -f mslx-container-{instanceId}",
+                                                Arguments = $"rm -f mkc-container-{instanceId}",
                                                 CreateNoWindow = true,
                                                 UseShellExecute = false
                                             })?.WaitForExit(3000);
                                         }
 
                                         context.Process.Kill(true);
-                                        _console.RecordLog(instanceId, context, "[MSLX] 服务器超时，已强制结束进程树");
+                                        _console.RecordLog(instanceId, context, "[MKC] 服务器超时，已强制结束进程树");
                                         _logger.LogWarning($"服务器实例 {instanceId} 关闭超时，已强制结束进程树");
                                     }
 
@@ -299,7 +299,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                         Process.Start(new ProcessStartInfo
                                         {
                                             FileName = "docker",
-                                            Arguments = $"rm -f mslx-container-{instanceId}",
+                                            Arguments = $"rm -f mkc-container-{instanceId}",
                                             CreateNoWindow = true,
                                             UseShellExecute = false
                                         })?.WaitForExit(3000);
@@ -311,7 +311,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                 {
                                 }
 
-                                _console.RecordLog(instanceId, context, $"[MSLX] 停止过程出错，已强制结束: {ex.Message}");
+                                _console.RecordLog(instanceId, context, $"[MKC] 停止过程出错，已强制结束: {ex.Message}");
                                 _logger.LogWarning($"服务器实例 {instanceId} 停止过程出错，已强制结束: {ex.Message}");
 
                                 CompleteStopIfExited(instanceId, context);
@@ -330,7 +330,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"停止服务器 [{instanceId}] 时出错");
-                _console.RecordLog(instanceId, context, $">>> [MSLX] 停止失败: {ex.Message}");
+                _console.RecordLog(instanceId, context, $">>> [MKC] 停止失败: {ex.Message}");
             }
         }
 
@@ -338,7 +338,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
     }
 
     internal static bool SendStopSignal(uint instanceId, ServerContext context, McServerInfo.ServerInfo? server,
-        IMSLXEvents events, InstanceConsoleService console, MSLX.SDK.IServices.IInstanceConsoleService instanceConsole,
+        IMKCEvents events, InstanceConsoleService console, MKC.SDK.IServices.IInstanceConsoleService instanceConsole,
         bool requireSignal = false)
     {
         string stopCommand = string.IsNullOrEmpty(server?.StopCommand) ? "stop" : server.StopCommand;
@@ -354,7 +354,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         bool sent;
         if (!isMcServer && (string.IsNullOrEmpty(server?.StopCommand) || server.StopCommand == "^c"))
         {
-            console.RecordLog(instanceId, context, ">>> [MSLX-Daemon] 准备发送中断信号 (^C)...");
+            console.RecordLog(instanceId, context, ">>> [MKC-Daemon] 准备发送中断信号 (^C)...");
             if (context.PtyConnection != null)
             {
                 context.PtyConnection.WriterStream.WriteByte(0x03);
@@ -368,7 +368,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         }
         else
         {
-            console.RecordLog(instanceId, context, $">>> [MSLX-Daemon] 准备执行停止指令: {stopCommand}");
+            console.RecordLog(instanceId, context, $">>> [MKC-Daemon] 准备执行停止指令: {stopCommand}");
             sent = instanceConsole.SendCommand(instanceId, stopCommand, true);
         }
 
@@ -377,7 +377,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         {
             try { context.Process.StandardInput.Close(); } catch { }
         }
-        if (sent) console.RecordLog(instanceId, context, "[MSLX] 已发送关闭请求，正在等待服务退出...");
+        if (sent) console.RecordLog(instanceId, context, "[MKC] 已发送关闭请求，正在等待服务退出...");
         return sent;
     }
 
@@ -408,11 +408,11 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                 var serverInfo = IConfigBase.ServerList?.GetServer(instanceId);
                 if (serverInfo != null && (serverInfo.Java == "docker-java" || serverInfo.Java == "docker-custom"))
                 {
-                    _logger.LogInformation($"[Docker-Guard] 正在强行终结容器: mslx-container-{instanceId}");
+                    _logger.LogInformation($"[Docker-Guard] 正在强行终结容器: mkc-container-{instanceId}");
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = "docker",
-                        Arguments = $"rm -f mslx-container-{instanceId}",
+                        Arguments = $"rm -f mkc-container-{instanceId}",
                         CreateNoWindow = true,
                         UseShellExecute = false
                     })?.WaitForExit(3000);
@@ -427,7 +427,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                 if (context.Process != null && !context.Process.HasExited)
                 {
                     context.Process.Kill(true);
-                    _console.RecordLog(instanceId, context, "[MSLX] 已强制结束进程及其子进程");
+                    _console.RecordLog(instanceId, context, "[MKC] 已强制结束进程及其子进程");
                     context.Process.WaitForExit(1000);
                 }
 
@@ -482,7 +482,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
             {
                 if (_stateStore.Get(instanceId) is { } context)
                 {
-                    _console.RecordLog(instanceId, context, "[MSLX] 正在执行重启...");
+                    _console.RecordLog(instanceId, context, "[MKC] 正在执行重启...");
                 }
 
                 // 调用 StopServer
@@ -522,7 +522,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
             {
                 if (_stateStore.Get(instanceId) is { } newContext)
                 {
-                    _console.RecordLog(instanceId, newContext, "[MSLX] 正在重新启动实例...");
+                    _console.RecordLog(instanceId, newContext, "[MKC] 正在重新启动实例...");
                 }
             }
 
@@ -579,7 +579,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                     Process.Start(new ProcessStartInfo
                                     {
                                         FileName = "docker",
-                                        Arguments = $"rm -f mslx-container-{kvp.Key}",
+                                        Arguments = $"rm -f mkc-container-{kvp.Key}",
                                         CreateNoWindow = true,
                                         UseShellExecute = false
                                     })?.WaitForExit(3000);
@@ -672,7 +672,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                 {
                     if (int.TryParse(idStr.Trim(), out int frpId))
                     {
-                        _console.RecordLog(instanceId, context, $"[MSLX-Daemon] 服务端实例已退出，正在联动同步关闭隧道 [{frpId}]...");
+                        _console.RecordLog(instanceId, context, $"[MKC-Daemon] 服务端实例已退出，正在联动同步关闭隧道 [{frpId}]...");
                         _frpService.StopFrp(frpId);
                     }
                 }
@@ -680,7 +680,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"[MSLX-Daemon] 实例 [{instanceId}] 联动关闭隧道时发生异常");
+            _logger.LogError(ex, $"[MKC-Daemon] 实例 [{instanceId}] 联动关闭隧道时发生异常");
         }
 
         // 清空在线玩家
@@ -689,7 +689,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
 
         _hubContext.Clients.Group("pty_" + instanceId).SendAsync("PtyStatus", new { isPty = context.IsPtyMode, isRunning = false });
 
-        string exitMsg = $"[MSLX] 服务器进程已停止，退出代码: {exitCode}";
+        string exitMsg = $"[MKC] 服务器进程已停止，退出代码: {exitCode}";
         if (context.IsStopping)
         {
             exitMsg += " (用户操作)";
@@ -750,11 +750,11 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                     if (attempts > _crashGuard.MaxCount)
                     {
                         _console.RecordLog(instanceId, context,
-                            $">>> [MSLX] 严重错误：服务器在 {_crashGuard.WindowSeconds} 秒内已崩溃 {attempts} 次！");
+                            $">>> [MKC] 严重错误：服务器在 {_crashGuard.WindowSeconds} 秒内已崩溃 {attempts} 次！");
                         _console.RecordLog(instanceId, context,
-                            ">>> [MSLX] 为防止无限重启导致系统卡死，守护进程已放弃自动重启该实例。");
+                            ">>> [MKC] 为防止无限重启导致系统卡死，守护进程已放弃自动重启该实例。");
                         _console.RecordLog(instanceId, context,
-                            ">>> [MSLX] 请检查服务器配置、Java环境或日志文件，修复问题后请手动启动。");
+                            ">>> [MKC] 请检查服务器配置、Java环境或日志文件，修复问题后请手动启动。");
 
                         _logger.LogError($"实例 {instanceId} 触发重启熔断保护，停止重启。");
 
@@ -763,7 +763,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                     }
 
                     _console.RecordLog(instanceId, context,
-                        $">>> [MSLX] 检测到异常退出，正在准备第 {attempts} 次尝试重启 (阈值: {_crashGuard.MaxCount}次/5分钟)...");
+                        $">>> [MKC] 检测到异常退出，正在准备第 {attempts} 次尝试重启 (阈值: {_crashGuard.MaxCount}次/5分钟)...");
 
                     _stateStore.MarkRestarting(instanceId); // 标记重启中
 

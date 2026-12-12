@@ -1,7 +1,7 @@
 using System.Net;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils.ConfigUtils;
 
-namespace MSLX.Daemon.Middleware;
+namespace MKC.Daemon.Middleware;
 
 public class BlockLoopbackMiddleware
 {
@@ -18,7 +18,7 @@ public class BlockLoopbackMiddleware
 
         // 内置 Daemon 必须允许 Desktop 通过 localhost 访问，忽略旧的防火墙配置。
         bool isEmbeddedDaemon = string.Equals(
-            Environment.GetEnvironmentVariable("MSLX_EMBEDDED_DAEMON"),
+            Environment.GetEnvironmentVariable("MKC_EMBEDDED_DAEMON"),
             "true",
             StringComparison.OrdinalIgnoreCase);
 

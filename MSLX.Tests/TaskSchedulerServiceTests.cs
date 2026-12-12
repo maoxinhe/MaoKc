@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.IServices;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Instance;
-using MSLX.Tests.Fakes;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.IServices;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Instance;
+using MKC.Tests.Fakes;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public class TaskSchedulerServiceTests : IDisposable
@@ -20,7 +20,7 @@ public class TaskSchedulerServiceTests : IDisposable
     private readonly FakeLifecycleService _lifecycle = new();
     private readonly FakeConsoleService _console = new();
     private readonly FakeBackupService _backup = new();
-    private readonly FakeMSLXEvents _events = new();
+    private readonly FakeMKCEvents _events = new();
     private readonly TaskSchedulerService _scheduler;
 
     public TaskSchedulerServiceTests()
@@ -31,7 +31,7 @@ public class TaskSchedulerServiceTests : IDisposable
         File.WriteAllText(_serverListFile, "[]");
         IConfigBase.ServerList = new ServerListConfig();
 
-        _tempWorkDir = Path.Combine(Path.GetTempPath(), $"mslx-scheduler-test-{Guid.NewGuid():N}");
+        _tempWorkDir = Path.Combine(Path.GetTempPath(), $"mkc-scheduler-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempWorkDir);
 
         _scheduler = new TaskSchedulerService(

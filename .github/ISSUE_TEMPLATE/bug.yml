@@ -14,9 +14,9 @@ body:
       label: 检查
       description: 警告:在进一步操作之前，请检查下列选项。如果您忽视此模板或者没有提供关键信息，您的 Issue 将直接被关闭
       options:
-        - label: 我确认我使用的是 [最新版本](https://mslx.mslmc.cn/docs/install/start/) 的 Maio KC.
+        - label: 我确认我使用的是 [最新版本](https://mkc.camzy.demo/docs/install/start/) 的 Maio KC.
           required: true
-        - label: 我确认我已经安装了[.NET Core 10.0](https://mslx.mslmc.cn/docs/install/start/).
+        - label: 我确认我已经安装了[.NET Core 10.0](https://mkc.camzy.demo/docs/install/start/).
           required: true
         - label: 我确认我提交的问题没有人提交过.
           required: true

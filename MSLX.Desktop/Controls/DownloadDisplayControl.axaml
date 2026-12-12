@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:MSLX.Desktop.Controls"
-        xmlns:utils="using:MSLX.Desktop.Utils">
+        xmlns:controls="using:MKC.Desktop.Controls"
+        xmlns:utils="using:MKC.Desktop.Utils">
 
   <!--
     Additional resources 

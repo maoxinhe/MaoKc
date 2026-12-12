@@ -4,10 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
              xmlns:micon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:local="using:MSLX.Desktop.Views.InstanceInfo"
-             xmlns:createInstance="using:MSLX.Desktop.Views.CreateInstance"
+             xmlns:local="using:MKC.Desktop.Views.InstanceInfo"
+             xmlns:createInstance="using:MKC.Desktop.Views.CreateInstance"
              mc:Ignorable="d" d:DesignWidth="850" d:DesignHeight="1200"
-             x:Class="MSLX.Desktop.Views.InstanceInfo.InstanceSettingsTab">
+             x:Class="MKC.Desktop.Views.InstanceInfo.InstanceSettingsTab">
 
   <!-- 加载状态包覆层 -->
   <suki:BusyArea x:Name="SettingsBusyArea" IsBusy="True" BusyText="正在获取服务器配置...">
@@ -38,7 +38,7 @@
                              FontSize="12" Opacity="0.6" Margin="0,2,0,0"/>
                 </StackPanel>
                 <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
-                  <TextBox Grid.Column="0" x:Name="BaseBox" IsReadOnly="True" PlaceholderText="例如 d:/mslx/instance/1"/>
+                  <TextBox Grid.Column="0" x:Name="BaseBox" IsReadOnly="True" PlaceholderText="例如 d:/mkc/instance/1"/>
                   <Button Grid.Column="1" x:Name="TogglePathEditBtn" Click="OnTogglePathEditClick" Margin="6,0,0,0" ToolTip.Tip="点击解锁编辑 (慎重)">
                     <micon:MaterialIcon x:Name="PathLockIcon" Kind="Lock" Width="16" Height="16"/>
                   </Button>
@@ -171,10 +171,10 @@
                   <Grid ColumnDefinitions="*,340">
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                       <TextBlock Text="容器工作目录" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="容器内部的数据挂载绝对目录，默认为 /mslx-data。" FontSize="11" Opacity="0.6"/>
+                      <TextBlock Text="容器内部的数据挂载绝对目录，默认为 /mkc-data。" FontSize="11" Opacity="0.6"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="6">
-                      <RadioButton x:Name="WorkDirDefaultRadio" Content="默认 (/mslx-data)" IsChecked="True" GroupName="WorkDirGroup" IsCheckedChanged="OnWorkDirRadioChecked"/>
+                      <RadioButton x:Name="WorkDirDefaultRadio" Content="默认 (/mkc-data)" IsChecked="True" GroupName="WorkDirGroup" IsCheckedChanged="OnWorkDirRadioChecked"/>
                       <RadioButton x:Name="WorkDirCustomRadio" Content="自定义路径" GroupName="WorkDirGroup" IsCheckedChanged="OnWorkDirRadioChecked"/>
                       <TextBox x:Name="DockerWorkingDirBox" PlaceholderText="必须以 / 开头，例如 /my-server" IsVisible="False"/>
                     </StackPanel>
@@ -186,7 +186,7 @@
                       <TextBlock Text="Docker 网络拓扑模式" FontWeight="Medium" FontSize="13"/>
                       <TextBlock Text="容器加入的虚拟网桥群。bridge / host / 自定义网络。" FontSize="11" Opacity="0.6"/>
                     </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerNetworkModeBox" PlaceholderText="如 bridge 或 mslx-net"/>
+                    <TextBox Grid.Column="1" x:Name="DockerNetworkModeBox" PlaceholderText="如 bridge 或 mkc-net"/>
                   </Grid>
 
                   <!-- 内网集群别名 -->
@@ -440,8 +440,8 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="6">
                   <ComboBox x:Name="BackupLocationCombo" HorizontalAlignment="Stretch" SelectionChanged="OnBackupLocationSelectionChanged">
-                    <ComboBoxItem Content="实例文件夹内 (Instance)" Tag="MSLX://Backup/Instance"/>
-                    <ComboBoxItem Content="全局数据目录 (Data)" Tag="MSLX://Backup/Data"/>
+                    <ComboBoxItem Content="实例文件夹内 (Instance)" Tag="MKC://Backup/Instance"/>
+                    <ComboBoxItem Content="全局数据目录 (Data)" Tag="MKC://Backup/Data"/>
                     <ComboBoxItem Content="自定义绝对路径" Tag="custom"/>
                   </ComboBox>
                   <TextBox x:Name="CustomBackupPathBox" IsVisible="False" PlaceholderText="输入备份存放的绝对路径"/>

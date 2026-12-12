@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Caching.Memory;
 
-namespace MSLX.Daemon.Services;
+namespace MKC.Daemon.Services;
 
 public sealed record UploadSessionInfo(string OwnerId, string NodeId, DateTimeOffset CreatedAt);
 

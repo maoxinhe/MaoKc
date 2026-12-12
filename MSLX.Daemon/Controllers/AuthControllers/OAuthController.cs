@@ -1,16 +1,16 @@
 using Downloader;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
 using Newtonsoft.Json.Linq;
 using System.Net;
-using MSLX.SDK.Models;
-using MSLX.Daemon.Services;
+using MKC.SDK.Models;
+using MKC.Daemon.Services;
 
 using Microsoft.Extensions.Caching.Memory;
 
-namespace MSLX.Daemon.Controllers.AuthControllers;
+namespace MKC.Daemon.Controllers.AuthControllers;
 
 [ApiController]
 [Route("api/auth/oauth")]

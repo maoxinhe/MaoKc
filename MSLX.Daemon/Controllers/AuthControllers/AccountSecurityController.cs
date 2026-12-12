@@ -3,12 +3,12 @@ using Fido2NetLib;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 
-namespace MSLX.Daemon.Controllers.AuthControllers;
+namespace MKC.Daemon.Controllers.AuthControllers;
 
 [ApiController]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

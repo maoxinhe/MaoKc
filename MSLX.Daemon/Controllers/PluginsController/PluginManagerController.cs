@@ -1,14 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.Daemon.Services;
-using MSLX.SDK.Models;
-using MSLX.SDK.Models.Plugins;
-using MSLX.Daemon.Services.PluginsService;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.Daemon.Services;
+using MKC.SDK.Models;
+using MKC.SDK.Models.Plugins;
+using MKC.Daemon.Services.PluginsService;
 
-namespace MSLX.Daemon.Controllers.PluginsController;
+namespace MKC.Daemon.Controllers.PluginsController;
 
 [ApiController]
 [Route("api/plugins")]

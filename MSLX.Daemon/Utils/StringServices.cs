@@ -2,7 +2,7 @@ using System.Text;
 
 using System.Security.Cryptography;
 
-namespace MSLX.Daemon.Utils;
+namespace MKC.Daemon.Utils;
 
 public class StringServices
 {

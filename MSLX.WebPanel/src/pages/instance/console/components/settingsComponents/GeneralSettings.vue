@@ -131,7 +131,7 @@ const formData = ref<UpdateInstanceModel>({
   yggdrasilApiAddr: '',
   backupMaxCount: 20,
   backupDelay: 10,
-  backupPath: 'MSLX://Backup/Instance',
+  backupPath: 'MKC://Backup/Instance',
   monitorPlayers: true,
   autoRestart: false,
   forceAutoRestart: true,
@@ -149,8 +149,8 @@ const formData = ref<UpdateInstanceModel>({
   coreSha256: '',
   coreFileKey: '',
   // ====== docker ======
-  dockerImage: 'MSLX://DockerImage/Java/25',
-  dockerWorkingDir: '/mslx-data',
+  dockerImage: 'MKC://DockerImage/Java/25',
+  dockerWorkingDir: '/mkc-data',
   dockerVolumes: '',
   dockerEnvVars: '',
   dockerNetworkMode: 'bridge',
@@ -277,22 +277,22 @@ const isNetworkAliasDisabled = computed(() => {
 // 提取当前内置运行时伪协议中的 Java 版本号
 const currentDockerJavaVersion = computed({
   get: () => {
-    if (formData.value.dockerImage?.startsWith('MSLX://DockerImage/Java/')) {
-      return formData.value.dockerImage.replace('MSLX://DockerImage/Java/', '');
+    if (formData.value.dockerImage?.startsWith('MKC://DockerImage/Java/')) {
+      return formData.value.dockerImage.replace('MKC://DockerImage/Java/', '');
     }
     return '21'; // 默认回显 21
   },
   set: (version) => {
-    formData.value.dockerImage = `MSLX://DockerImage/Java/${version}`;
+    formData.value.dockerImage = `MKC://DockerImage/Java/${version}`;
   },
 });
 
-// 容器内工作目录选择（默认 /mslx-data）
+// 容器内工作目录选择（默认 /mkc-data）
 const isCustomWorkDir = ref(false);
 watch(
   () => formData.value.dockerWorkingDir,
   (nv) => {
-    isCustomWorkDir.value = nv !== '/mslx-data';
+    isCustomWorkDir.value = nv !== '/mkc-data';
   },
 );
 
@@ -523,7 +523,7 @@ watch([javaType, selectedJavaVersion, customJavaPath], ([type, ver, path]) => {
   else if (type === 'docker-java' || type === 'docker-custom') formData.value.java = type;
   else if (type === 'mcdr-docker-java' || type === 'mcdr-docker-custom') formData.value.java = 'docker-custom';
   else if (type === 'custom' || type === 'local') formData.value.java = path;
-  else if (type === 'online') formData.value.java = ver ? `MSLX://Java/${ver}` : '';
+  else if (type === 'online') formData.value.java = ver ? `MKC://Java/${ver}` : '';
 });
 
 // MCDR 输出完整启动指令到args
@@ -545,7 +545,7 @@ watch(javaType, (nv, ov) => {
 });
 
 // --- 备份路径逻辑 ---
-const backupLocationType = ref('MSLX://Backup/Instance');
+const backupLocationType = ref('MKC://Backup/Instance');
 const customBackupPath = ref('');
 
 watch([backupLocationType, customBackupPath], ([type, customVal]) => {
@@ -814,7 +814,7 @@ const initData = async () => {
     // 解析 Java 类型
     if ((res.args ?? '').includes('mcdreforged')) {
       if (res.java === 'docker-java' || res.java === 'docker-custom') {
-        const isPreset = res.dockerImage?.startsWith('MSLX://DockerImage/Java/') || !res.dockerImage;
+        const isPreset = res.dockerImage?.startsWith('MKC://DockerImage/Java/') || !res.dockerImage;
         javaType.value = isPreset ? 'mcdr-docker-java' : 'mcdr-docker-custom';
       } else {
         javaType.value = 'mcdr';
@@ -827,9 +827,9 @@ const initData = async () => {
       javaType.value = 'none';
     } else if (res.java === 'java') {
       javaType.value = 'env';
-    } else if (res.java.startsWith('MSLX://Java/')) {
+    } else if (res.java.startsWith('MKC://Java/')) {
       javaType.value = 'online';
-      selectedJavaVersion.value = res.java.replace('MSLX://Java/', '');
+      selectedJavaVersion.value = res.java.replace('MKC://Java/', '');
     } else {
       const inLocal = localJavaVersions.value.find((v) => v.value === res.java);
       javaType.value = inLocal ? 'local' : 'custom';
@@ -838,7 +838,7 @@ const initData = async () => {
 
     // 解析备份路径
     const bPath = res.backupPath;
-    if (bPath === 'MSLX://Backup/Instance' || bPath === 'MSLX://Backup/Data') {
+    if (bPath === 'MKC://Backup/Instance' || bPath === 'MKC://Backup/Data') {
       backupLocationType.value = bPath;
     } else {
       backupLocationType.value = 'custom';
@@ -1365,12 +1365,12 @@ onUnmounted(() => {
                       </div>
                       <div class="text-xs text-[var(--td-text-color-secondary)] mt-1 leading-relaxed">
                         容器内部的数据挂载绝对目录，默认为
-                        <code class="font-mono bg-zinc-100 dark:bg-zinc-800 px-1 rounded">/mslx-data</code>。
+                        <code class="font-mono bg-zinc-100 dark:bg-zinc-800 px-1 rounded">/mkc-data</code>。
                       </div>
                     </div>
                     <div class="w-full md:w-[340px] shrink-0 flex flex-col gap-2">
                       <t-radio-group v-model="isCustomWorkDir" variant="default-filled" class="w-full">
-                        <t-radio-button :value="false">默认 (/mslx-data)</t-radio-button>
+                        <t-radio-button :value="false">默认 (/mkc-data)</t-radio-button>
                         <t-radio-button :value="true">自定义路径</t-radio-button>
                       </t-radio-group>
                       <t-input
@@ -1397,7 +1397,7 @@ onUnmounted(() => {
                       <t-input
                         v-model="formData.dockerNetworkMode"
                         :disabled="formData.dockerPorts === '0'"
-                        placeholder="如 bridge 或 mslx-net"
+                        placeholder="如 bridge 或 mkc-net"
                         class="w-full"
                       />
                     </div>
@@ -1691,7 +1691,7 @@ onUnmounted(() => {
                       </div>
                       <div class="text-xs text-[var(--td-text-color-secondary)] mt-1 leading-relaxed">
                         让隔离容器连接宿主机底层接口，如配置
-                        <code class="font-mono text-xs">host.mslx.internal:host-gateway</code>。
+                        <code class="font-mono text-xs">host.mkc.internal:host-gateway</code>。
                       </div>
                     </div>
                     <div class="w-full md:w-[340px] shrink-0 flex flex-col gap-2">
@@ -1937,8 +1937,8 @@ onUnmounted(() => {
               class="w-full"
               v-model="backupLocationType"
               :options="[
-                { label: '实例文件夹内 (Instance)', value: 'MSLX://Backup/Instance' },
-                { label: '全局数据目录 (Data)', value: 'MSLX://Backup/Data' },
+                { label: '实例文件夹内 (Instance)', value: 'MKC://Backup/Instance' },
+                { label: '全局数据目录 (Data)', value: 'MKC://Backup/Data' },
                 { label: '自定义绝对路径', value: 'custom' },
               ]"
             />

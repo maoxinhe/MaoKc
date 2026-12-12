@@ -7,15 +7,15 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using MSLX.Daemon.Controllers.AuthControllers;
-using MSLX.Daemon.Services;
-using MSLX.Daemon.Utils;
-using MSLX.Daemon.Utils.ConfigUtils;
-using MSLX.SDK.Models;
+using MKC.Daemon.Controllers.AuthControllers;
+using MKC.Daemon.Services;
+using MKC.Daemon.Utils;
+using MKC.Daemon.Utils.ConfigUtils;
+using MKC.SDK.Models;
 using Newtonsoft.Json.Linq;
 using OtpNet;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 [Collection("GlobalConfig")]
 public sealed class AccountSecurityTests : IDisposable
@@ -26,7 +26,7 @@ public sealed class AccountSecurityTests : IDisposable
     private readonly string? _original;
     private readonly UserListConfig? _previous;
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
-    private readonly string _keys = Path.Combine(Path.GetTempPath(), "mslx-security-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly string _keys = Path.Combine(Path.GetTempPath(), "mkc-security-tests-" + Guid.NewGuid().ToString("N"));
     private readonly TestClock _clock = new();
     private readonly AccountSecurityService _service;
     private readonly UserInfo _user;
@@ -233,7 +233,7 @@ public sealed class AccountSecurityTests : IDisposable
         var http = Http();
         http.Request.Host = new HostString("127.0.0.1:1027");
         http.Request.Headers.Remove("Origin");
-        http.Request.Headers["X-MSLX-Public-Origin"] = "https://panel.example";
+        http.Request.Headers["X-MKC-Public-Origin"] = "https://panel.example";
 
         var site = AccountSecurityService.Site(http.Request, allowOriginHint: true);
         Assert.Equal("https://panel.example", site.Origin);

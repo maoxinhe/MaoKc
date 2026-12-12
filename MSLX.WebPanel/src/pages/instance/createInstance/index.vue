@@ -32,7 +32,7 @@ const modeByNumber: Record<number, CreateInstanceDraftMode> = {
   10: 'custom',
 };
 
-const getModeStorageKey = () => `mslx-create-mode:${getPageNodeId()}`;
+const getModeStorageKey = () => `mkc-create-mode:${getPageNodeId()}`;
 
 const readSavedMode = (): number | null => {
   try {

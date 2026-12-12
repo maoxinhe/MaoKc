@@ -1,7 +1,7 @@
-using MSLX.Daemon.Services.InstanceServices;
+using MKC.Daemon.Services.InstanceServices;
 using System.IO.Compression;
 
-namespace MSLX.Tests;
+namespace MKC.Tests;
 
 public class InstanceBackupServiceTests : IDisposable
 {
@@ -9,7 +9,7 @@ public class InstanceBackupServiceTests : IDisposable
 
     public InstanceBackupServiceTests()
     {
-        _tempRoot = Path.Combine(Path.GetTempPath(), $"mslx-backup-test-{Guid.NewGuid():N}");
+        _tempRoot = Path.Combine(Path.GetTempPath(), $"mkc-backup-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempRoot);
     }
 
