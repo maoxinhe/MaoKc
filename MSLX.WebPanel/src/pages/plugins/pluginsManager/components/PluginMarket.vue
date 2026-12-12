@@ -271,7 +271,7 @@ cleanupPluginPage(() => { if (installState.timer) clearInterval(installState.tim
     </div>
 
     <div v-if="listLoading" class="flex flex-col items-center justify-center py-24">
-      <t-loading size="medium" text="正在从 MSLX 星系加载插件生态..." />
+      <t-loading size="medium" text="正在从 Maio KC 星系加载插件生态..." />
     </div>
 
     <div
@@ -304,7 +304,7 @@ cleanupPluginPage(() => { if (installState.timer) clearInterval(installState.tim
                 {{ item.name }}
               </h3>
               <!-- 官方插件通过判断开发者uid 哈哈哈 -->
-              <t-tag v-if="item.developerUid === 1 || item.developerUid === 5" theme="success">MSLX 官方</t-tag>
+              <t-tag v-if="item.developerUid === 1 || item.developerUid === 5" theme="success">Maio KC 官方</t-tag>
               <t-tag v-else theme="primary">社区插件</t-tag>
               <t-tag>{{ item.appId }}</t-tag>
 
@@ -438,7 +438,7 @@ cleanupPluginPage(() => { if (installState.timer) clearInterval(installState.tim
                 <div class="flex items-center gap-2">
                   <t-tag theme="primary" variant="light">v{{ ver.versionName }}</t-tag>
                   <t-tag v-if="requiresHigherSdk(ver.minSdkVersion)" theme="danger" variant="light">
-                    要求 MSLX >= {{ ver.minSdkVersion }}
+                    要求 Maio KC >= {{ ver.minSdkVersion }}
                   </t-tag>
                   <span class="text-xs text-[var(--td-text-color-secondary)] flex items-center gap-1"
                     ><time-icon /> {{ new Date(ver.createdAt).toLocaleDateString() }}</span

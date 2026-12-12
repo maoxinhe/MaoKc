@@ -319,7 +319,7 @@ async function handleDeleteTunnel() {
             欢迎登录 MSLFrp
           </h2>
           <p class="text-sm text-[var(--td-text-color-secondary)] !mb-3 font-medium">
-            MSLFrp 是由 MSLX 的开发团队 MSLTeam 联合开发运营的内网穿透服务，登录您的 MSL 账号即可开始使用。
+            MSLFrp 是由 Maio KC 的开发团队 MSLTeam 联合开发运营的内网穿透服务，登录您的 MSL 账号即可开始使用。
           </p>
 
           <div class="w-full flex flex-col gap-4">

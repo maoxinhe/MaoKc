@@ -57,7 +57,7 @@ onMounted(() => {
     <div class="login-content">
       <div class="login-container">
         <div class="title-container">
-          <h1 class="title">连接到 MSLX</h1>
+          <h1 class="title">连接到 Maio KC</h1>
           <p class="sub-title">网页管理中心</p>
         </div>
         <login />
@@ -81,7 +81,7 @@ onMounted(() => {
       <template #header>
         <div class="dialog-header-row">
           <span class="emoji-icon">🎉</span>
-          <span class="header-text">欢迎使用 MSLX 开服器</span>
+          <span class="header-text">欢迎使用 Maio KC 开服器</span>
         </div>
       </template>
 
@@ -97,7 +97,7 @@ onMounted(() => {
           </div>
           <div class="info-row">
             <span class="label"><lock-on-icon /> 默认密码:</span>
-            <span class="value mono">请在MSLX守护进程端控制台查看</span>
+            <span class="value mono">请在 Maio KC 守护进程端控制台查看</span>
           </div>
         </div>
 

@@ -330,7 +330,7 @@ async function handleDeleteTunnel() {
           </div>
           <h2 class="text-2xl font-extrabold text-[var(--td-text-color-primary)] !mb-2 tracking-tight">登录 ChmlFrp</h2>
           <p class="text-sm text-[var(--td-text-color-secondary)] !mb-6 font-medium">
-            使用浏览器完成官方授权，MSLX 会自动同步您的 ChmlFrp 账户
+            使用浏览器完成官方授权，Maio KC 会自动同步您的 ChmlFrp 账户
           </p>
 
           <div v-if="!authSession" class="w-full">

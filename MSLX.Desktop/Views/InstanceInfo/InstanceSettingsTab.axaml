@@ -59,11 +59,11 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="8">
                   <ComboBox x:Name="JavaTypeCombo" HorizontalAlignment="Stretch" SelectionChanged="OnJavaTypeSelectionChanged">
-                    <ComboBoxItem Content="MSLX 在线下载 (Java)" Tag="online"/>
+                    <ComboBoxItem Content="Maio KC 在线下载 (Java)" Tag="online"/>
                     <ComboBoxItem Content="使用本地版本 (Java)" Tag="local"/>
                     <ComboBoxItem Content="自定义路径 (Java)" Tag="custom"/>
                     <ComboBoxItem Content="环境变量 (Java)" Tag="env"/>
-                    <ComboBoxItem Content="Docker MSLX 内置运行时 (使用容器推荐这个)" Tag="docker-java"/>
+                    <ComboBoxItem Content="Docker Maio KC 内置运行时 (使用容器推荐这个)" Tag="docker-java"/>
                     <ComboBoxItem Content="Docker 自定义容器" Tag="docker-custom"/>
                     <ComboBoxItem Content="MCDReforged (MCDR - 本地原生)" Tag="mcdr"/>
                     <ComboBoxItem Content="MCDReforged (MCDR - Docker 内置 Java 容器)" Tag="mcdr-docker-java"/>
@@ -76,11 +76,11 @@
                   <ComboBox x:Name="LocalJavaCombo" HorizontalAlignment="Stretch" IsVisible="False" PlaceholderText="选择已识别的本地 Java"/>
                   <TextBox x:Name="CustomJavaPathBox" IsVisible="False" PlaceholderText="输入 java 可执行文件完整路径"/>
                   <ComboBox x:Name="DockerJavaVersionCombo" HorizontalAlignment="Stretch" IsVisible="False" PlaceholderText="请选择轻量容器内 Java 运行时版本">
-                    <ComboBoxItem Content="MSLX Docker镜像 [Java 8]" Tag="8"/>
-                    <ComboBoxItem Content="MSLX Docker镜像 [Java 11]" Tag="11"/>
-                    <ComboBoxItem Content="MSLX Docker镜像 [Java 17]" Tag="17"/>
-                    <ComboBoxItem Content="MSLX Docker镜像 [Java 21]" Tag="21"/>
-                    <ComboBoxItem Content="MSLX Docker镜像 [Java 25]" Tag="25"/>
+                    <ComboBoxItem Content="Maio KC Docker镜像 [Java 8]" Tag="8"/>
+                    <ComboBoxItem Content="Maio KC Docker镜像 [Java 11]" Tag="11"/>
+                    <ComboBoxItem Content="Maio KC Docker镜像 [Java 17]" Tag="17"/>
+                    <ComboBoxItem Content="Maio KC Docker镜像 [Java 21]" Tag="21"/>
+                    <ComboBoxItem Content="Maio KC Docker镜像 [Java 25]" Tag="25"/>
                   </ComboBox>
                 </StackPanel>
               </Grid>
@@ -423,7 +423,7 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                   <TextBlock Text="备份策略" FontWeight="Medium" FontSize="14"/>
                   <TextBlock Text="设置自动备份保留的最大数量，以及触发备份的延迟时间" FontSize="12" Opacity="0.6" Margin="0,2,0,0"/>
-                  <TextBlock Text="💡 什么是延迟时间？MSLX 发送 save-all 后等待指定的秒数确保落盘。" FontSize="11" Opacity="0.5" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                  <TextBlock Text="💡 什么是延迟时间？Maio KC 发送 save-all 后等待指定的秒数确保落盘。" FontSize="11" Opacity="0.5" Margin="0,4,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Grid Grid.Column="1" ColumnDefinitions="*,Auto,*">
                   <NumericUpDown Grid.Column="0" x:Name="BackupMaxCountBox" Minimum="1" Maximum="100" Increment="1"/>

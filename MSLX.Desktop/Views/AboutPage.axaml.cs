@@ -48,12 +48,12 @@ public partial class AboutPage : UserControl
         Contributors.Add(new MemberModel { Name = "CoZooo", Role = "Contributors", AvatarUrl = "https://hk-gh.mslmc.cn/https://avatars.githubusercontent.com/u/57851661?v=4", Desc = "帮忙做了Homebrew的发布适配" });
         Contributors.Add(new MemberModel { Name = "chaoji233", Role = "Contributors", AvatarUrl = "https://hk-gh.mslmc.cn/https://avatars.githubusercontent.com/u/126066634?s=80&v=4", Desc = "帮忙优化了一些功能，重构了Chmlfrp部分" });
         Contributors.Add(new MemberModel { Name = "Hongbro886", Role = "Contributors", AvatarUrl = "https://hk-gh.mslmc.cn/https://avatars.githubusercontent.com/u/185684679?s=80&v=4", Desc = "帮忙修了一些bug" });
-        Contributors.Add(new MemberModel { Name = "alright-qwq", Role = "Contributors", AvatarUrl = "https://hk-gh.mslmc.cn/https://avatars.githubusercontent.com/u/151932943?s=48&v=4", Desc = "帮忙在MSLX中完成对MCDR的适配" });
+        Contributors.Add(new MemberModel { Name = "alright-qwq", Role = "Contributors", AvatarUrl = "https://hk-gh.mslmc.cn/https://avatars.githubusercontent.com/u/151932943?s=48&v=4", Desc = "帮忙在 Maio KC 中完成对MCDR的适配" });
         Contributors.Add(new MemberModel { Name = "LegendarySHT", Role = "Contributors", AvatarUrl = "https://hk-gh.mslmc.cn/https://avatars.githubusercontent.com/u/198100090?s=80&v=4", Desc = "优化了地图渲染功能" });
 
 
         Testers.Add(new MemberModel { Name = "GuHanDuRen", Role = "Alpha Tester", AvatarUrl = "https://q.qlogo.cn/headimg_dl?dst_uin=2778318425&spec=640&img_type=jpg", Desc = "最早期内部功能测试" });
-        Testers.Add(new MemberModel { Name = "MSLX Beta 群友们", Role = "Members", AvatarUrl = "https://p.qlogo.cn/gh/839645854/839645854/0", Desc = "感谢各位内测群的群友们！" });
+        Testers.Add(new MemberModel { Name = "Maio KC Beta 群友们", Role = "Members", AvatarUrl = "https://p.qlogo.cn/gh/839645854/839645854/0", Desc = "感谢各位内测群的群友们！" });
     }
 
     private async Task FetchUpdateLogs()

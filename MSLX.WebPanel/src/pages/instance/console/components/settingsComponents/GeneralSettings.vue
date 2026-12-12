@@ -1142,11 +1142,11 @@ onUnmounted(() => {
               v-model="javaType"
               class="w-full"
               :options="[
-                { label: 'MSLX 在线下载 (Java)', value: 'online' },
+                { label: 'Maio KC 在线下载 (Java)', value: 'online' },
                 { label: '使用本地版本 (Java)', value: 'local' },
                 { label: '自定义路径 (Java)', value: 'custom' },
                 { label: '环境变量 (Java)', value: 'env' },
-                { label: 'Docker MSLX 内置运行时 (使用容器推荐这个)', value: 'docker-java' },
+                { label: 'Docker Maio KC 内置运行时 (使用容器推荐这个)', value: 'docker-java' },
                 { label: 'Docker 自定义容器', value: 'docker-custom' },
                 { label: 'MCDReforged (MCDR - 本地原生)', value: 'mcdr' },
                 { label: 'MCDReforged (MCDR - Docker 内置 Java 容器)', value: 'mcdr-docker-java' },
@@ -1178,11 +1178,11 @@ onUnmounted(() => {
               <t-select
                 v-model="currentDockerJavaVersion"
                 :options="[
-                  { label: 'MSLX Docker镜像 [Java 8]', value: '8' },
-                  { label: 'MSLX Docker镜像 [Java 11]', value: '11' },
-                  { label: 'MSLX Docker镜像 [Java 17]', value: '17' },
-                  { label: 'MSLX Docker镜像 [Java 21]', value: '21' },
-                  { label: 'MSLX Docker镜像 [Java 25]', value: '25' },
+                  { label: 'Maio KC Docker镜像 [Java 8]', value: '8' },
+                  { label: 'Maio KC Docker镜像 [Java 11]', value: '11' },
+                  { label: 'Maio KC Docker镜像 [Java 17]', value: '17' },
+                  { label: 'Maio KC Docker镜像 [Java 21]', value: '21' },
+                  { label: 'Maio KC Docker镜像 [Java 25]', value: '25' },
                 ]"
                 placeholder="请选择轻量容器内 Java 运行时版本"
               />
@@ -1893,7 +1893,7 @@ onUnmounted(() => {
 
             <div class="mt-2">
               <t-tooltip
-                content="MSLX 向服务器发送 save-all 指令后，会等待指定的秒数，确保数据完全写入硬盘后再开始打包备份。"
+                content="Maio KC 向服务器发送 save-all 指令后，会等待指定的秒数，确保数据完全写入硬盘后再开始打包备份。"
               >
                 <span class="text-xs text-zinc-400 hover:text-zinc-500 cursor-help flex items-center gap-1 w-max">
                   <t-icon name="help-circle" /> 什么是延迟时间？
@@ -2056,7 +2056,7 @@ onUnmounted(() => {
           <div class="flex-1 pr-0 md:pr-8 mb-3 md:mb-0 min-w-[200px]">
             <div class="text-sm font-medium text-[var(--td-text-color-primary)] leading-snug">玩家监控</div>
             <div class="text-xs text-[var(--td-text-color-secondary)] mt-1 leading-relaxed">
-              开启此选项后，MSLX将自动为您监控在线的玩家列表<br />以及使用可视化黑白名单/管理员等功能
+              开启此选项后，Maio KC 将自动为您监控在线的玩家列表<br />以及使用可视化黑白名单/管理员等功能
             </div>
           </div>
           <div class="w-full md:w-[340px] shrink-0 flex md:justify-end items-center">

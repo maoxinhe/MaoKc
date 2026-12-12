@@ -26,7 +26,7 @@ public class UserListConfig : IDisposable
             CreateUser(new UserInfo
             {
                 Username = "mslx",
-                Name = "MSLX 用户",
+                Name = "Maio KC 用户",
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(defaultPassword),
                 Role = "admin",
                 ApiKey = StringServices.GenerateRandomString(32),
@@ -330,8 +330,8 @@ MSLX-Daemon 初始化成功 - 默认管理员凭据
             return new UserInfo
             {
                 Id = "system-admin",
-                Username = "MSLX Manager",
-                Name = "MSLX Manager",
+                Username = "Maio KC Manager",
+                Name = "Maio KC Manager",
                 Role = "admin",
                 Avatar = "https://www.mslmc.cn/logo.png",
                 Resources = new List<string>() 

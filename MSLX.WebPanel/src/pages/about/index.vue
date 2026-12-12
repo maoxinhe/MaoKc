@@ -85,7 +85,7 @@ const testers = [
     desc: '提供了宝贵的建议',
   },
   {
-    name: 'MSLX Beta 群友们',
+    name: 'Maio KC Beta 群友们',
     role: 'Members',
     avatar: 'https://p.qlogo.cn/gh/839645854/839645854/0',
     desc: '感谢各位内测群的群友们！',
@@ -216,7 +216,7 @@ onMounted(() => {
       <div class="flex flex-col gap-1 items-start">
         <h2 class="text-lg font-bold tracking-tight text-[var(--td-text-color-primary)] m-0">关于与更新日志</h2>
         <p class="text-sm text-[var(--td-text-color-secondary)] m-0">
-          了解 MSLX 的前世今生、幕后团队以及系统构建与更新信息
+          了解 Maio KC 的前世今生、幕后团队以及系统构建与更新信息
         </p>
       </div>
 
@@ -239,7 +239,7 @@ onMounted(() => {
                 class="w-1.5 h-6 bg-[var(--color-primary)] rounded-full shadow-[0_0_8px_var(--color-primary-light)] opacity-90"
               ></div>
               <div class="flex flex-col">
-                <h2 class="text-lg font-bold text-[var(--td-text-color-primary)] m-0 leading-none">关于 MSLX</h2>
+                <h2 class="text-lg font-bold text-[var(--td-text-color-primary)] m-0 leading-none">关于 Maio KC</h2>
                 <span class="text-xs text-[var(--td-text-color-secondary)] mt-1.5 font-medium"
                   >全新一代跨平台开服工具</span
                 >
@@ -251,7 +251,7 @@ onMounted(() => {
             class="bg-zinc-50/80 dark:bg-zinc-800/50 p-5 rounded-xl border border-[var(--td-component-border)] text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 shadow-sm transition-colors hover:bg-white dark:hover:bg-zinc-800"
           >
             <p class="mb-3">
-              <strong class="text-[var(--color-primary)] font-extrabold tracking-wide">MSLX</strong> 是由
+              <strong class="text-[var(--color-primary)] font-extrabold tracking-wide">Maio KC</strong> 是由
               <strong class="text-[var(--td-text-color-primary)] font-bold">MSL 原班团队 MSLTeam</strong>
               倾力打造的全新一代开服工具。 基于
               <span
@@ -262,7 +262,7 @@ onMounted(() => {
             </p>
             <p class="m-0">
               它传承了 MSL 经典的 UI 设计语言，旨在让操作零门槛——无论是老用户还是新伙伴，都能即刻上手，极速部署您的 MC
-              服务器。 MSLX 不仅 <strong class="text-[var(--color-primary)] font-bold">完美支持跨平台</strong> (Windows
+              服务器。 Maio KC 不仅 <strong class="text-[var(--color-primary)] font-bold">完美支持跨平台</strong> (Windows
               / macOS / Linux) 运行，相比前代，更引入了强大的
               <strong class="text-[var(--color-primary)] font-bold">远程访问</strong> 功能，让管理更自由。
             </p>
@@ -373,7 +373,7 @@ onMounted(() => {
               <div class="flex flex-col">
                 <h2 class="text-lg font-bold text-[var(--td-text-color-primary)] m-0 leading-none">特别赞助与鸣谢</h2>
                 <span class="text-xs text-[var(--td-text-color-secondary)] mt-1.5 font-medium"
-                  >感谢所有支持 MSLX 开源项目发展的赞助者</span
+                  >感谢所有支持 Maio KC 开源项目发展的赞助者</span
                 >
               </div>
             </div>
@@ -556,7 +556,7 @@ onMounted(() => {
               <div class="flex flex-col">
                 <h2 class="text-lg font-bold text-[var(--td-text-color-primary)] m-0 leading-none">更新日志</h2>
                 <span class="text-xs text-[var(--td-text-color-secondary)] mt-1.5 font-medium"
-                  >查看 MSLX 历史版本的所有改动记录</span
+                  >查看 Maio KC 历史版本的所有改动记录</span
                 >
               </div>
             </div>

@@ -467,7 +467,7 @@ const goToHome = () => {
                 name="path"
                 :help="
                   userStore.userInfo.systemInfo.docker
-                    ? '您的MSLX正在运行于Docker环境内，为保数据安全，仅支持使用默认数据路径'
+                    ? '您的 Maio KC 正在运行于 Docker 环境内，为保数据安全，仅支持使用默认数据路径'
                     : '选填，留空将使用默认路径'
                 "
               >
@@ -498,7 +498,7 @@ const goToHome = () => {
               <t-alert theme="info" title="基岩版服务端说明" class="!mb-6 !rounded-xl">
                 <template #message>
                   <div class="text-[12px] mt-1 text-zinc-600 dark:text-zinc-400">
-                    MSLX 将为您自动拉取官方 Bedrock Server，并根据您的系统架构提供对应的可用版本（当前系统:
+                    Maio KC 将为您自动拉取官方 Bedrock Server，并根据您的系统架构提供对应的可用版本（当前系统:
                     {{ osType }}）。
                   </div>
                 </template>

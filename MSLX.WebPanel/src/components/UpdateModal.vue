@@ -313,7 +313,7 @@ onUnmounted(() => {
     <div class="mb-6 min-h-[120px] flex flex-col justify-center">
       <div v-if="updateSuccess" class="flex flex-col items-center text-center py-2">
         <check-circle-icon size="48px" class="text-emerald-500 mb-4 drop-shadow-sm" />
-        <p class="text-base font-bold text-[var(--td-text-color-primary)] m-0 mb-1">MSLX守护进程端已成功更新</p>
+        <p class="text-base font-bold text-[var(--td-text-color-primary)] m-0 mb-1">Maio KC 守护进程端已成功更新</p>
         <p class="text-sm text-[var(--td-text-color-secondary)] m-0">请刷新页面以加载最新功能</p>
       </div>
 
@@ -354,7 +354,7 @@ onUnmounted(() => {
         <p class="text-base font-bold text-[var(--td-text-color-primary)] m-0 mb-2">请在服务端确认权限</p>
         <p class="text-sm text-[var(--td-text-color-secondary)] m-0 leading-relaxed">
           macOS 系统已弹出提示：<br />
-          <strong class="text-zinc-700 dark:text-zinc-300">“MSLX-Daemon 想要控制应用程序 终端.app”</strong> <br />
+          <strong class="text-zinc-700 dark:text-zinc-300">“Maio KC 守护进程 想要控制应用程序 终端.app”</strong> <br />
           请务必点击 <strong>【好/OK】</strong> 以继续更新。
         </p>
       </div>

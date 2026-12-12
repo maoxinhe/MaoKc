@@ -181,7 +181,7 @@ public partial class InstanceConsoleTab : UserControl
     {
         Dispatcher.UIThread.Post(() =>
         {
-            ConsoleTitleText.Text = $"MSLX 控制台 | #{name}";
+            ConsoleTitleText.Text = $"Maio KC 控制台 | #{name}";
         });
     }
 

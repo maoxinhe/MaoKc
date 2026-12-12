@@ -78,7 +78,7 @@ const handleOAuth = async () => {
 
 // --- 登录逻辑 ---
 const handleLogin = async (code: string) => {
-  loadingTip.value = '正在登录 MSLX...';
+  loadingTip.value = '正在登录 Maio KC...';
   try {
     const res: any = await request.post({
       url: '/api/auth/oauth/login',

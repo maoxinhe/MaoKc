@@ -62,7 +62,7 @@
 										<StackPanel Spacing="10" Margin="5,10,5,5">
 											<TextBlock Text="选择要使用的 Java 版本 (将自动下载):" Opacity="0.8" FontSize="12"/>
 											<ComboBox x:Name="ComboOnlineJava" HorizontalAlignment="Stretch" PlaceholderText="正在获取版本列表..."/>
-											<TextBlock Text="💡 此选项将由 MSLX守护进程端 自动管理 Java 环境，最稳定。" FontSize="11" Opacity="0.6"/>
+											<TextBlock Text="💡 此选项将由 Maio KC 守护进程端 自动管理 Java 环境，最稳定。" FontSize="11" Opacity="0.6"/>
 										</StackPanel>
 									</TabItem>
 

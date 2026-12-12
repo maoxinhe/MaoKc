@@ -17,7 +17,7 @@ const addCatchAllRoute = () => {
 };
 
 router.beforeEach(async (to, _from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} | MSLX 控制台` : 'MSLX 控制台';
+  document.title = to.meta.title ? `${to.meta.title} | Maio KC 控制台` : 'Maio KC 控制台';
   NProgress.start();
   const user = getUserStore();
   const permission = getPermissionStore();

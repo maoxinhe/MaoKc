@@ -420,7 +420,7 @@ onMounted(async () => {
           <div class="flex-1 md:pr-8">
             <div class="text-sm font-bold text-[var(--td-text-color-primary)]">导出为整合包</div>
             <div class="text-xs text-[var(--td-text-color-secondary)] mt-1.5 leading-relaxed">
-              将当前服务端及其配置打包为整合包，导出后可以直接导入其他 MSLX 面板中使用。您可以自行选择是否包含运行后生成的缓存或数据文件夹。
+              将当前服务端及其配置打包为整合包，导出后可以直接导入其他 Maio KC 面板中使用。您可以自行选择是否包含运行后生成的缓存或数据文件夹。
             </div>
           </div>
           <div class="flex items-center gap-4 shrink-0 w-full md:w-auto mt-2 md:mt-0">

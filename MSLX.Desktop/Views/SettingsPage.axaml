@@ -153,7 +153,7 @@
                                 <icons:MaterialIcon Kind="CloudSync" Classes="SettingIcon"/>
                                 <StackPanel Grid.Column="1" Margin="15,0">
                                     <TextBlock Text="软件更新" Classes="SettingTitle"/>
-                                    <TextBlock Text="检查并更新 MSLX 守护进程版本" Classes="SettingDesc"/>
+                                    <TextBlock Text="检查并更新 Maio KC 守护进程版本" Classes="SettingDesc"/>
                                 </StackPanel>
                                 <Button Grid.Column="2" Name="BtnCheckUpdate" Classes="Outlined" Click="OnCheckUpdateClick">
                                     <StackPanel Orientation="Horizontal" Spacing="5">

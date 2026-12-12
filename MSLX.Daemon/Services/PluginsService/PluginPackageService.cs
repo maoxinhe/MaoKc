@@ -73,7 +73,7 @@ public sealed class PluginPackageService(PluginManager manager, ILogger<PluginPa
 
     public async Task<PluginManifest> InstallAsync(string tempPath, UploadPluginRequest request, CancellationToken cancellationToken)
     {
-        var metadata = manager.GetPluginMetadata(tempPath, true) ?? throw new InvalidDataException("上传的文件不是有效的 MSLX 插件");
+        var metadata = manager.GetPluginMetadata(tempPath, true) ?? throw new InvalidDataException("上传的文件不是有效的 Maio KC 插件");
         ValidateCompatibility(metadata);
         if (request.ExpectedPluginId != null && !metadata.Id.Equals(request.ExpectedPluginId, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("上传的插件 ID 与预期不一致");

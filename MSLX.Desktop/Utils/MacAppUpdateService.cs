@@ -136,13 +136,13 @@ namespace MSLX.Desktop.Utils
                 DesktopAssembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;
 
             public string AssemblyDescription =>
-                DesktopAssembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? "MSLX Desktop";
+                DesktopAssembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? "Maio KC Desktop";
 
             public string AssemblyTitle =>
-                DesktopAssembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? "MSLX";
+                DesktopAssembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? "Maio KC";
 
             public string AssemblyProduct =>
-                DesktopAssembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? "MSLX";
+                DesktopAssembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? "Maio KC";
 
             public string AssemblyVersion =>
                 DesktopAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ??

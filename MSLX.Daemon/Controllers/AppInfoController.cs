@@ -93,7 +93,7 @@ public class AppInfoController : ControllerBase
 
             var statusData = new JObject
             {
-                ["clientName"] = "MSLX Daemon",
+                ["clientName"] = "Maio KC Daemon",
                 ["version"] = PlatFormServices.GetFormattedVersion(),
                 ["id"] = currentUserId,
                 ["user"] = displayName,
@@ -113,7 +113,7 @@ public class AppInfoController : ControllerBase
             var response = new ApiResponse<JObject>
             {
                 Code = 200,
-                Message = "MSLX Daemon 状态正常",
+                Message = "Maio KC Daemon 状态正常",
                 Data = statusData
             };
             return Ok(response);

@@ -886,7 +886,7 @@ watch([onlineGameVersion, () => formData.value.core], () => updateJavaSelectionB
               <t-alert v-if="javaType === 'docker'" theme="success" class="!mb-6 !rounded-xl">
                 <template #message>
                   <div class="text-sm leading-relaxed">
-                    当前已选择 <b>Docker 容器环境</b>。内置的 MSLX Docker 镜像已内置 Python 3 与 MCDReforged 环境，创建时将自动使用容器环境，无需在宿主机配置 Python。
+                    当前已选择 <b>Docker 容器环境</b>。内置的 Maio KC Docker 镜像已内置 Python 3 与 MCDReforged 环境，创建时将自动使用容器环境，无需在宿主机配置 Python。
                   </div>
                 </template>
               </t-alert>
@@ -979,7 +979,7 @@ watch([onlineGameVersion, () => formData.value.core], () => updateJavaSelectionB
                             {{ formData.core }}
                           </div>
                           <div class="text-[11px] text-[var(--td-text-color-secondary)] truncate mt-0.5">
-                            MSLX 将在稍后帮您自动下载此文件，并部署到 server/ 子目录...
+                            Maio KC 将在稍后帮您自动下载此文件，并部署到 server/ 子目录...
                           </div>
                         </div>
                         <t-button
@@ -1224,7 +1224,7 @@ watch([onlineGameVersion, () => formData.value.core], () => updateJavaSelectionB
                     >
                       <div class="mb-4">
                         <t-radio-group v-model="dockerImageType" size="small" variant="outline">
-                          <t-radio-button value="preset">MSLX 官方运行时镜像</t-radio-button>
+                          <t-radio-button value="preset">Maio KC 官方运行时镜像</t-radio-button>
                           <t-radio-button value="custom">自定义公网镜像</t-radio-button>
                         </t-radio-group>
                       </div>

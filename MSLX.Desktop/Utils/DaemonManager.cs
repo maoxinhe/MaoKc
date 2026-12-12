@@ -142,7 +142,7 @@ namespace MSLX.Desktop.Utils
                         .Queue();
                 }
 
-                return (false, $"请检查MSLX守护进程端连接地址是否有效！" + ex.Message);
+                return (false, $"请检查 Maio KC 守护进程端连接地址是否有效！" + ex.Message);
             }
         }
 

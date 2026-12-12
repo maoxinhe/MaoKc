@@ -128,7 +128,7 @@ const finishLogin = () => {
 
   NotificationPlugin.success({
     content: `欢迎回来！${userStore.userInfo.name}`,
-    title: 'MSLX 控制台',
+    title: 'Maio KC 控制台',
     closeBtn: true,
   });
 
@@ -314,11 +314,11 @@ onMounted(() => {
 
         <div class="guide-item">
           <div class="guide-title"><t-icon name="refresh" /> 方式二：初始化默认账户</div>
-          <p class="guide-desc">若无法联系其他管理员，请先停止MSLX，然后在软件数据文件夹删除以下文件：</p>
+          <p class="guide-desc">若无法联系其他管理员，请先停止 Maio KC，然后在软件数据文件夹删除以下文件：</p>
           <div class="code-block">DaemonData/Configs/UserList.json</div>
           <p>
             <t-alert style="margin-top: 10px"
-              >操作提示：删除该文件后，请<strong>重启MSLX</strong>。系统将自动重新创建包含默认账号密码信息的文件在软件数据目录。</t-alert
+              >操作提示：删除该文件后，请<strong>重启 Maio KC</strong>。系统将自动重新创建包含默认账号密码信息的文件在软件数据目录。</t-alert
             >
           </p>
         </div>

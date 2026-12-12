@@ -10,13 +10,13 @@
 
 	<NativeMenu.Menu>
 		<NativeMenu>
-			<NativeMenuItem Header="关于 MSLX" Click="NativeMenuAbout_Click" />
+			<NativeMenuItem Header="关于 Maio KC" Click="NativeMenuAbout_Click" />
 			<NativeMenuItemSeparator />
-			<NativeMenuItem Header="隐藏 MSLX" Gesture="Meta+H" Click="NativeMenuHide_Click" />
+			<NativeMenuItem Header="隐藏 Maio KC" Gesture="Meta+H" Click="NativeMenuHide_Click" />
 			<NativeMenuItem Header="隐藏其他" Gesture="Meta+Alt+H" Click="NativeMenuHideOthers_Click" />
 			<NativeMenuItem Header="显示全部" Click="NativeMenuShowAll_Click" />
 			<NativeMenuItemSeparator />
-			<NativeMenuItem Header="退出 MSLX" Gesture="Meta+Q" Click="NativeMenuExit_Click" />
+			<NativeMenuItem Header="退出 Maio KC" Gesture="Meta+Q" Click="NativeMenuExit_Click" />
 		</NativeMenu>
 	</NativeMenu.Menu>
 
@@ -33,11 +33,11 @@
 		<TrayIcons>
 			<TrayIcon Icon="avares://MSLX-Desktop/Assets/icon.ico"
 					  IsVisible="False"
-					  ToolTipText="MSLX">
+					  ToolTipText="Maio KC">
 				<TrayIcon.Menu>
 					<NativeMenu>
-						<NativeMenuItem Header="打开 MSLX" Click="TrayOpen_Click" />
-						<NativeMenuItem Header="退出 MSLX" Click="TrayExit_Click" />
+						<NativeMenuItem Header="打开 Maio KC" Click="TrayOpen_Click" />
+						<NativeMenuItem Header="退出 Maio KC" Click="TrayExit_Click" />
 					</NativeMenu>
 				</TrayIcon.Menu>
 			</TrayIcon>

@@ -61,7 +61,7 @@ namespace MSLX.Daemon.Controllers.NodesControllers
                 return $"{error}：{request.MasterUrl}，" + (ex switch
                 {
                     OperationCanceledException => "连接超时，请检查网络及端口",
-                    Newtonsoft.Json.JsonException => "响应不是有效的 MSLX 接口数据，请检查地址、端口及反向代理配置",
+                    Newtonsoft.Json.JsonException => "响应不是有效的 Maio KC 接口数据，请检查地址、端口及反向代理配置",
                     _ => "请检查子节点能否访问此地址、端口及 HTTP/HTTPS 配置；localhost 指向子节点自身"
                 });
             }

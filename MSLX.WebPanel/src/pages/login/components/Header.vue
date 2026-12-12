@@ -2,7 +2,7 @@
   <header class="login-header">
     <span class="logo">
       <img src="@/assets/logo.png" :class="`${prefix}-side-nav-logo-img`" alt="logo" />
-      <span> MSLX 管理中心 </span>
+      <span> Maio KC 管理中心 </span>
     </span>
     <div class="operations-container">
       <t-button theme="default" shape="square" variant="text" @click="navToGitHub">

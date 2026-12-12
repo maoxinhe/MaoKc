@@ -357,7 +357,7 @@ const handleAvatarClick = () => {
           <t-form-item label="API Key">
             <template #help>
               <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                >用于 MSLX 桌面版或第三方工具连接的凭证，请妥善保管。API文档请点击上方蓝色图标前往查看。</span
+                >用于 Maio KC 桌面版或第三方工具连接的凭证，请妥善保管。API文档请点击上方蓝色图标前往查看。</span
               >
             </template>
             <t-input
@@ -383,7 +383,7 @@ const handleAvatarClick = () => {
                     theme="primary"
                     size="small"
                     class="hover:!bg-[var(--color-primary)]/10 hover:!text-[var(--color-primary)] !h-auto !w-auto !p-1.5 !rounded-md"
-                    title="MSLX 守护进程 API文档"
+                    title="Maio KC 守护进程 API文档"
                     @click="changeUrl('https://apidoc-mslx.mslmc.cn')"
                   >
                     <document-location-icon />

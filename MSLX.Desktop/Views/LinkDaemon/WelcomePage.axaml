@@ -47,7 +47,7 @@
 							</Transitions>
 						</Image.Transitions>
 					</Image>
-					<TextBlock Text="欢迎使用 MSLX !" FontSize="32" FontWeight="Bold"
+					<TextBlock Text="欢迎使用 Maio KC !" FontSize="32" FontWeight="Bold"
                                HorizontalAlignment="Center" Margin="0,15,0,0"/>
 					
 					<TextBlock Text="全新一代开服工具，极速部署您的 MC 服务器" FontSize="16" Opacity="0.7" HorizontalAlignment="Center" Margin="0,8,0,15"/>

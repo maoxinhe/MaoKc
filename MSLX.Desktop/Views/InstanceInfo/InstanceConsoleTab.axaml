@@ -35,7 +35,7 @@
               <Ellipse Width="10" Height="10" Fill="#27c93f"/>
             </StackPanel>
             <TextBlock x:Name="ConsoleTitleText"
-                       Text="MSLX 交互终端"
+                       Text="Maio KC 交互终端"
                        FontSize="12"
                        FontWeight="Medium"
                        FontFamily="Cascadia Code, Consolas, Maple Mono, Menlo, monospace"

@@ -18,7 +18,7 @@
 											   Grid.Row="1"
 											   Classes="MSLXMarkdownStyle"
 											   MarkdownStyleName="None"
-											   Markdown="# 🎉 欢迎使用 MSLX 开服器软件!" >
+											   Markdown="# 🎉 欢迎使用 Maio KC 开服器软件!" >
 					<markdown:MarkdownScrollViewer.Styles>
 						<Style Selector="ctxt|CTextBlock.Heading1">
 							<Setter Property="Foreground" Value="{DynamicResource SukiText}"/>

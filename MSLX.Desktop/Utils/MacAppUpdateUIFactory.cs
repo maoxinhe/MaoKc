@@ -32,7 +32,7 @@ internal sealed class MacAppUpdateUIFactory : IUIFactory
         List<AppCastItem> updates,
         ISignatureVerifier? signatureVerifier,
         string currentVersion = "",
-        string appName = "MSLX",
+        string appName = "Maio KC",
         bool isUpdateAlreadyDownloaded = false)
     {
         var window = new UpdateAvailableWindow(updates, currentVersion, appName, isUpdateAlreadyDownloaded, _icon);
@@ -57,7 +57,7 @@ internal sealed class MacAppUpdateUIFactory : IUIFactory
     public IDownloadProgress CreateProgressWindow(string downloadTitle, string actionButtonTitleAfterDownload)
     {
         return new DownloadProgressWindow(
-            "正在下载 MSLX 更新",
+            "正在下载 Maio KC 更新",
             "安装并重新启动",
             _icon);
     }
@@ -74,7 +74,7 @@ internal sealed class MacAppUpdateUIFactory : IUIFactory
 
     public void ShowVersionIsUpToDate()
     {
-        ShowToast(NotificationType.Success, "已是最新版本", "当前 MSLX 已经是最新版本。");
+        ShowToast(NotificationType.Success, "已是最新版本", "当前 Maio KC 已经是最新版本。");
     }
 
     public void ShowVersionIsSkippedByUserRequest()
@@ -96,7 +96,7 @@ internal sealed class MacAppUpdateUIFactory : IUIFactory
             DialogService.ToastManager.CreateToast()
                 .OfType(NotificationType.Information)
                 .WithTitle("发现新版本")
-                .WithContent("有新的 MSLX 版本可用，点击查看更新内容。")
+                .WithContent("有新的 Maio KC 版本可用，点击查看更新内容。")
                 .WithActionButton("查看更新", _ => clickHandler(), true)
                 .Dismiss().After(TimeSpan.FromSeconds(12))
                 .Queue();

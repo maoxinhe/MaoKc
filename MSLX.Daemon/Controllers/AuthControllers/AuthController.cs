@@ -90,7 +90,7 @@ public class AuthController : ControllerBase
             string.IsNullOrWhiteSpace(webToken))
         {
             return Content(
-                "<!doctype html><meta charset=\"utf-8\"><title>登录链接已失效</title><p>登录链接已失效，请从 MSLX Desktop 重新打开控制台。</p>",
+                "<!doctype html><meta charset=\"utf-8\"><title>登录链接已失效</title><p>登录链接已失效，请从 Maio KC Desktop 重新打开控制台。</p>",
                 "text/html; charset=utf-8");
         }
 
@@ -101,7 +101,7 @@ public class AuthController : ControllerBase
         string html = $"""
             <!doctype html>
             <html lang="zh-CN">
-            <head><meta charset="utf-8"><title>正在打开 MSLX 控制台</title></head>
+            <head><meta charset="utf-8"><title>正在打开 Maio KC 控制台</title></head>
             <body>
             <p>正在完成登录，请稍候...</p>
             <script>
@@ -221,7 +221,7 @@ public class AuthController : ControllerBase
                 user = new UserInfo
                 {
                     Id = "system-admin",
-                    Username = "MSLX Manager",
+                    Username = "Maio KC Manager",
                     Role = "admin",
                     TokenVersion = 1
                 };
@@ -274,7 +274,7 @@ public class AuthController : ControllerBase
                 user = new UserInfo
                 {
                     Id = "system-admin",
-                    Username = "MSLX Manager",
+                    Username = "Maio KC Manager",
                     Role = "admin",
                     TokenVersion = 1
                 };

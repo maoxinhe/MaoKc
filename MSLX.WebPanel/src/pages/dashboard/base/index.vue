@@ -63,7 +63,7 @@ const browserWarning = computed(() => {
   return {
     title: '浏览器内核版本过低',
     message:
-      '检测到您当前的浏览器不支持部分现代 Web 技术。为了保证 MSLX 面板的正常显示与完整功能，强烈建议您升级浏览器。',
+      '检测到您当前的浏览器不支持部分现代 Web 技术。为了保证 Maio KC 面板的正常显示与完整功能，强烈建议您升级浏览器。',
     btnText: '获取新版 Chrome',
     url: 'https://www.google.cn/chrome/',
   };

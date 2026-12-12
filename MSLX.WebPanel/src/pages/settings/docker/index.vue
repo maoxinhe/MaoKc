@@ -61,12 +61,12 @@ const unavailableTip = computed(() => {
     case 'sockNotMounted':
       return {
         title: '容器内未挂载 Docker 通信管道',
-        desc: 'MSLX 运行在容器中，需要挂载 /var/run/docker.sock:/var/run/docker.sock 后重启容器。详见文档：https://mslx.mslmc.cn/docs/install/docker/',
+        desc: 'Maio KC 运行在容器中，需要挂载 /var/run/docker.sock:/var/run/docker.sock 后重启容器。详见文档：https://mslx.mslmc.cn/docs/install/docker/',
       };
     case 'permissionDenied':
       return {
         title: '无权访问 Docker 守护进程',
-        desc: '请将 MSLX 的运行用户加入 docker 用户组，或以具备权限的身份运行守护进程。',
+        desc: '请将 Maio KC 的运行用户加入 docker 用户组，或以具备权限的身份运行守护进程。',
       };
     case 'daemonUnreachable':
       return {
@@ -335,7 +335,7 @@ onMounted(async () => {
           <span class="text-xs text-[var(--td-text-color-secondary)] font-mono"
             >系统类型 {{ status?.osType || '-' }}</span
           >
-          <t-tag v-if="status?.inContainer" theme="primary" variant="light" size="small">MSLX 运行于容器内</t-tag>
+          <t-tag v-if="status?.inContainer" theme="primary" variant="light" size="small">Maio KC 运行于容器内</t-tag>
         </div>
       </template>
 
@@ -366,10 +366,10 @@ onMounted(async () => {
       <div class="flex flex-col gap-1">
         <h3 class="text-base font-bold m-0 flex items-center gap-2">
           <layers-icon class="text-[var(--td-text-color-secondary)]" />
-          MSLX 内置运行时
+          Maio KC 内置运行时
         </h3>
         <p class="text-xs text-[var(--td-text-color-secondary)] m-0">
-          实例选择「MSLX Docker 镜像」时使用的运行时。
+          实例选择「Maio KC Docker 镜像」时使用的运行时。
         </p>
       </div>
 

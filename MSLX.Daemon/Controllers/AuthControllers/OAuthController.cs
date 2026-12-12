@@ -42,7 +42,7 @@ public class OAuthController : ControllerBase
                 return BadRequest(new ApiResponse<object>
                 {
                     Code = 400,
-                    Message = "尚未配置MSL OAuth 2.0，请先前往MSLX设置中进行配置。",
+                    Message = "尚未配置MSL OAuth 2.0，请先前往 Maio KC 设置中进行配置。",
                 });
             }
             var oauthUrl = $"https://user.mslmc.net/oauth/authorize?response_type=code&client_id={clientId}&redirect_uri={Uri.EscapeDataString(callback)}&state={state}";
@@ -109,7 +109,7 @@ public class OAuthController : ControllerBase
             var user = IConfigBase.UserList.GetUserByOpenId(uid.ToString());
             if(user == null)
             {
-                throw new Exception("此MSL账户未绑定任何此MSLX实例的任何账户");
+                throw new Exception("此 MSL 账户未绑定任何此 Maio KC 实例的任何账户");
             }
 
             if (!isLocalIp) _cache.Remove(countKey);
@@ -259,7 +259,7 @@ public class OAuthController : ControllerBase
         var clientId = IConfigBase.Config.ReadConfig()["oAuthMSLClientID"]?.ToString();
         if (string.IsNullOrEmpty(clientId) || clientId.Length != 27)
         {
-            throw new Exception("尚未配置MSL OAuth 2.0，请先前往MSLX设置中进行配置。");
+            throw new Exception("尚未配置MSL OAuth 2.0，请先前往 Maio KC 设置中进行配置。");
         }
         HttpService.HttpResponse res = await MSLUser.PostAsync("/oauth/exchangeAccessToken", HttpService.PostContentType.Json, new
         {

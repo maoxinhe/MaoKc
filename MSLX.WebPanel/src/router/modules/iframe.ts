@@ -22,7 +22,7 @@ export default [
         meta: {
           frameSrc: 'https://mslx.mslmc.cn',
           frameBlank: true,
-          title: 'MSLX 文档',
+          title: 'Maio KC 文档',
           icon: 'book',
           roleCode: ['admin', 'user']
         },

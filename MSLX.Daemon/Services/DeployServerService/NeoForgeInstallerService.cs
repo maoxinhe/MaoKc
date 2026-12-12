@@ -65,7 +65,7 @@ public class NeoForgeInstallerService
                     break;
             }
 
-            ReportLog($"使用镜像源 {InstallMirrorsName} 进行安装。若需要切换镜像源，请在下一次安装前前往MSLX设置进行修改哦！");
+            ReportLog($"使用镜像源 {InstallMirrorsName} 进行安装。若需要切换镜像源，请在下一次安装前前往 Maio KC 设置进行修改哦！");
             await Task.Delay(3000); // 给3秒用户阅读信息
 
             // ———— 正式安装流程 ————

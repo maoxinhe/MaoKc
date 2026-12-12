@@ -674,7 +674,7 @@ onUnmounted(async () => {
           :class="hubStore.connectionNotice ? 'text-[var(--td-warning-color)]' : 'text-[var(--td-text-color-secondary)]'"
           :title="hubStore.connectionNotice || undefined">
           <template v-if="hubStore.connectionNotice">{{ hubStore.connectionNotice }}</template>
-          <template v-else>MSLX 控制台 | #{{ serverId }}<template v-if="nodeName"> · {{ nodeName }}</template></template>
+          <template v-else>Maio KC 控制台 | #{{ serverId }}<template v-if="nodeName"> · {{ nodeName }}</template></template>
         </div>
       </div>
 

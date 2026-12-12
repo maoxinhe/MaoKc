@@ -132,7 +132,7 @@ const handleConfirm = async () => {
           node: form.nodeId.toString(),
           name: form.name,
           type: form.type,
-          note: 'Create By MSLX',
+          note: 'Create By Maio KC',
           extra: '',
           local_ip: form.local_ip,
           local_port: form.local_port,

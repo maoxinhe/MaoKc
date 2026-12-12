@@ -161,7 +161,7 @@ const handleAvatarClick = () => {
           <span
             class="text-[17px] font-bold truncate max-[1012px]:hidden text-[var(--td-text-color-primary)] tracking-tight leading-none mt-0.5"
           >
-            MSLX 管理中心
+            Maio KC 管理中心
           </span>
         </span>
 

@@ -377,7 +377,7 @@ cleanupPluginPage(() => { if (updateState.timer) clearInterval(updateState.timer
                   <template #icon><rocket-filled-icon /></template>
                   新版本 v{{ availableUpdates[item.id].versionName }}
                   <span v-if="requiresHigherSdk(availableUpdates[item.id].minSdkVersion)" class="ml-1 opacity-80">
-                    (需 MSLX >= {{ availableUpdates[item.id].minSdkVersion }})
+                    (需 Maio KC >= {{ availableUpdates[item.id].minSdkVersion }})
                   </span>
                 </t-tag>
               </t-tooltip>

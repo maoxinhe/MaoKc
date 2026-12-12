@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="MSLX.Daemon/icon.ico" width="128" alt="MSLX Logo">
+  <img src="MSLX.Daemon/icon.ico" width="128" alt="Maio KC Logo">
 
-  <h1>Minecraft Server Launcher X (MSLX)</h1>
+  <h1>Maio KC</h1>
 
   <p>
     <a href="https://github.com/MSLTeam/MSLX/releases"><img src="https://img.shields.io/github/v/release/MSLTeam/MSLX" alt="Release"></a>
@@ -18,7 +18,7 @@
 
 ## 📖 项目简介
 
-MSLX 是由 MSLTeam 开发的跨平台服务端管理工具。项目基于前后端分离架构（Vue + ASP.NET Core 10.0）构建。
+Maio KC 是由 MSLTeam 开发的跨平台服务端管理工具。项目基于前后端分离架构（Vue + ASP.NET Core 10.0）构建。
 
 它提供了一个简洁直观的 Web 远程管理界面，不仅能快速部署和管理各类 Minecraft 服务器，也支持托管任意通用的控制台程序。
 
@@ -43,7 +43,7 @@ MSLX 是由 MSLTeam 开发的跨平台服务端管理工具。项目基于前后
 ## 📚 文档与资源
 
 * **官方网站：** [mslx.mslmc.cn](https://mslx.mslmc.cn)
-* **视频演示：** [【B站】MSLX 功能介绍及使用教程](https://www.bilibili.com/video/BV13NkWBxEwg/)
+* **视频演示：** [【B站】Maio KC 功能介绍及使用教程](https://www.bilibili.com/video/BV13NkWBxEwg/)
 
 ## Star History
 

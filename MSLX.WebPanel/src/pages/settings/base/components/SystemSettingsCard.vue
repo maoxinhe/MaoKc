@@ -195,7 +195,7 @@ onMounted(() => {
           <t-form-item label="自动打开控制台">
             <template #help>
               <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                >MSLX 守护进程启动成功后，是否自动登录网页端控制台。</span
+                >Maio KC 守护进程启动成功后，是否自动登录网页端控制台。</span
               >
             </template>
             <t-switch v-model="sysData.openWebConsoleOnLaunch" />
@@ -376,7 +376,7 @@ onMounted(() => {
                 >设置内置守护进程的监听端口，修改后需重启 App 生效。</span
               >
               <span v-else class="text-[11px] font-medium text-amber-500/80 dark:text-amber-500/70 mt-1 inline-block"
-                >设置 MSLX 守护进程的监听地址。(需要重启守护进程生效，若不明白这是干什么的请一定不要修改！)</span
+                >设置 Maio KC 守护进程的监听地址。(需要重启守护进程生效，若不明白这是干什么的请一定不要修改！)</span
               >
             </template>
             <div

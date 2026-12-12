@@ -13,14 +13,14 @@
             
             <suki:GlassCard>
                 <StackPanel Spacing="15">
-                    <TextBlock Text="关于 MSLX" FontSize="24" FontWeight="Bold"/>
+                    <TextBlock Text="关于 Maio KC" FontSize="24" FontWeight="Bold"/>
                     <Border Background="{DynamicResource SukiBackground}" 
                             CornerRadius="8" Padding="15" 
                             BorderBrush="{DynamicResource SukiPrimaryColor}" 
                             BorderThickness="4,0,0,0">
                         <StackPanel Spacing="10">
                             <TextBlock TextWrapping="Wrap" LineHeight="24">
-                                <Run FontWeight="Bold" Foreground="{DynamicResource SukiPrimaryColor}">MSLX</Run>
+                                <Run FontWeight="Bold" Foreground="{DynamicResource SukiPrimaryColor}">Maio KC</Run>
                                 <Run>是由</Run>
                                 <Run FontWeight="Bold">MSL 原班团队 MSLTeam</Run>
                                 <Run>倾力打造的全新一代开服工具。基于</Run>
@@ -29,7 +29,7 @@
                             </TextBlock>
                             <TextBlock TextWrapping="Wrap" LineHeight="24">
                                 它传承了 MSL 经典的 UI 设计语言，旨在让操作零门槛。
-                                MSLX 不仅 <Run FontWeight="Bold">完美支持跨平台</Run> (Windows / macOS / Linux)，
+                                Maio KC 不仅 <Run FontWeight="Bold">完美支持跨平台</Run> (Windows / macOS / Linux)，
                                 相比前代，更引入了强大的 <Run FontWeight="Bold">远程访问</Run> 功能。
                             </TextBlock>
                         </StackPanel>

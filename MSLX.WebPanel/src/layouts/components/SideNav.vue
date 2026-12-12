@@ -22,7 +22,7 @@
               v-if="!collapsed"
               class="text-[17px] font-bold truncate text-[var(--td-text-color-primary)] tracking-tight transition-opacity duration-300 leading-none mt-0.5"
             >
-              MSLX 管理中心
+              Maio KC 管理中心
             </span>
           </div>
         </template>
@@ -31,7 +31,7 @@
 
         <template #operations>
           <div class="flex items-center justify-center h-12 text-[11px] font-mono font-medium text-[var(--td-text-color-secondary)] tracking-wider">
-            {{ !collapsed ? 'MSLX-WEBPANEL ' : '' }}v{{ pkg.version }}
+            {{ !collapsed ? 'MAIO KC ' : '' }}v{{ pkg.version }}
           </div>
         </template>
       </t-menu>

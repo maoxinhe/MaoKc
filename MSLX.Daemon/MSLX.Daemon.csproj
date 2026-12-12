@@ -15,8 +15,8 @@
 		<TargetPanelVersion>$(PanelBaseVersion)</TargetPanelVersion>
 		<Copyright>Copyright © 2021 - 2026 MSLTeam</Copyright>
 		<AssemblyName>MSLX-Daemon</AssemblyName>
-		<AssemblyTitle>MSLX.Daemon</AssemblyTitle>
-		<AssemblyDescription>MSLX Daemon</AssemblyDescription>
+		<AssemblyTitle>Maio KC Daemon</AssemblyTitle>
+		<AssemblyDescription>Maio KC Daemon</AssemblyDescription>
 		<AssemblyCompany>MSLTeam</AssemblyCompany>
 		<AssemblyCopyright>Copyright © 2021 - 2026 MSLTeam</AssemblyCopyright>
 		<AssemblyTrademark>MSLTeam</AssemblyTrademark>

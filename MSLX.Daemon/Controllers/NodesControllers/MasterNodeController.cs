@@ -146,7 +146,7 @@ namespace MSLX.Daemon.Controllers.NodesControllers
                     (string.IsNullOrWhiteSpace(reason) ? "请检查子节点地址、端口及反向代理配置" : reason);
             }
             if (body?["code"]?.Type != JTokenType.Integer || !int.TryParse(body["code"]!.ToString(), out var code))
-                return $"{stage}失败：未收到有效的 MSLX 接口响应，请检查地址、端口及反向代理配置";
+                return $"{stage}失败：未收到有效的 Maio KC 接口响应，请检查地址、端口及反向代理配置";
             if (code != 200)
                 return $"{stage}失败：" + (body["message"]?.Type == JTokenType.String
                     ? body["message"]!.Value<string>() : $"子节点返回错误码 {code}");
@@ -192,7 +192,7 @@ namespace MSLX.Daemon.Controllers.NodesControllers
                     return BadRequest(new ApiResponse<object> { Code = 400, Message = protocolError });
                 var version = (protocolBody!["data"] as JObject)?["protocolVersion"];
                 if (version?.Type != JTokenType.Integer || !int.TryParse(version.ToString(), out var protocolVersion))
-                    return BadRequest(new ApiResponse<object> { Code = 400, Message = "子节点响应缺少有效的协议号，请检查地址、端口及反向代理配置；若确认连接的是 MSLX，请升级子节点" });
+                    return BadRequest(new ApiResponse<object> { Code = 400, Message = "子节点响应缺少有效的协议号，请检查地址、端口及反向代理配置；若确认连接的是 Maio KC，请升级子节点" });
                 if (protocolVersion != JwtUtils.NodeProtocolVersion)
                     return BadRequest(new ApiResponse<object> { Code = 400, Message = $"子节点协议不兼容（主节点：{JwtUtils.NodeProtocolVersion}，子节点：{protocolVersion}），请将主、子节点一起升级" });
                 // 本地保存失败后尝试恢复节点关系

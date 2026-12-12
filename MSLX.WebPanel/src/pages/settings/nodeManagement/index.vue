@@ -684,7 +684,7 @@ onUnmounted(async () => {
               <span class="text-[var(--td-text-color-primary)]">{{ activeNodeStatus.systemInfo?.netVersion }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-[var(--td-text-color-secondary)]">MSLX Daemon 版本</span>
+              <span class="text-[var(--td-text-color-secondary)]">Maio KC Daemon 版本</span>
               <span class="font-mono text-[var(--td-text-color-primary)]">{{ activeNodeStatus.version }}</span>
             </div>
             <div class="flex justify-between">

@@ -1,5 +1,5 @@
 name: Bug提交
-description: 向我们报告一个Bug以帮助我们改进MSLX
+description: 向我们报告一个Bug以帮助我们改进 Maio KC
 title: "[Bug]: "
 labels: ["bug"]
 type: bug
@@ -14,7 +14,7 @@ body:
       label: 检查
       description: 警告:在进一步操作之前，请检查下列选项。如果您忽视此模板或者没有提供关键信息，您的 Issue 将直接被关闭
       options:
-        - label: 我确认我使用的是 [最新版本](https://mslx.mslmc.cn/docs/install/start/) 的MSLX.
+        - label: 我确认我使用的是 [最新版本](https://mslx.mslmc.cn/docs/install/start/) 的 Maio KC.
           required: true
         - label: 我确认我已经安装了[.NET Core 10.0](https://mslx.mslmc.cn/docs/install/start/).
           required: true
@@ -41,7 +41,7 @@ body:
     id: os_type
     attributes:
       label: 操作系统类型
-      description: MSLX 运行在哪种系统上？
+      description: Maio KC 运行在哪种系统上？
       options:
         - Windows
         - Linux

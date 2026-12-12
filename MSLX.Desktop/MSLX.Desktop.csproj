@@ -13,8 +13,8 @@
 		<FileVersion>$(DesktopBaseVersion)</FileVersion>
 		<AssemblyVersion>$(DesktopBaseVersion)</AssemblyVersion>
 		<AssemblyName>MSLX-Desktop</AssemblyName>
-		<AssemblyTitle>MSLX.Desktop</AssemblyTitle>
-		<AssemblyDescription>MSLX Desktop</AssemblyDescription>
+		<AssemblyTitle>Maio KC Desktop</AssemblyTitle>
+		<AssemblyDescription>Maio KC Desktop</AssemblyDescription>
 		<AssemblyCompany>MSLTeam</AssemblyCompany>
 		<AssemblyCopyright>Copyright © 2021 - 2026 MSLTeam</AssemblyCopyright>
 		<AssemblyTrademark>MSLTeam</AssemblyTrademark>

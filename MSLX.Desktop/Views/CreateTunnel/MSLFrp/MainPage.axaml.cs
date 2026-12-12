@@ -391,7 +391,7 @@ public partial class MainPage : UserControl
                     ["remote_port"] = ((int)(CreateRemotePortBox.Value ?? 0)).ToString(),
                     ["id"] = _vm.SelectedNode.Id.ToString(),
                     ["type"] = type,
-                    ["remarks"] = $"Create By MSLX {Assembly.GetExecutingAssembly().GetName().Version}",
+                    ["remarks"] = $"Create By Maio KC {Assembly.GetExecutingAssembly().GetName().Version}",
                     ["protocol"] = protocol,
                     ["use_kcp"] = protocol == "kcp"
                 }

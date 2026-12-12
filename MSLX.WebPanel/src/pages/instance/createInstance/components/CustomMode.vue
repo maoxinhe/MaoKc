@@ -157,7 +157,7 @@ const goToHome = () => {
           name="path"
           :help="
             userStore.userInfo.systemInfo.docker
-              ? '您的MSLX正在运行于Docker环境内，为保数据安全，仅支持使用默认数据路径'
+              ? '您的 Maio KC 正在运行于 Docker 环境内，为保数据安全，仅支持使用默认数据路径'
               : '选填，留空将使用默认路径'
           "
         >
@@ -192,7 +192,7 @@ const goToHome = () => {
         >
           <div class="mb-4">
             <t-radio-group v-model="dockerImageType" size="small" variant="outline">
-              <t-radio-button value="preset">使用 MSLX 官方运行时环境</t-radio-button>
+              <t-radio-button value="preset">使用 Maio KC 官方运行时环境</t-radio-button>
               <t-radio-button value="custom">自定义镜像</t-radio-button>
             </t-radio-group>
           </div>

@@ -756,7 +756,7 @@ onMounted(() => {
             <div class="text-sm">
               <p class="text-[var(--td-text-color-primary)] font-bold mb-1">自启动策略说明</p>
               <p class="text-[var(--td-text-color-secondary)] leading-relaxed m-0">
-                勾选的隧道或选中的标签将在 MSLX 守护进程启动时自动加载并运行。支持将整个标签设置为自启动，新添加该标签的隧道也将自动生效。
+                勾选的隧道或选中的标签将在 Maio KC 守护进程启动时自动加载并运行。支持将整个标签设置为自启动，新添加该标签的隧道也将自动生效。
               </p>
             </div>
           </div>

@@ -3,7 +3,7 @@
                  xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
                  xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
                  x:Class="MSLX.Desktop.Views.NetSparkle.UpdateAvailableWindow"
-                 Title="MSLX 更新"
+                 Title="Maio KC 更新"
                  Width="680"
                  Height="560"
                  MinWidth="560"

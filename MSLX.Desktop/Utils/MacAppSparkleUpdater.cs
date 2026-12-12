@@ -144,7 +144,7 @@ internal sealed class MacAppSparkleUpdater : SparkleUpdater
         startInfo.ArgumentList.Add("-e");
         startInfo.ArgumentList.Add("end try");
         startInfo.ArgumentList.Add("-e");
-        startInfo.ArgumentList.Add("display alert \"MSLX 更新失败\" message \"无法自动安装更新，已保留当前版本。请重新打开 MSLX 后重试。\"");
+        startInfo.ArgumentList.Add("display alert \"Maio KC 更新失败\" message \"无法自动安装更新，已保留当前版本。请重新打开 Maio KC 后重试。\"");
         startInfo.ArgumentList.Add("-e");
         startInfo.ArgumentList.Add("end try");
         startInfo.ArgumentList.Add("-e");
@@ -324,7 +324,7 @@ internal sealed class MacAppSparkleUpdater : SparkleUpdater
         script.AppendLine("  /bin/sleep 1");
         script.AppendLine("  COUNTER=$((COUNTER + 1))");
         script.AppendLine("  if [ \"$COUNTER\" -ge 120 ]; then");
-        script.AppendLine("    fail \"等待旧版 MSLX 退出超时。\"");
+        script.AppendLine("    fail \"等待旧版 Maio KC 退出超时。\"");
         script.AppendLine("  fi");
         script.AppendLine("done");
         script.AppendLine("/bin/mkdir -p \"$MOUNT_DIR\" || fail \"无法创建 DMG 挂载目录。\"");
