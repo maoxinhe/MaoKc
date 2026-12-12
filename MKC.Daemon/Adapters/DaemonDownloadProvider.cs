@@ -1,0 +1,18 @@
+using MKC.SDK.Interfaces;
+using MKC.Daemon.Utils;
+
+namespace MKC.Daemon.Adapters;
+
+public class DaemonDownloadProvider : IDownloadService
+{
+    private readonly ParallelDownloader _downloader = new ParallelDownloader();
+
+    public Task<(bool Success, string ErrorMessage)> DownloadFileAsync(
+        string url, 
+        string savePath, 
+        Action<double, string>? onProgress = null, 
+        int progressIntervalMs = 1000)
+    {
+        return _downloader.DownloadFileAsync(url, savePath, onProgress, progressIntervalMs);
+    }
+}
