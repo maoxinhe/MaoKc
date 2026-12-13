@@ -9,7 +9,7 @@ import {
 export async function getAIServiceUsage(token: string) {
   return await request.get<AIServiceUsageModel>({
     url: `/api/tools/ai/usage`,
-    baseURL: CLOUD_BASE.user,
+    baseURL: CLOUD_BASE.ai,
     headers: { Authorization: `Bearer ${token}` }
   });
 }
@@ -17,7 +17,7 @@ export async function getAIServiceUsage(token: string) {
 export async function getAIServiceModelsList(token: string) {
   return await request.get<AIAnalysisModelsListModel>({
     url: `/api/tools/ai/models`,
-    baseURL: CLOUD_BASE.user,
+    baseURL: CLOUD_BASE.ai,
     headers: { Authorization: `Bearer ${token}` },
   });
 }
@@ -28,7 +28,7 @@ export async function postAIAnalysis(token:string,mods:string,plugins:string,cor
   if (plugins === '') plugins = null;
   return await request.post<AIAnalysisResultModel>({
     url: `/api/tools/ai/analysis`,
-    baseURL: CLOUD_BASE.user,
+    baseURL: CLOUD_BASE.ai,
     headers: { Authorization: `Bearer ${token}` },
     data: { mods, plugins, core, logs, model,usemd:true },
     timeout: 300 * 1000,
