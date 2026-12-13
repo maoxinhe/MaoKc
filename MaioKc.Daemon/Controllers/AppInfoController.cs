@@ -155,7 +155,6 @@ public class AppInfoController : ControllerBase
 
             var inContainer = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
 
-            // 本地部署不联网检查远端版本，恒视为已是最新版本。
             string environment;
             if (inContainer != null && inContainer.Equals("true", StringComparison.OrdinalIgnoreCase))
             {
@@ -170,14 +169,34 @@ public class AppInfoController : ControllerBase
                 environment = "native";
             }
 
+            // 拉取云端自更新清单，比对本地与远端版本
+            var daemonManifest = await GetDaemonManifestAsync();
+            string latestVersion = localVerObj.ToString();
+            bool needUpdate = false;
+            string? releaseLog = null;
+            string? publishedAt = null;
+
+            if (daemonManifest != null)
+            {
+                var remoteVersion = daemonManifest["version"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(remoteVersion))
+                {
+                    latestVersion = remoteVersion;
+                    needUpdate = IsNewerVersion(remoteVersion, localVerObj);
+                    releaseLog = daemonManifest["releaseNotes"]?.ToString();
+                    publishedAt = daemonManifest["publishedAt"]?.ToString();
+                }
+            }
+
             var responseData = new
             {
-                needUpdate = false,
+                needUpdate,
                 currentVersion = localVerObj.ToString(),
-                latestVersion = localVerObj.ToString(),
-                status = "managed",
+                latestVersion,
+                status = daemonManifest != null ? "online" : "offline",
                 environment,
-                log = (string?)null,
+                log = releaseLog,
+                publishedAt,
             };
 
             return Ok(new ApiResponse<object>()
@@ -208,6 +227,50 @@ public class AppInfoController : ControllerBase
         );
     }
 
+    // 云端自更新源基址：环境变量优先，缺省回退自有 VPS
+    private const string DefaultUpdateBase = "https://app.liminalily.com";
+
+    private static string GetUpdateBase() =>
+        Environment.GetEnvironmentVariable("MAIOKC_UPDATE_BASE")?.TrimEnd('/') ?? DefaultUpdateBase;
+
+    // 当前运行平台键，与 manifest.json 中 artifacts 段的键对齐
+    private static string CurrentPlatformKey()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            return RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "windows-arm64" : "windows-x64";
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            return RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "osx-arm64" : "osx-x64";
+        return RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "linux-arm64" : "linux-x64";
+    }
+
+    // 拉取云端 manifest.json 的 daemon 段；失败返回 null（不阻塞面板运行）
+    private async Task<JObject?> GetDaemonManifestAsync()
+    {
+        try
+        {
+            var manifestUrl = $"{GetUpdateBase()}/releases/manifest.json";
+            var resp = await GeneralApi.GetAsync(manifestUrl, timeout: TimeSpan.FromSeconds(10));
+            if (!resp.IsSuccessStatusCode || string.IsNullOrWhiteSpace(resp.Content))
+                return null;
+            var root = JObject.Parse(resp.Content);
+            return root["daemon"] as JObject;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // 远端版本是否高于本地版本
+    private static bool IsNewerVersion(string? remote, Version local)
+    {
+        if (string.IsNullOrWhiteSpace(remote))
+            return false;
+        if (!Version.TryParse(remote.Trim(), out var remoteVer))
+            return false;
+        return NormalizeVersion(remoteVer).CompareTo(NormalizeVersion(local)) > 0;
+    }
+
     [HttpGet("api/update/download")]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> GetUpdateDownloadLinkAsync()
@@ -223,7 +286,18 @@ public class AppInfoController : ControllerBase
                 });
             }
 
-            // 本地部署不提供在线更新包下载。
+            // 从云端清单取当前平台工件下载直链与校验值
+            var daemonManifest = await GetDaemonManifestAsync();
+            var platform = CurrentPlatformKey();
+            string fileUrl = "";
+            string sha256 = "";
+
+            if (daemonManifest?["artifacts"]?[platform] is JObject artifact)
+            {
+                fileUrl = artifact["url"]?.ToString() ?? "";
+                sha256 = artifact["sha256"]?.ToString() ?? "";
+            }
+
             return Ok(new ApiResponse<object>()
             {
                 Code = 200,
@@ -231,7 +305,9 @@ public class AppInfoController : ControllerBase
                 Data = new
                 {
                     web = "",
-                    file = ""
+                    file = fileUrl,
+                    sha256,
+                    platform
                 }
             });
         }

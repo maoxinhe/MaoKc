@@ -8,7 +8,8 @@ namespace MaioKc.Daemon.Utils;
     // MSLAPI3
     public class MSLApi
     {
-    public static string ApiUrl { get; set; } = "https://api.mslmc.cn/v4";
+    public static string ApiUrl { get; set; } = "https://app.liminalily.com/proxy/v4";
+    // 资源下载直链回源上游镜像域；仅用于拼接 vanilla 等镜像路径，查询流量走云端代理。
     public static string DownloadDomain { get; set; } = "file.mslmc.cn";
 
     public static void SetDownloadDomainFromPublicUrl(string? publicUrl)
@@ -29,21 +30,10 @@ namespace MaioKc.Daemon.Utils;
         }
     }
 
-    public static async Task RefreshDownloadDomainAsync()
+    public static Task RefreshDownloadDomainAsync()
     {
-        try
-        {
-            var (success, data, _) = await GetDataAsync("/");
-            if (success && data is JToken jsonData)
-            {
-                var publicSource = jsonData["apiInfo"]?["downloadSources"]?["public"]?.ToString();
-                SetDownloadDomainFromPublicUrl(publicSource);
-            }
-        }
-        catch
-        {
-            // 忽略刷新失败，保持现有的 DownloadDomain 避免阻塞后续操作
-        }
+        // 自有部署：下载域固定为默认镜像域，不再联网向上游注册拉取覆盖。
+        return Task.CompletedTask;
     }
 
     public static async Task<(bool Success, object? Data, string? Msg)> GetDataAsync(string path, string dataKey = "data", Dictionary<string, string>? queryParameters = null)

@@ -2,6 +2,7 @@
 import { ref, onMounted, watch } from 'vue';
 import { Loading as TLoading, Icon as TIcon } from 'tdesign-vue-next';
 import { request } from '@/utils/request';
+import { CLOUD_BASE } from '@/api/mslapi/cloud';
 import { MdPreview, type Themes } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
 import { useDark } from '@vueuse/core';
@@ -22,7 +23,7 @@ async function fetchAnnouncement() {
 
   try {
     const res = await request.get({
-      url: 'https://api.mslmc.cn/v4/software/notice?query=mkcNoticeMd',
+      url: `${CLOUD_BASE.v4}/software/notice?query=mkcNoticeMd`,
     });
 
     if (res) {

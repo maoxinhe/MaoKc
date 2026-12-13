@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using MaioKc.SDK.IServices;
 using MaioKc.SDK.Models.Resources;
+using MaioKc.Daemon.Utils;
 
 namespace MaioKc.Daemon.Services.ResourceServices
 {
@@ -55,7 +56,7 @@ namespace MaioKc.Daemon.Services.ResourceServices
 
             try
             {
-                var response = await _httpClient.GetStringAsync("https://api.mslmc.cn/v4/software/cf_token");
+                var response = await _httpClient.GetStringAsync($"{MSLApi.ApiUrl}/software/cf_token");
                 using var doc = JsonDocument.Parse(response);
                 var root = doc.RootElement;
                 if (root.TryGetProperty("data", out var dataElement) && dataElement.ValueKind == JsonValueKind.String)

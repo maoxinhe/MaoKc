@@ -559,47 +559,8 @@ lifetime.ApplicationStopping.Register(() =>
 app.Services.GetService<IFrpProcessService>();
 app.Services.GetService<IInstanceLifecycleService>();
 
-logger.LogInformation("正在检查 MSLAPI V3 主服务连通性...");
-try
-{
-    var (success, data, msg) = await MSLApi.GetDataAsync("/");
-
-    if (success && data is Newtonsoft.Json.Linq.JToken jsonData)
-    {
-        var uid = jsonData["userInfo"]?["uid"]?.ToString();
-        var regtime = jsonData["userInfo"]?["regTime"]?.ToString();
-        var publicSource = jsonData["apiInfo"]?["downloadSources"]?["public"]?.ToString();
-        MSLApi.SetDownloadDomainFromPublicUrl(publicSource);
-
-        logger.LogInformation($"MSLAPI V3 主服务连接成功！当前设备 UID: {uid}，注册时间: {regtime}，下载源域名: {MSLApi.DownloadDomain}");
-    }
-    else
-    {
-        logger.LogWarning($"MSLAPI V3 主服务连接异常 ({msg})，尝试切换至备用 API...");
-
-        // 切换备用地址
-        MSLApi.ApiUrl = "https://api.mslmc.net/v4";
-
-        var (backupSuccess, backupData, backupMsg) = await MSLApi.GetDataAsync("/");
-        if (backupSuccess)
-        {
-            if (backupData is Newtonsoft.Json.Linq.JToken backupJsonData)
-            {
-                var publicSource = backupJsonData["apiInfo"]?["downloadSources"]?["public"]?.ToString();
-                MSLApi.SetDownloadDomainFromPublicUrl(publicSource);
-            }
-            logger.LogInformation($"已成功切换并连接到备用 API服务！当前下载源域名: {MSLApi.DownloadDomain}");
-        }
-        else
-        {
-            logger.LogWarning($"备用 API 同样无法连接 ({backupMsg})，按现有配置继续运行。");
-        }
-    }
-}
-catch (Exception ex)
-{
-    logger.LogError($"API 检测阶段发生未捕获的异常: {ex.Message}。进程将继续运行。");
-}
+// 自有部署：不再向上游注册设备、不获取上游账号 UID；本地直接启动，下载域保持默认。
+logger.LogInformation("自有部署模式：跳过上游设备注册，按本地配置运行。");
 
 
 app.Lifetime.ApplicationStarted.Register(() =>

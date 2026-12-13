@@ -1,4 +1,5 @@
 import { request } from '@/utils/request';
+import { CLOUD_BASE } from '@/api/mslapi/cloud';
 import {
   AIAnalysisModelsListModel,
   AIAnalysisResultModel,
@@ -8,7 +9,7 @@ import {
 export async function getAIServiceUsage(token: string) {
   return await request.get<AIServiceUsageModel>({
     url: `/api/tools/ai/usage`,
-    baseURL: 'https://user.mslmc.net',
+    baseURL: CLOUD_BASE.user,
     headers: { Authorization: `Bearer ${token}` }
   });
 }
@@ -16,7 +17,7 @@ export async function getAIServiceUsage(token: string) {
 export async function getAIServiceModelsList(token: string) {
   return await request.get<AIAnalysisModelsListModel>({
     url: `/api/tools/ai/models`,
-    baseURL: 'https://user.mslmc.net',
+    baseURL: CLOUD_BASE.user,
     headers: { Authorization: `Bearer ${token}` },
   });
 }
@@ -27,7 +28,7 @@ export async function postAIAnalysis(token:string,mods:string,plugins:string,cor
   if (plugins === '') plugins = null;
   return await request.post<AIAnalysisResultModel>({
     url: `/api/tools/ai/analysis`,
-    baseURL: 'https://user.mslmc.net',
+    baseURL: CLOUD_BASE.user,
     headers: { Authorization: `Bearer ${token}` },
     data: { mods, plugins, core, logs, model,usemd:true },
     timeout: 300 * 1000,
