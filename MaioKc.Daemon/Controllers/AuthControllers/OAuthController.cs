@@ -261,11 +261,9 @@ public class OAuthController : ControllerBase
         {
             throw new Exception("尚未配置账号快捷登录，请先前往 猫慧云 设置中进行配置。");
         }
-        HttpService.HttpResponse res = await MSLUser.PostAsync("/oauth/exchangeAccessToken", HttpService.PostContentType.Json, new
+        HttpService.HttpResponse res = await MSLUser.PostAsync("/oauth/exchangeLauncher", HttpService.PostContentType.Json, new
         {
             code,
-            client_id = IConfigBase.Config.ReadConfig()["oAuthMSLClientID"]?.ToString(),
-            client_secret = IConfigBase.Config.ReadConfig()["oAuthMSLClientSecret"]?.ToString(),
         });
         if (res.IsSuccessStatusCode)
         {

@@ -42,7 +42,6 @@ const sysData = reactive<SettingsModel>({
   allowExternalAccess: false,
   isEmbeddedDaemon: false,
   oAuthMSLClientID: '',
-  oAuthMSLClientSecret: '',
   downloadThreadCount: 5,
   enableCdnProxy: false,
   cdnProxyIpHeader: 'X-Forwarded-For',
@@ -304,24 +303,13 @@ onMounted(() => {
             </div>
 
             <t-form-item label="Client ID">
-              <t-input v-model="sysData.oAuthMSLClientID" placeholder="请输入 Client ID" class="!w-full sm:!w-96">
-                <template #prefix-icon><server-icon class="opacity-60 text-zinc-400" /></template>
-              </t-input>
-            </t-form-item>
-
-            <t-form-item label="Client Secret">
               <template #help>
                 <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                  >配置后即可使用您的账号一键登录控制台。</span
+                  >应用密钥由用户中心服务端保管，面板无需填写 Client Secret。</span
                 >
               </template>
-              <t-input
-                v-model="sysData.oAuthMSLClientSecret"
-                type="password"
-                placeholder="请输入 Client Secret"
-                class="!w-full sm:!w-96"
-              >
-                <template #prefix-icon><control-platform-icon class="opacity-60 text-zinc-400" /></template>
+              <t-input v-model="sysData.oAuthMSLClientID" placeholder="请输入已登记应用的 Client ID" class="!w-full sm:!w-96">
+                <template #prefix-icon><server-icon class="opacity-60 text-zinc-400" /></template>
               </t-input>
             </t-form-item>
 

@@ -16,7 +16,6 @@ export interface SettingsModel {
   allowExternalAccess: boolean;
   isEmbeddedDaemon: boolean;
   oAuthMSLClientID: string;
-  oAuthMSLClientSecret: string;
   downloadThreadCount: number;
   enableCdnProxy?: boolean;
   cdnProxyIpHeader?: string;

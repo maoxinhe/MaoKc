@@ -44,11 +44,8 @@ public class UpdateSettingsRequest
     /// </summary>
     public bool AllowExternalAccess { get; set; }
 
-    [RegularExpression(@"^$|^.{27}$", ErrorMessage = "MSL OAuth Client ID 格式错误")]
+    [RegularExpression(@"^$|^[A-Za-z0-9_\-]{8,64}$", ErrorMessage = "OAuth Client ID 格式错误")]
     public string OAuthMSLClientID { get; set; } = "";
-
-    [RegularExpression(@"^$|^.{112}$", ErrorMessage = "MSL OAuth Client Secret 格式错误")]
-    public string OAuthMSLClientSecret { get; set; } = "";
 
     [Required(ErrorMessage = "下载线程数量 (downloadThreadCount) 不能为空")]
     [Range(1, 8, ErrorMessage = "下载线程数量 (downloadThreadCount) 必须在 1-8 之间")]
