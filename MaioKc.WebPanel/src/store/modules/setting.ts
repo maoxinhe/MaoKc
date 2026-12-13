@@ -78,6 +78,11 @@ export const useSettingStore = defineStore('setting', {
         this.changeMode('auto');
       }
     },
+    /** 界面字体：cheese=猫慧云原字体，nailao=恋爱温柔奶烙体 */
+    changeFontFamily(fontFamily: string) {
+      const family = fontFamily === 'cheese' ? "'MaioKcCheese'" : "'MaioKcNaiLao'";
+      document.documentElement.style.setProperty('--app-font-family', family);
+    },
     changeBrandTheme(brandTheme: string) {
       applyBrandThemeStyle(brandTheme, this.displayMode, (color) => this.addColor(color));
     },
@@ -146,6 +151,9 @@ export const useSettingStore = defineStore('setting', {
         }
         if (key === 'brandTheme') {
           this.changeBrandTheme(payload[key]);
+        }
+        if (key === 'fontFamily') {
+          this.changeFontFamily(payload[key]);
         }
       }
     },

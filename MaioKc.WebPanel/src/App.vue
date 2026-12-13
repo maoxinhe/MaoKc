@@ -25,6 +25,7 @@ onMounted(() => {
     store.applyDefaultTheme(webpanelStore.settings);
   }
   store.changeMode(store.mode as 'dark' | 'light' | 'auto');
+  store.changeFontFamily(store.fontFamily || 'nailao');
 });
 
 onUnmounted(() => {

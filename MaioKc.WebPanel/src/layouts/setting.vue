@@ -94,6 +94,16 @@ const onExpandMutexChange = (val: boolean) => {
   settingStore.updateConfig({ expandMutex: val });
 };
 
+const FONT_OPTIONS = [
+  { value: 'nailao', label: '温柔奶烙体（默认）', desc: '圆润手写风，面板默认字体', family: "'MaioKcNaiLao'" },
+  { value: 'cheese', label: '猫慧云原字体', desc: '清晰稳重的旧版字体', family: "'MaioKcCheese'" },
+];
+
+const onFontFamilyChange = (val: string) => {
+  formData.value.fontFamily = val;
+  settingStore.updateConfig({ fontFamily: val });
+};
+
 const changeColor = (hex: string) => {
   settingStore.setThemeCustomized(true);
   formData.value.brandTheme = hex;
@@ -193,6 +203,39 @@ const handleCloseDrawer = () => {
               <span class="text-[11px] text-zinc-400 mt-0.5">启用毛玻璃卡片与自定义壁纸</span>
             </div>
             <t-switch v-model="formData.enableCustomTheme" size="large" @change="onCustomThemeChange" />
+          </div>
+        </section>
+
+        <!-- 界面字体 -->
+        <section>
+          <div class="text-[13px] font-bold text-[var(--td-text-color-secondary)] mb-4 tracking-widest uppercase">
+            界面字体
+          </div>
+          <div class="grid grid-cols-1 gap-3">
+            <div
+              v-for="item in FONT_OPTIONS"
+              :key="item.value"
+              class="drawer-card relative flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-colors"
+              :class="formData.fontFamily === item.value ? 'border-[var(--color-primary)]' : ''"
+              @click="onFontFamilyChange(item.value)"
+            >
+              <div class="flex flex-col min-w-0">
+                <span class="text-[14px] font-bold text-[var(--td-text-color-primary)]">{{ item.label }}</span>
+                <span class="text-[11px] text-zinc-400 mt-0.5">{{ item.desc }}</span>
+                <span
+                  class="mt-2 text-[13px] text-[var(--td-text-color-placeholder)] truncate"
+                  :style="{ fontFamily: item.family }"
+                >
+                  猫慧云 管理中心 Aa 123
+                </span>
+              </div>
+              <t-icon
+                v-if="formData.fontFamily === item.value"
+                name="check-circle-filled"
+                size="20px"
+                class="text-[var(--color-primary)] shrink-0 ml-3"
+              />
+            </div>
           </div>
         </section>
 

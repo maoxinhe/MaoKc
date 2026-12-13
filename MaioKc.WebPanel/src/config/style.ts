@@ -13,4 +13,5 @@ export default {
   brandTheme: 'default',
   enableCustomTheme: false,
   expandMutex: true,
+  fontFamily: 'nailao',
 };
