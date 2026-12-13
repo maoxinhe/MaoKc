@@ -4,11 +4,11 @@
   <h1>MaioKc</h1>
 
   <p>
-    <a href="https://github.com/MSLTeam/MSLX/releases"><img src="https://img.shields.io/github/v/release/MSLTeam/MSLX" alt="Release"></a>
-    <a href="https://github.com/MSLTeam/MSLX/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MSLTeam/MSLX" alt="License"></a>
-    <a href="https://github.com/MSLTeam/MSLX/releases"><img src="https://img.shields.io/github/downloads/MSLTeam/MSLX/total" alt="Downloads"></a>
-    <a href="https://github.com/MSLTeam/MSLX/issues"><img src="https://img.shields.io/github/issues/MSLTeam/MSLX" alt="Issues"></a>
-    <a href="https://github.com/MSLTeam/MSLX/stargazers"><img src="https://img.shields.io/github/stars/MSLTeam/MSLX" alt="Stars"></a>
+    <a href="https://github.com/maoxinhe/MaoKc/releases"><img src="https://img.shields.io/github/v/release/maoxinhe/MaoKc" alt="Release"></a>
+    <a href="https://github.com/maoxinhe/MaoKc/blob/main/LICENSE"><img src="https://img.shields.io/github/license/maoxinhe/MaoKc" alt="License"></a>
+    <a href="https://github.com/maoxinhe/MaoKc/releases"><img src="https://img.shields.io/github/downloads/maoxinhe/MaoKc/total" alt="Downloads"></a>
+    <a href="https://github.com/maoxinhe/MaoKc/issues"><img src="https://img.shields.io/github/issues/maoxinhe/MaoKc" alt="Issues"></a>
+    <a href="https://github.com/maoxinhe/MaoKc/stargazers"><img src="https://img.shields.io/github/stars/maoxinhe/MaoKc" alt="Stars"></a>
   </p>
 
   <p><b>跨平台、轻量级的多功能服务端进程管理面板</b></p>
@@ -18,7 +18,7 @@
 
 ## 📖 项目简介
 
-猫慧云 是由 MSLTeam 开发的跨平台服务端管理工具。项目基于前后端分离架构（Vue + ASP.NET Core 10.0）构建。
+猫慧云（MaioKc）是一款跨平台服务端管理工具。项目基于前后端分离架构（Vue + ASP.NET Core 10.0）构建。
 
 它提供了一个简洁直观的 Web 远程管理界面，不仅能快速部署和管理各类 Minecraft 服务器，也支持托管任意通用的控制台程序。
 
@@ -47,10 +47,10 @@
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=MSLTeam%2FMSLX&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=maoxinhe%2FMaoKc&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=MSLTeam/MSLX&type=date&theme=dark&legend=top-left&sealed_token=m85x0dx5oBJL2h5e8hzbka67NNWSQsO2b2kyXGxUPz6QQTSlN9Z3v5wQaxWvMpd42Uvfn51Ee7BZzGMPq0FFl-b4Zcpbb6wIxFg0VMz2UrwWwP-baix5hQ" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=MSLTeam/MSLX&type=date&legend=top-left&sealed_token=m85x0dx5oBJL2h5e8hzbka67NNWSQsO2b2kyXGxUPz6QQTSlN9Z3v5wQaxWvMpd42Uvfn51Ee7BZzGMPq0FFl-b4Zcpbb6wIxFg0VMz2UrwWwP-baix5hQ" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=MSLTeam/MSLX&type=date&legend=top-left&sealed_token=m85x0dx5oBJL2h5e8hzbka67NNWSQsO2b2kyXGxUPz6QQTSlN9Z3v5wQaxWvMpd42Uvfn51Ee7BZzGMPq0FFl-b4Zcpbb6wIxFg0VMz2UrwWwP-baix5hQ" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=maoxinhe/MaoKc&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=maoxinhe/MaoKc&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=maoxinhe/MaoKc&type=date&legend=top-left" />
  </picture>
 </a>

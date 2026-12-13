@@ -5,6 +5,7 @@ namespace MaioKc.SDK;
 
 public static class PluginExtensions
 {
+    /// <summary>获取当前插件的独立配置读写入口，配置与插件 Id 绑定，互不影响。</summary>
     public static Interfaces.IPluginConfigBridge Config(this IPlugin plugin)
     {
         return MaioKc.Config.GetPluginConfig(plugin.Id);
