@@ -217,7 +217,7 @@ public class AppInfoController : ControllerBase
     }
 
     // 辅助方法：版本归一化
-    private Version NormalizeVersion(Version v)
+    private static Version NormalizeVersion(Version v)
     {
         return new Version(
             v.Major < 0 ? 0 : v.Major,
