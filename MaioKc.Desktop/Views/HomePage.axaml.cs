@@ -285,40 +285,9 @@ public partial class HomePage : UserControl
         SideMenuHelper.Current?.NavigateTo<InstanceListPage>();
     }
 
-    private async void OpenPanelBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void OpenPanelBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        try
-        {
-            var response = await DaemonAPIService.PostApiAsync(
-                "/api/auth/browser-launch",
-                null,
-                HttpService.PostContentType.Json,
-                null);
-
-            if (!response.IsSuccess || string.IsNullOrWhiteSpace(response.Content))
-            {
-                throw new InvalidOperationException("无法创建浏览器登录令牌。");
-            }
-
-            var result = JObject.Parse(response.Content);
-            if (result["code"]?.Value<int>() != 200)
-            {
-                throw new InvalidOperationException(result["message"]?.ToString() ?? "无法创建浏览器登录令牌。");
-            }
-
-            string? launchToken = result["data"]?["token"]?.Value<string>();
-            if (string.IsNullOrWhiteSpace(launchToken))
-            {
-                throw new InvalidOperationException("Daemon 返回的浏览器登录令牌为空。");
-            }
-
-            string address = ConfigStore.DaemonAddress.TrimEnd('/');
-            string launchUrl = $"{address}/api/auth/browser-launch?token={Uri.EscapeDataString(launchToken)}";
-            Process.Start(new ProcessStartInfo(launchUrl) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"打开控制台失败: {ex.Message}");
-        }
+        // 内嵌到桌面程序内的网页面板，不再弹出系统浏览器
+        SideMenuHelper.Current?.NavigateTo<WebPanelPage>();
     }
 }

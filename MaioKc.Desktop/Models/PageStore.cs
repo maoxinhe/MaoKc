@@ -38,6 +38,14 @@ namespace MaioKc.Desktop.Models
                 PageContent = new InstanceListPage(),
             },
             new() {
+                Header = "网页面板",
+                Icon = new MaterialIcon()
+                {
+                    Kind = MaterialIconKind.Web,
+                },
+                PageContent = new WebPanelPage(),
+            },
+            new() {
                 Header = "设置",
                 Icon = new MaterialIcon()
                 {
