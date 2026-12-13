@@ -22,6 +22,10 @@
 		<AssemblyTrademark>猫慧云</AssemblyTrademark>
 		<AssemblyCulture>zh-CN</AssemblyCulture>
 		<NeutralLanguage>zh-CN</NeutralLanguage>
+		<!-- 单机低并发面板：工作站 GC + 后台 GC，降低常驻堆内存占用 -->
+		<ServerGarbageCollection>false</ServerGarbageCollection>
+		<ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+		<TieredCompilation>true</TieredCompilation>
 	</PropertyGroup>
 
 	<ItemGroup>

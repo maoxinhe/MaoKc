@@ -15,8 +15,8 @@ public class SystemMonitorWorker : BackgroundService
     private readonly ILogger<SystemMonitorWorker> _logger;
     private readonly NodeRemovalRetries _removalRetries = new();
 
-    // 推送间隔：2秒
-    private const int UpdateIntervalMs = 2000;
+    // 推送间隔：5秒（无订阅者时本轮直接跳过，不采集）
+    private const int UpdateIntervalMs = 5000;
     
     private static readonly HttpClient _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool?> _masterConnStatus = new();
@@ -44,6 +44,36 @@ public class SystemMonitorWorker : BackgroundService
             {
                 try
                 {
+                    bool isSlaveMode = bool.Parse(IConfigBase.Config.ReadConfigKey("IsSlaveMode")?.ToString() ?? "false");
+                    bool hasClients = SystemMonitorHub.ConnectionCount > 0;
+
+                    // 待移除节点的清理重试与是否有客户端订阅无关，始终执行。
+                    var pendingNodes = IConfigBase.NodeList.GetAllNodes().Where(n => n.PendingRemoval).ToList();
+                    _removalRetries.Retain(pendingNodes.Select(n => n.NodeId));
+                    await Task.WhenAll(pendingNodes.Where(n => _removalRetries.IsDue(n.NodeId, DateTimeOffset.UtcNow)).Select(async node =>
+                    {
+                        try
+                        {
+                            using var req = new HttpRequestMessage(HttpMethod.Post, $"{node.NodeUrl.TrimEnd('/')}/api/node/remove-link");
+                            req.Content = System.Net.Http.Json.JsonContent.Create(new { node.NodeId, node.CommsKey, MasterUrl = node.MasterUrl });
+                            using var response = await _httpClient.SendAsync(req, stoppingToken);
+                            if (response.IsSuccessStatusCode)
+                            {
+                                IConfigBase.NodeList.RemovePendingNode(node.NodeId, node.CommsKey);
+                                return;
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested) { }
+                        if (_removalRetries.Failed(node.NodeId, DateTimeOffset.UtcNow) == 1)
+                            _logger.LogWarning("子节点清理暂未完成，将逐步降低重试频率: {NodeId}", node.NodeId);
+                    }));
+
+                    // 既无前端订阅、又非子节点上报：跳过本轮采集与广播，避免空转。
+                    if (!hasClients && !isSlaveMode)
+                    {
+                        continue;
+                    }
+
                     var (cpu, totalMem, usedMem) = await _monitor.GetStatusAsync();
 
                     var payload = new NodeStatsPayload
@@ -54,8 +84,6 @@ public class SystemMonitorWorker : BackgroundService
                         memUsed = usedMem,
                         memUsage = totalMem > 0 ? Math.Round((usedMem / totalMem) * 100, 1) : 0
                     };
-
-                    bool isSlaveMode = bool.Parse(IConfigBase.Config.ReadConfigKey("IsSlaveMode")?.ToString() ?? "false");
 
                     if (isSlaveMode)
                     {
@@ -83,40 +111,24 @@ public class SystemMonitorWorker : BackgroundService
                             }
                         }));
                     }
-                    var pendingNodes = IConfigBase.NodeList.GetAllNodes().Where(n => n.PendingRemoval).ToList();
-                    _removalRetries.Retain(pendingNodes.Select(n => n.NodeId));
-                    await Task.WhenAll(pendingNodes.Where(n => _removalRetries.IsDue(n.NodeId, DateTimeOffset.UtcNow)).Select(async node =>
+
+                    // 有前端订阅时才广播系统状态；主节点合并子节点状态。
+                    if (hasClients)
                     {
-                        try
+                        // 过滤掉超过 10 秒未上报的子节点数据
+                        var activeSlaves = NodeStatsManager.SlaveStats
+                            .Where(kv => (DateTime.Now - kv.Value.LastUpdated).TotalSeconds < 10)
+                            .ToDictionary(kv => kv.Key, kv => kv.Value.Stats);
+
+                        var broadcastPayload = new
                         {
-                            using var req = new HttpRequestMessage(HttpMethod.Post, $"{node.NodeUrl.TrimEnd('/')}/api/node/remove-link");
-                            req.Content = System.Net.Http.Json.JsonContent.Create(new { node.NodeId, node.CommsKey, MasterUrl = node.MasterUrl });
-                            using var response = await _httpClient.SendAsync(req, stoppingToken);
-                            if (response.IsSuccessStatusCode)
-                            {
-                                IConfigBase.NodeList.RemovePendingNode(node.NodeId, node.CommsKey);
-                                return;
-                            }
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested) { }
-                        if (_removalRetries.Failed(node.NodeId, DateTimeOffset.UtcNow) == 1)
-                            _logger.LogWarning("子节点清理暂未完成，将逐步降低重试频率: {NodeId}", node.NodeId);
-                    }));
+                            local = payload,
+                            slaves = activeSlaves
+                        };
 
-                    // 过滤掉超过 10 秒未上报的子节点数据
-                    var activeSlaves = NodeStatsManager.SlaveStats
-                        .Where(kv => (DateTime.Now - kv.Value.LastUpdated).TotalSeconds < 10)
-                        .ToDictionary(kv => kv.Key, kv => kv.Value.Stats);
-
-                    // 无论主从，都可以本地广播系统状态。如果是主节点，合并子节点状态广播。
-                    var broadcastPayload = new
-                    {
-                        local = payload,
-                        slaves = activeSlaves
-                    };
-
-                    await _hubContext.Clients.Group(SystemMonitorHub.GroupName)
-                        .SendAsync("ReceiveSystemStats", broadcastPayload, stoppingToken);
+                        await _hubContext.Clients.Group(SystemMonitorHub.GroupName)
+                            .SendAsync("ReceiveSystemStats", broadcastPayload, stoppingToken);
+                    }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
