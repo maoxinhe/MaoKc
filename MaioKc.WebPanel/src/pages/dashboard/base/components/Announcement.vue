@@ -22,8 +22,8 @@ async function fetchAnnouncement() {
 
   // 公告以云端发布目录为准，云端不可达时回落到面板内置的同名文件（运维可直接替换）
   const sources = [`${CLOUD_BASE.release}/announcement.md`, `/announcement.md?t=${Date.now()}`];
-  // 云端尚未更新的上游占位公告不采用
-  const staleMarkdown = /喵科大\s*LC/;
+  // 云端尚未更新的上游占位公告不采用（匹配旧版团队标识、上游域名与赞助外链）
+  const staleMarkdown = /MSLX|MSLTeam|mslmc\.cn|xiaoyululu|afdian|爱发电/i;
 
   notice.value = '';
   for (const url of sources) {
