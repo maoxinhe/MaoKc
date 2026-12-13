@@ -10,7 +10,6 @@ export * from './modules/permission';
 export * from './modules/setting';
 export * from './modules/webpanel';
 export * from './modules/instance';
-export * from './modules/frp';
 export * from './modules/user';
 export * from './modules/pluginUI';
 export * from './modules/node';

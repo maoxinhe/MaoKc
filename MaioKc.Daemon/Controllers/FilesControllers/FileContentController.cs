@@ -18,53 +18,21 @@ public class FileContentController : ControllerBase
         string basePath;
         Encoding encoding;
 
-        if (id == 0)
-        {
-            // ID为0时，指向 Configs/Frpc
-            basePath = Path.Combine(IConfigBase.GetAppConfigPath(), "Frpc");
-            encoding = new UTF8Encoding(false); 
-        }
-        else
-        {
-            if (!IConfigBase.UserList.HasResourcePermission(userId, "server", (int)id))
-                return NotFound(ApiResponseService.NotFound());
+        if (!IConfigBase.UserList.HasResourcePermission(userId, "server", (int)id))
+            return NotFound(ApiResponseService.NotFound());
 
-            // 正常服务端文件
-            var server = IConfigBase.ServerList.GetServer(id);
-            if (server == null)
-                return NotFound(new ApiResponse<object> { Code = 404, Message = "实例不存在" });
+        // 正常服务端文件
+        var server = IConfigBase.ServerList.GetServer(id);
+        if (server == null)
+            return NotFound(new ApiResponse<object> { Code = 404, Message = "实例不存在" });
 
-            basePath = server.Base;
-            encoding = FileUtils.GetFileEncodingByString(server.FileEncoding);
-        }
+        basePath = server.Base;
+        encoding = FileUtils.GetFileEncodingByString(server.FileEncoding);
 
         // 安全检查
         var check = FileUtils.GetSafePath(basePath, path);
         if (!check.IsSafe)
             return BadRequest(new ApiResponse<object> { Code = 403, Message = check.Message });
-
-        if (id == 0)
-        {
-            // 校验用户是否拥有对应 frp 隧道的权限
-            var relative = Path.GetRelativePath(basePath, check.FullPath);
-            var segments = relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
-            if (segments.Length == 0 || !int.TryParse(segments[0], out int frpId) ||
-                !IConfigBase.UserList.HasResourcePermission(userId, "frp", frpId))
-            {
-                return NotFound(ApiResponseService.NotFound());
-            }
-
-            var currentUser = IConfigBase.UserList.GetUserById(userId);
-            bool isAdmin = currentUser?.Role == "admin" || userId == "system-admin";
-            if (!isAdmin && !((bool?)IConfigBase.Config.ReadConfig()["allowNormalUserEditFrpConfig"] ?? true))
-            {
-                return BadRequest(new ApiResponse<object>
-                {
-                    Code = 400,
-                    Message = "管理员已禁止普通用户修改隧道配置"
-                });
-            }
-        }
 
         string targetPath = check.FullPath;
 
@@ -230,56 +198,23 @@ public class FileContentController : ControllerBase
         string basePath;
         Encoding encoding;
 
-        if (id == 0)
-        {
-            basePath = Path.Combine(IConfigBase.GetAppConfigPath(), "Frpc");
-            encoding = new UTF8Encoding(false);
+        if (!IConfigBase.UserList.HasResourcePermission(userId, "server", (int)id))
+            return NotFound(ApiResponseService.NotFound());
 
-            if (!Directory.Exists(basePath)) Directory.CreateDirectory(basePath);
-        }
-        else
+        var server = IConfigBase.ServerList.GetServer(id);
+        if (server == null)
         {
-            if (!IConfigBase.UserList.HasResourcePermission(userId, "server", (int)id))
-                return NotFound(ApiResponseService.NotFound());
-
-            var server = IConfigBase.ServerList.GetServer(id);
-            if (server == null)
-            {
-                return NotFound(new ApiResponse<object> { Code = 404, Message = "找不到指定的实例" });
-            }
-            basePath = server.Base;
-            
-            encoding = FileUtils.GetFileEncodingByString(server.FileEncoding);
+            return NotFound(new ApiResponse<object> { Code = 404, Message = "找不到指定的实例" });
         }
+        basePath = server.Base;
+
+        encoding = FileUtils.GetFileEncodingByString(server.FileEncoding);
 
         // check
         var check = FileUtils.GetSafePath(basePath, request.Path);
         if (!check.IsSafe)
         {
             return BadRequest(new ApiResponse<object> { Code = 403, Message = check.Message });
-        }
-
-        if (id == 0)
-        {
-            // 校验用户是否拥有对应 frp 隧道的权限
-            var relative = Path.GetRelativePath(basePath, check.FullPath);
-            var segments = relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
-            if (segments.Length == 0 || !int.TryParse(segments[0], out int frpId) ||
-                !IConfigBase.UserList.HasResourcePermission(userId, "frp", frpId))
-            {
-                return NotFound(ApiResponseService.NotFound());
-            }
-
-            var currentUser = IConfigBase.UserList.GetUserById(userId);
-            bool isAdmin = currentUser?.Role == "admin" || userId == "system-admin";
-            if (!isAdmin && !((bool?)IConfigBase.Config.ReadConfig()["allowNormalUserEditFrpConfig"] ?? true))
-            {
-                return BadRequest(new ApiResponse<object>
-                {
-                    Code = 400,
-                    Message = "管理员已禁止普通用户修改隧道配置"
-                });
-            }
         }
 
         string targetPath = check.FullPath;

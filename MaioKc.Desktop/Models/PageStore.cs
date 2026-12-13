@@ -2,7 +2,6 @@ using Material.Icons;
 using Material.Icons.Avalonia;
 using MaioKc.Desktop.Views;
 using MaioKc.Desktop.Views.CreateInstance;
-using MaioKc.Desktop.Views.CreateTunnel.MSLFrp;
 using MaioKc.Desktop.Views.LinkDaemon;
 using SukiUI.Controls;
 using System.Collections.ObjectModel;
@@ -39,22 +38,6 @@ namespace MaioKc.Desktop.Models
                 PageContent = new InstanceListPage(),
             },
             new() {
-                Header = "内网映射",
-                Icon = new MaterialIcon()
-                {
-                    Kind = MaterialIconKind.NavigationVariant,
-                },
-                PageContent = new TunnelListPage(),
-            },
-            new() {
-                Header = "点对点联机",
-                Icon = new MaterialIcon()
-                {
-                    Kind = MaterialIconKind.SwapHorizontalBold,
-                },
-                PageContent = new PlayerConnectionPage(),
-            },
-            new() {
                 Header = "设置",
                 Icon = new MaterialIcon()
                 {
@@ -81,17 +64,6 @@ namespace MaioKc.Desktop.Models
             },
             IsContentMovable = false,
             PageContent = new CreateMCServer()
-        };
-        private static readonly CreateMSLFrpTunnel CreateMSLFrpTunnelPage = new();
-        public static SukiSideMenuItem CreateMSLFrpTunnelMenuItem = new SukiSideMenuItem
-        {
-            Header = "添加隧道",
-            Icon = new MaterialIcon()
-            {
-                Kind = MaterialIconKind.AddCircle,
-            },
-            IsContentMovable = false,
-            PageContent = PageStore.CreateMSLFrpTunnelPage
         };
     }
 }

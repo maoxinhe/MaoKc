@@ -18,7 +18,6 @@ public class DaemonConfigProvider : IMaioKcConfig
 
     public IMainConfigBridge Main { get; } = new MainConfigBridge();
     public IServerConfigBridge Servers { get; } = new ServerConfigBridge();
-    public IFrpConfigBridge Frp { get; } = new FrpConfigBridge();
     public ITaskConfigBridge Tasks { get; } = new TaskConfigBridge();
     public IUserConfigBridge Users { get; } = new UserConfigBridge();
     
@@ -61,18 +60,6 @@ public class ServerConfigBridge : IServerConfigBridge
     public bool UpdateServer(McServerInfo.ServerInfo updatedServer) => IConfigBase.ServerList?.UpdateServer(updatedServer) ?? false;
     public McServerInfo.ServerInfo? GetServer(uint serverId) => IConfigBase.ServerList?.GetServer(serverId);
     public uint GenerateServerId() => IConfigBase.ServerList?.GenerateServerId() ?? 0;
-}
-
-public class FrpConfigBridge : IFrpConfigBridge
-{
-    public JArray ReadFrpList() => IConfigBase.FrpList?.ReadFrpList() ?? new();
-    public List<JToken> GetFrpList() => IConfigBase.FrpList?.GetFrpList() ?? new();
-    public bool CreateFrpConfig(string name, string server, string configType, string config, string? clientPath = null) => IConfigBase.FrpList?.CreateFrpConfig(name, server, configType, config, clientPath) ?? false;
-    public bool DeleteFrpConfig(int id) => IConfigBase.FrpList?.DeleteFrpConfig(id) ?? false;
-    public bool UpdateFrpConfig(int id, string name, string server, string configType, string? clientPath = null) => IConfigBase.FrpList?.UpdateFrpConfig(id, name, server, configType, clientPath) ?? false;
-    public JObject? GetFrpConfig(int id) => IConfigBase.FrpList?.GetFrpConfig(id);
-    public bool IsFrpIdValid(int id) => IConfigBase.FrpList?.IsFrpIdValid(id) ?? false;
-    public int GenerateFrpId() => IConfigBase.FrpList?.GenerateFrpId() ?? 0;
 }
 
 public class TaskConfigBridge : ITaskConfigBridge

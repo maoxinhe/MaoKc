@@ -59,24 +59,4 @@ export default [
       },
     ],
   },
-  {
-    path: '/frp',
-    component: Layout,
-    name: 'frp',
-    meta: { title: '隧道管理', icon: 'rocket',roleCode: ['admin', 'user'] },
-    children: [
-      {
-        path: 'list',
-        name: 'FrpList',
-        component: () => import('@/pages/frp/list/index.vue'),
-        meta: { title: '隧道列表', icon: 'format-vertical-align-left',roleCode: ['admin', 'user'] },
-      },
-      {
-        path: 'create',
-        name: 'FrpCreate',
-        component: () => import('@/pages/frp/createFrp/index.vue'),
-        meta: { title: '创建隧道', icon: 'add' },
-      },
-    ],
-  },
 ];

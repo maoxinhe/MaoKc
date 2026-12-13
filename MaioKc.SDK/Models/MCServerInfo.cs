@@ -39,7 +39,6 @@ public class McServerInfo
         public string ModsPath { get; set; } = "mods";
         public string WorldPath { get; set; } = "world";
         public string RegionPath { get; set; } = "region";
-        public string? BindFrpId { get; set; }
 
         public string RconMode { get; set; } = "off";
         

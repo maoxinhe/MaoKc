@@ -27,7 +27,7 @@ let failures = 0;
 let polling = false;
 let revision = 0;
 const fields = [
-  ['allowNormalUserChangeUserName', '允许普通用户改名'], ['allowNormalUserEditFrpConfig', '允许普通用户编辑穿透配置'],
+  ['allowNormalUserChangeUserName', '允许普通用户改名'],
   ['allowNormalUserOfflineDownload', '允许普通用户离线下载'], ['enableSsrfProtection', '离线下载 SSRF 保护'],
   ['openWebConsoleOnLaunch', '启动时打开控制台'], ['neoForgeInstallerMirrors', '安装镜像源'], ['downloadThreadCount', '下载线程数'],
 ];

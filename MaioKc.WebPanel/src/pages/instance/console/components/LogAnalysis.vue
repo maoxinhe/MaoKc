@@ -13,7 +13,6 @@ import { MessagePlugin } from 'tdesign-vue-next';
 import { getInstanceInfo } from '@/api/instance';
 import { getFileContent, getPluginsOrModsList } from '@/api/files';
 import { getAIServiceModelsList, getAIServiceUsage, postAIAnalysis } from '@/api/msl-user/aiLogAnalysis';
-import { changeUrl } from '@/router';
 import { MdPreview, type Themes } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
 import { useDark } from '@vueuse/core';
@@ -66,8 +65,7 @@ async function getUsage() {
     stats.lastTime = res_usage.data.last_use_time;
     stats.today = res_usage.data.today_usage;
   } else {
-    MessagePlugin.error('MSL账号未登录或已失效，请重新登录！');
-    changeUrl('/frp/create');
+    MessagePlugin.error('AI 服务未登录或暂不可用，请稍后重试！');
     return;
   }
 }

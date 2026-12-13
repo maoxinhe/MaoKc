@@ -41,7 +41,6 @@ public partial class InstanceSettingsTab : UserControl
     public ObservableCollection<VolumeMappingItem> VolumeList { get; } = new();
     public ObservableCollection<EnvVarItem> EnvList { get; } = new();
     public ObservableCollection<HostMappingItem> HostList { get; } = new();
-    public ObservableCollection<FrpTunnelItem> FrpList { get; } = new();
 
     // SignalR 监听服务
     private UpdateProgressSignalRService? _updateSignalR;
@@ -56,7 +55,6 @@ public partial class InstanceSettingsTab : UserControl
         VolumeItemsControl.ItemsSource = VolumeList;
         EnvItemsControl.ItemsSource = EnvList;
         HostItemsControl.ItemsSource = HostList;
-        FrpItemsControl.ItemsSource = FrpList;
 
         MinMUnitCombo.SelectedIndex = 0;
         MaxMUnitCombo.SelectedIndex = 0;
@@ -90,11 +88,8 @@ public partial class InstanceSettingsTab : UserControl
 
         try
         {
-            // 获取 Java 版本列表与 FRP 列表
-            await Task.WhenAll(
-                FetchJavaVersionListsAsync(),
-                FetchFrpListAsync()
-            );
+            // 获取 Java 版本列表
+            await FetchJavaVersionListsAsync();
 
             var (success, settings, msg) = await InstanceService.GetGeneralSettingsAsync(instanceId);
             if (!success || settings == null)
@@ -174,34 +169,6 @@ public partial class InstanceSettingsTab : UserControl
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[InstanceSettingsTab] Fetch Java error: {ex.Message}");
-        }
-    }
-
-    private async Task FetchFrpListAsync()
-    {
-        try
-        {
-            JObject res = await DaemonAPIService.GetJsonContentAsync("/api/frp/list");
-            if (res["data"] is JArray tunnels)
-            {
-                FrpList.Clear();
-                foreach (JObject item in tunnels.Cast<JObject>())
-                {
-                    string idStr = item["id"]?.ToString() ?? "";
-                    string name = item["name"]?.ToString() ?? "";
-                    string configType = item["configType"]?.ToString() ?? "";
-
-                    FrpList.Add(new FrpTunnelItem
-                    {
-                        Id = idStr,
-                        Label = $"[ID: {idStr}] {name} ({configType})"
-                    });
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[InstanceSettingsTab] Fetch FRP error: {ex.Message}");
         }
     }
 
@@ -319,15 +286,6 @@ public partial class InstanceSettingsTab : UserControl
         ModsPathBox.Text = NormalizeRelativeInstancePath(s.ModsPath, "mods");
         WorldPathBox.Text = NormalizeRelativeInstancePath(s.WorldPath, "world");
         RegionPathBox.Text = NormalizeRelativeInstancePath(s.RegionPath, "region");
-
-        // FRP 绑定
-        string frpIdsStr = s.BindFrpId ?? "";
-        BindFrpIdBox.Text = frpIdsStr;
-        var boundIds = frpIdsStr.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).ToHashSet();
-        foreach (var item in FrpList)
-        {
-            item.IsSelected = boundIds.Contains(item.Id);
-        }
 
         // 解析 Java 模式
         ParseJavaType(s);
@@ -572,17 +530,6 @@ public partial class InstanceSettingsTab : UserControl
             argsVal = $"{quoted} -m mcdreforged start";
         }
 
-        // FRP Bind ID
-        string bindFrpIdVal = "";
-        if (FrpSelectModeRadio.IsChecked == true)
-        {
-            bindFrpIdVal = string.Join(",", FrpList.Where(x => x.IsSelected).Select(x => x.Id));
-        }
-        else
-        {
-            bindFrpIdVal = BindFrpIdBox.Text ?? "";
-        }
-
         // 端口映射序列化
         string dockerPortsVal = "0";
         if (PortModeMappedRadio.IsChecked == true)
@@ -656,7 +603,6 @@ public partial class InstanceSettingsTab : UserControl
             ModsPath = NormalizeRelativeInstancePath(ModsPathBox.Text, "mods"),
             WorldPath = NormalizeRelativeInstancePath(WorldPathBox.Text, "world"),
             RegionPath = NormalizeRelativeInstancePath(RegionPathBox.Text, "region"),
-            BindFrpId = bindFrpIdVal,
             RconMode = rconModeVal,
             DockerImage = dockerImg,
             DockerWorkingDir = workingDir,
@@ -850,12 +796,6 @@ public partial class InstanceSettingsTab : UserControl
     private void OnWorkDirRadioChecked(object? sender, RoutedEventArgs e)
     {
         DockerWorkingDirBox.IsVisible = WorkDirCustomRadio.IsChecked == true;
-    }
-
-    private void OnFrpModeRadioChecked(object? sender, RoutedEventArgs e)
-    {
-        FrpMultiSelectScroll.IsVisible = FrpSelectModeRadio.IsChecked == true;
-        BindFrpIdBox.IsVisible = FrpManualModeRadio.IsChecked == true;
     }
 
     #endregion
@@ -1055,17 +995,6 @@ public partial class InstanceSettingsTab : UserControl
                 if (string.IsNullOrWhiteSpace(req.Args))
                 {
                     ShowToast("验证错误", "自定义模式必须填写启动命令", NotificationType.Error);
-                    return;
-                }
-            }
-
-            // FRP 格式验证
-            if (!string.IsNullOrEmpty(req.BindFrpId))
-            {
-                var ids = req.BindFrpId.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                if (!ids.All(id => Regex.IsMatch(id.Trim(), @"^[0-9]{8}$")))
-                {
-                    ShowToast("验证错误", "绑定的 FRP ID 必须是 8 位数字，多个请用英文逗号隔开", NotificationType.Error);
                     return;
                 }
             }
@@ -1292,27 +1221,6 @@ public class HostMappingItem : INotifyPropertyChanged
 
     public string Domain { get => _domain; set => SetField(ref _domain, value); }
     public string IP { get => _ip; set => SetField(ref _ip, value); }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propName = null)
-    {
-        if (!EqualityComparer<T>.Default.Equals(field, value))
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
-        }
-    }
-}
-
-public class FrpTunnelItem : INotifyPropertyChanged
-{
-    private string _id = "";
-    private string _label = "";
-    private bool _isSelected;
-
-    public string Id { get => _id; set => SetField(ref _id, value); }
-    public string Label { get => _label; set => SetField(ref _label, value); }
-    public bool IsSelected { get => _isSelected; set => SetField(ref _isSelected, value); }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propName = null)

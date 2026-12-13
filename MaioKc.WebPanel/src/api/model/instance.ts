@@ -105,7 +105,6 @@ export interface UpdateInstanceModel {
   worldPath?: string;
   regionPath?: string;
   expireTime?: string;
-  bindFrpId?: string;
   rconMode?: string;
 
   // ====== Docker 配置字段 ======
@@ -168,7 +167,6 @@ export interface InstanceSettingsModel {
   worldPath?: string;
   regionPath?: string;
   expireTime?: string;
-  bindFrpId?: string;
   rconMode?: string;
   // ====== Docker 配置字段 ======
   dockerImage: string;

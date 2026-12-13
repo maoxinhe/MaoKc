@@ -31,7 +31,6 @@ const sysData = reactive<SettingsModel>({
   modeLocked: false,
   linkKeyLocked: false,
   allowNormalUserChangeUserName: true,
-  allowNormalUserEditFrpConfig: true,
   allowNormalUserOfflineDownload: false,
   enableSsrfProtection: true,
   fireWallBanLocalAddr: false,
@@ -274,15 +273,6 @@ onMounted(() => {
               >
             </template>
             <t-switch v-model="sysData.allowNormalUserChangeUserName" />
-          </t-form-item>
-
-          <t-form-item label="允许修改隧道配置">
-            <template #help>
-              <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                >关闭后，除了全局管理员外，普通用户将无法修改自己拥有权限的 FRP 隧道配置文件。</span
-              >
-            </template>
-            <t-switch v-model="sysData.allowNormalUserEditFrpConfig" />
           </t-form-item>
 
           <t-form-item label="允许离线下载">

@@ -17,7 +17,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
     private readonly ILogger<IInstanceLifecycleService> _logger;
     private readonly IHubContext<InstanceConsoleHub> _hubContext;
     private readonly IHostApplicationLifetime _appLifetime;
-    private readonly IFrpProcessService _frpService;
     private readonly IMaioKcEvents _events;
     private readonly InstanceStateStore _stateStore;
     private readonly InstanceConsoleService _console;
@@ -32,7 +31,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         ILogger<IInstanceLifecycleService> logger,
         IHubContext<InstanceConsoleHub> hubContext,
         IHostApplicationLifetime appLifetime,
-        IFrpProcessService frpService,
         IMaioKcEvents events,
         InstanceStateStore stateStore,
         InstanceConsoleService console,
@@ -41,7 +39,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
         _logger = logger;
         _hubContext = hubContext;
         _appLifetime = appLifetime;
-        _frpService = frpService;
         _events = events;
         _stateStore = stateStore;
         _console = console;
@@ -661,27 +658,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
     private void HandleServerExit(uint instanceId, ServerContext context, int exitCode)
     {
         _stateStore.Remove(instanceId, context);
-
-        try
-        {
-            var serverInfo = IConfigBase.ServerList.GetServer(instanceId);
-            if (serverInfo != null && !string.IsNullOrWhiteSpace(serverInfo.BindFrpId))
-            {
-                var frpIds = serverInfo.BindFrpId.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                foreach (var idStr in frpIds)
-                {
-                    if (int.TryParse(idStr.Trim(), out int frpId))
-                    {
-                        _console.RecordLog(instanceId, context, $"[MaioKc-Daemon] 服务端实例已退出，正在联动同步关闭隧道 [{frpId}]...");
-                        _frpService.StopFrp(frpId);
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, $"[MaioKc-Daemon] 实例 [{instanceId}] 联动关闭隧道时发生异常");
-        }
 
         // 清空在线玩家
         context.OnlinePlayers.Clear();

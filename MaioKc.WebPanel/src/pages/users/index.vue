@@ -101,10 +101,7 @@ const fetchNodeResources = async () => {
       const baseUrl = isLocal ? '' : _nodeUrl.replace(/\/$/, '');
       const reqOpts = isLocal ? { requestToSlaveNode: false } : { requestToSlaveNode: true, withToken: true };
 
-      const [instancesRes, frpRes] = await Promise.all([
-        request.get({ url: '/api/instance/list', baseURL: baseUrl, headers: isLocal ? {} : { 'x-node-id': _nodeId } }, reqOpts).catch(() => []),
-        request.get({ url: '/api/frp/list', baseURL: baseUrl, headers: isLocal ? {} : { 'x-node-id': _nodeId } }, reqOpts).catch(() => []),
-      ]);
+      const instancesRes = await request.get({ url: '/api/instance/list', baseURL: baseUrl, headers: isLocal ? {} : { 'x-node-id': _nodeId } }, reqOpts).catch(() => []);
 
       const children = [];
 
@@ -115,17 +112,6 @@ const fetchNodeResources = async () => {
           children: instancesRes.map((item: any) => ({
             label: `[${item.id ?? item.ID}] ${item.name ?? item.Name}`,
             value: isLocal ? `server:${item.id ?? item.ID}` : `${_nodeId}_server:${item.id ?? item.ID}`,
-          })),
-        });
-      }
-
-      if (frpRes && frpRes.length) {
-        children.push({
-          label: '隧道 (FRP)',
-          value: `${_nodeId}_frps`,
-          children: frpRes.map((item: any) => ({
-            label: `[${item.id ?? item.ID}] ${item.name ?? item.Name}`,
-            value: isLocal ? `frp:${item.id ?? item.ID}` : `${_nodeId}_frp:${item.id ?? item.ID}`,
           })),
         });
       }
@@ -544,7 +530,7 @@ onMounted(async () => {
             </div>
             <template #help>
               <span class="text-[11px] text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                >该用户将获得以上选定实例和隧道的完整控制权</span
+                >该用户将获得以上选定实例的完整控制权</span
               >
             </template>
           </t-form-item>
@@ -580,7 +566,7 @@ onMounted(async () => {
     >
       <div class="flex flex-col gap-4">
         <div class="text-sm text-[var(--td-text-color-secondary)] bg-[var(--td-bg-color-container)]/50 p-3 rounded-lg">
-          请在下方各节点选项卡中，勾选需要分配给当前用户的实例或隧道。
+          请在下方各节点选项卡中，勾选需要分配给当前用户的实例。
         </div>
         <t-tabs v-model="activeNodeTab">
           <t-tab-panel v-for="node in resourceOptions" :key="node.value" :value="node.value" :label="node.label">
@@ -601,7 +587,7 @@ onMounted(async () => {
                 </div>
               </template>
               <div v-else class="text-center py-10 text-[var(--td-text-color-secondary)]">
-                该节点暂无任何实例或隧道资源
+                该节点暂无任何实例资源
               </div>
             </div>
           </t-tab-panel>

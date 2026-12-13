@@ -8,7 +8,6 @@ public static class IConfigBase
 {
     public static IConfigService Config { get; private set; } = null!;
     public static ServerListConfig ServerList { get; set; } = null!;
-    public static FrpListConfig FrpList { get; set; } = null!;
     public static TaskListConfig TaskList { get; set; } = null!;
     public static UserListConfig UserList { get; set; } = null!;
     public static NodeListConfig NodeList { get; set; } = null!;

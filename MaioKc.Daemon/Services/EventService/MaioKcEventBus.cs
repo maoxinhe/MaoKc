@@ -36,12 +36,6 @@ public class MaioKcEventBus : IMaioKcEvents
 
     public event EventHandler<TaskExecutingEventArgs>? OnTaskExecuting;
     public event EventHandler<TaskExecutedEventArgs>? OnTaskExecuted;
-
-    public event EventHandler<FrpStartingEventArgs>? OnFrpStarting;
-    public event EventHandler<FrpStartedEventArgs>? OnFrpStarted;
-    public event EventHandler<FrpStoppingEventArgs>? OnFrpStopping;
-    public event EventHandler<FrpStoppedEventArgs>? OnFrpStopped;
-    public event EventHandler<FrpLogEventArgs>? OnFrpLogReceived;
     #endregion
 
     #region 安全发布实现
@@ -80,12 +74,6 @@ public class MaioKcEventBus : IMaioKcEvents
 
     public void PublishTaskExecuting(TaskExecutingEventArgs e) => SafeInvoke(OnTaskExecuting, e, nameof(OnTaskExecuting));
     public void PublishTaskExecuted(TaskExecutedEventArgs e) => SafeInvoke(OnTaskExecuted, e, nameof(OnTaskExecuted));
-
-    public void PublishFrpStarting(FrpStartingEventArgs e) => SafeInvoke(OnFrpStarting, e, nameof(OnFrpStarting));
-    public void PublishFrpStarted(FrpStartedEventArgs e) => SafeInvoke(OnFrpStarted, e, nameof(OnFrpStarted));
-    public void PublishFrpStopping(FrpStoppingEventArgs e) => SafeInvoke(OnFrpStopping, e, nameof(OnFrpStopping));
-    public void PublishFrpStopped(FrpStoppedEventArgs e) => SafeInvoke(OnFrpStopped, e, nameof(OnFrpStopped));
-    public void PublishFrpLogReceived(FrpLogEventArgs e) => SafeInvoke(OnFrpLogReceived, e, nameof(OnFrpLogReceived));
     #endregion
 
     #region 插件自动反注册
@@ -113,12 +101,6 @@ public class MaioKcEventBus : IMaioKcEvents
 
             OnTaskExecuting = RemoveHandlersFromAssembly(OnTaskExecuting, pluginAssembly, ref removedCount);
             OnTaskExecuted = RemoveHandlersFromAssembly(OnTaskExecuted, pluginAssembly, ref removedCount);
-
-            OnFrpStarting = RemoveHandlersFromAssembly(OnFrpStarting, pluginAssembly, ref removedCount);
-            OnFrpStarted = RemoveHandlersFromAssembly(OnFrpStarted, pluginAssembly, ref removedCount);
-            OnFrpStopping = RemoveHandlersFromAssembly(OnFrpStopping, pluginAssembly, ref removedCount);
-            OnFrpStopped = RemoveHandlersFromAssembly(OnFrpStopped, pluginAssembly, ref removedCount);
-            OnFrpLogReceived = RemoveHandlersFromAssembly(OnFrpLogReceived, pluginAssembly, ref removedCount);
 
             if (removedCount > 0)
             {

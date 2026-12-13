@@ -9,7 +9,6 @@ export function getHubUrl(hubPath: string, targetNodeId?: string): string {
 
   // 白名单 这些允许请求到子节点
   const slaveHubs = [
-    '/api/hubs/frpLogsHub',
     '/api/hubs/updateProgressHub',
     '/api/hubs/creationProgressHub',
     '/api/hubs/instanceControlHub',

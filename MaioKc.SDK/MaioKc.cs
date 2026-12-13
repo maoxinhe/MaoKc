@@ -22,7 +22,7 @@ public static class MaioKc
     /// <summary>全局后台任务管理器，用于创建、更新进度、标记成功或失败的长任务。</summary>
     public static IServices.IBackgroundTaskManager Tasks { get; private set; } = null!;
 
-    /// <summary>全局事件总线，订阅服务器生命周期、备份、FRP、定时任务等宿主事件。</summary>
+    /// <summary>全局事件总线，订阅服务器生命周期、备份、定时任务等宿主事件。</summary>
     public static Interfaces.IMaioKcEvents Events { get; private set; } = null!;
 
     /// <summary>由宿主在启动时注入各能力实现，插件无需也不应调用。</summary>

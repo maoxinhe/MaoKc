@@ -54,7 +54,6 @@ public class SettingsController : ControllerBase
                 Data = new
                 {
                     AllowNormalUserChangeUserName = IConfigBase.Config.ReadConfig()["allowNormalUserChangeUserName"] ?? true,
-                    AllowNormalUserEditFrpConfig = IConfigBase.Config.ReadConfig()["allowNormalUserEditFrpConfig"] ?? true,
                     AllowNormalUserOfflineDownload = IConfigBase.Config.ReadConfig()["allowNormalUserOfflineDownload"] ?? false,
                     EnableSsrfProtection = IConfigBase.Config.ReadConfig()["enableSsrfProtection"] ?? true,
                     FireWallBanLocalAddr = isEmbeddedDaemon ? false : config["fireWallBanLocalAddr"] ?? false,
@@ -97,7 +96,6 @@ public class SettingsController : ControllerBase
             NodeModeService.UpdateSettings(request.IsSlaveMode, request.SlaveLinkKey, config =>
             {
                 config["allowNormalUserChangeUserName"] = request.AllowNormalUserChangeUserName;
-                config["allowNormalUserEditFrpConfig"] = request.AllowNormalUserEditFrpConfig;
                 config["allowNormalUserOfflineDownload"] = request.AllowNormalUserOfflineDownload;
                 config["enableSsrfProtection"] = request.EnableSsrfProtection;
                 if (!isEmbeddedDaemon)

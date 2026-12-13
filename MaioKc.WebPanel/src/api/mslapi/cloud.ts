@@ -8,8 +8,9 @@ const cloudBase: string = env.VITE_CLOUD_BASE ?? fallback;
 export const CLOUD_BASE = {
   v3: `${cloudBase}/proxy/v3`,
   v4: `${cloudBase}/proxy/v4`,
-  user: `${cloudBase}/proxy/user`,
   file: `${cloudBase}/proxy/file`,
   // 自有 AI 日志分析服务（后续在自有 VPS 部署）；云端 /proxy/ai/ 反代到本地 AI 服务。
   ai: `${cloudBase}/proxy/ai`,
+  // 云端静态发布目录（版本清单、公告等自有静态文件）。
+  release: `${cloudBase}/releases`,
 } as const;

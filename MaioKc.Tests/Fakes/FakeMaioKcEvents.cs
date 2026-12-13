@@ -37,11 +37,6 @@ public class FakeMaioKcEvents : IMaioKcEvents
     public event EventHandler<ServerCommandExecutingEventArgs>? OnServerCommandExecuting { add { } remove { } }
     public event EventHandler<TaskExecutingEventArgs>? OnTaskExecuting { add { } remove { } }
     public event EventHandler<TaskExecutedEventArgs>? OnTaskExecuted { add { } remove { } }
-    public event EventHandler<FrpStartingEventArgs>? OnFrpStarting { add { } remove { } }
-    public event EventHandler<FrpStartedEventArgs>? OnFrpStarted { add { } remove { } }
-    public event EventHandler<FrpStoppingEventArgs>? OnFrpStopping { add { } remove { } }
-    public event EventHandler<FrpStoppedEventArgs>? OnFrpStopped { add { } remove { } }
-    public event EventHandler<FrpLogEventArgs>? OnFrpLogReceived { add { } remove { } }
 #pragma warning restore CS0067
 
     public void PublishBackupStarting(BackupStartingEventArgs e)
@@ -77,10 +72,5 @@ public class FakeMaioKcEvents : IMaioKcEvents
         }
     }
     public void PublishTaskExecuted(TaskExecutedEventArgs e) => ExecutedTasks.Add(e);
-    public void PublishFrpStarting(FrpStartingEventArgs e) { }
-    public void PublishFrpStarted(FrpStartedEventArgs e) { }
-    public void PublishFrpStopping(FrpStoppingEventArgs e) { }
-    public void PublishFrpStopped(FrpStoppedEventArgs e) { }
-    public void PublishFrpLogReceived(FrpLogEventArgs e) { }
     public void UnregisterPlugin(Assembly pluginAssembly) { }
 }

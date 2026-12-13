@@ -5,7 +5,6 @@ export interface SettingsModel {
   modeLocked?: boolean;
   linkKeyLocked?: boolean;
   allowNormalUserChangeUserName: boolean;
-  allowNormalUserEditFrpConfig: boolean;
   allowNormalUserOfflineDownload: boolean;
   enableSsrfProtection: boolean;
   fireWallBanLocalAddr: boolean;

@@ -203,7 +203,6 @@ builder.Services.AddSignalR(options => options.AddFilter<NodeAuthorizationHubFil
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, CustomAuthorizationResultHandler>();
 
 // 注册单例服务
-builder.Services.AddSingleton<IFrpProcessService, FrpProcessService>();
 builder.Services.AddSingleton(typeof(IBackgroundTaskQueue<>), typeof(BackgroundTaskQueue<>));
 builder.Services.AddSingleton<InstanceStateStore>();
 builder.Services.AddSingleton<InstanceConsoleService>();
@@ -380,7 +379,6 @@ logger.LogInformation($"将使用 {IConfigBase.GetAppDataPath()} 作为应用程
 logger.LogInformation("欢迎使用MaioKc！");
 
 IConfigBase.ServerList = new ServerListConfig();
-IConfigBase.FrpList = new FrpListConfig();
 IConfigBase.TaskList = new TaskListConfig();
 IConfigBase.UserList = new UserListConfig();
 IConfigBase.NodeList = new NodeListConfig();
@@ -508,7 +506,6 @@ app.UseAuthorization();
 // 注册SignalR实时通讯
 app.MapHub<CreationProgressHub>("/api/hubs/creationProgressHub");
 app.MapHub<UpdateProgressHub>("/api/hubs/updateProgressHub");
-app.MapHub<FrpConsoleHub>("/api/hubs/frpLogsHub");
 app.MapHub<InstanceConsoleHub>("/api/hubs/instanceControlHub");
 app.MapHub<SystemMonitorHub>("/api/hubs/system");
 app.MapHub<DaemonUpdateHub>("/api/hubs/daemonUpdate");
@@ -556,7 +553,6 @@ lifetime.ApplicationStopping.Register(() =>
 });
 
 // 显示实例化服务
-app.Services.GetService<IFrpProcessService>();
 app.Services.GetService<IInstanceLifecycleService>();
 
 // 自有部署：不再向上游注册设备、不获取上游账号 UID；本地直接启动，下载域保持默认。

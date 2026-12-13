@@ -254,7 +254,7 @@ public class PlatFormServices
     }
 }
 
-// 进程跟踪 用于Windows下对frpc的退出处理
+// 进程跟踪：Windows 下对子进程的退出/句柄处理
 public static class ProcessTracker
 {
     private static IntPtr _jobHandle = IntPtr.Zero;

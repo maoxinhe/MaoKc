@@ -26,22 +26,19 @@ public class InstanceLauncherService
     private readonly IMaioKcEvents _events;
     private readonly InstanceStateStore _stateStore;
     private readonly InstanceConsoleService _console;
-    private readonly IFrpProcessService _frpService;
 
     public InstanceLauncherService(
         ILogger<InstanceLauncherService> logger,
         IHubContext<InstanceConsoleHub> hubContext,
         IMaioKcEvents events,
         InstanceStateStore stateStore,
-        InstanceConsoleService console,
-        IFrpProcessService frpService)
+        InstanceConsoleService console)
     {
         _logger = logger;
         _hubContext = hubContext;
         _events = events;
         _stateStore = stateStore;
         _console = console;
-        _frpService = frpService;
     }
 
     public async Task<bool> AgreeEULA(uint instanseId, bool agree)
@@ -971,24 +968,6 @@ public class InstanceLauncherService
                     ProcessId = pid,
                     Timestamp = DateTime.Now
                 });
-
-                // 联动启动隧道
-                if (!string.IsNullOrWhiteSpace(serverInfo.BindFrpId))
-                {
-                    var frpIds = serverInfo.BindFrpId.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var idStr in frpIds)
-                    {
-                        if (int.TryParse(idStr.Trim(), out int frpId))
-                        {
-                            _console.RecordLog(instanceId, context, $"[MaioKc-Daemon] 检测到联动绑定，正在后台启动隧道 [{frpId}]...");
-                            var (frpSuccess, frpMsg) = _frpService.StartFrp(frpId);
-                            if (!frpSuccess)
-                            {
-                                _console.RecordLog(instanceId, context, $">>> [MaioKc-Daemon] ⚠️ 联动隧道 [{frpId}] 启动失败: {frpMsg}");
-                            }
-                        }
-                    }
-                }
 
                 // 启动docker流控
                 if ((serverInfo.Java == "docker-java" || serverInfo.Java == "docker-custom") &&

@@ -8,7 +8,6 @@ public static class NodeSettingsSync
     public static readonly IReadOnlyDictionary<string, JToken> Defaults = new Dictionary<string, JToken>(StringComparer.Ordinal)
     {
         ["allowNormalUserChangeUserName"] = true,
-        ["allowNormalUserEditFrpConfig"] = true,
         ["allowNormalUserOfflineDownload"] = false,
         ["enableSsrfProtection"] = true,
         ["openWebConsoleOnLaunch"] = true,

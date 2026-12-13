@@ -244,14 +244,6 @@ public class AdminUserController : ControllerBase
                     validResources.Add(res);
                 }
             }
-            // 校验主节点的 Frp 隧道是否存在
-            else if (type == "frp" && int.TryParse(idStr, out int fId))
-            {
-                if (IConfigBase.FrpList.GetFrpConfig(fId) != null)
-                {
-                    validResources.Add(res);
-                }
-            }
         }
 
         // 去重后返回

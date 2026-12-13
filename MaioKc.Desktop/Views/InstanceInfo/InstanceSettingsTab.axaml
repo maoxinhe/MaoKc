@@ -580,34 +580,6 @@
                 <CalendarDatePicker Grid.Column="1" x:Name="ExpireTimePicker" HorizontalAlignment="Stretch" PlaceholderText="到期日期 (留空为永久)"/>
               </Grid>
 
-              <!-- 联动 FRP 隧道自启停 -->
-              <Grid ColumnDefinitions="*,340">
-                <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0">
-                  <TextBlock Text="联动 FRP 隧道自启停" FontWeight="Medium" FontSize="14"/>
-                  <TextBlock Text="开服自动唤醒对应的 Frpc 隧道，关服/崩溃自动停止。" FontSize="12" Opacity="0.6" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="6">
-                  <StackPanel Orientation="Horizontal" Spacing="16">
-                    <RadioButton x:Name="FrpSelectModeRadio" Content="列表多选" IsChecked="True" GroupName="FrpModeGroup" IsCheckedChanged="OnFrpModeRadioChecked"/>
-                    <RadioButton x:Name="FrpManualModeRadio" Content="手动输入 (8位ID)" GroupName="FrpModeGroup" IsCheckedChanged="OnFrpModeRadioChecked"/>
-                  </StackPanel>
-
-                  <!-- 多选列表 -->
-                  <ScrollViewer x:Name="FrpMultiSelectScroll" MaxHeight="120" IsVisible="True" Background="{DynamicResource SukiLightBorderBrush}" CornerRadius="4" Padding="6">
-                    <ItemsControl x:Name="FrpItemsControl">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="local:FrpTunnelItem">
-                          <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="2"/>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </ScrollViewer>
-
-                  <!-- 手动输入 -->
-                  <TextBox x:Name="BindFrpIdBox" IsVisible="False" PlaceholderText="格式如: 10000001,10000002"/>
-                </StackPanel>
-              </Grid>
-
               <!-- 强制 JVM UTF-8 (Java 模式专享) -->
               <Grid x:Name="ForceJvmUtf8Panel" ColumnDefinitions="*,340">
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">

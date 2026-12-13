@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue';
 import { Loading as TLoading, Icon as TIcon } from 'tdesign-vue-next';
-import { request } from '@/utils/request';
 import { CLOUD_BASE } from '@/api/mslapi/cloud';
 import { MdPreview, type Themes } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
@@ -19,15 +18,13 @@ watch(isDark, () => {
 
 async function fetchAnnouncement() {
   loading.value = true;
-  const fallbackMarkdown = '## 🔴 公告加载失败\n- 请检查网络连接或联系管理员。';
+  const fallbackMarkdown = '## 暂无公告\n- 欢迎使用喵科大 LC。';
 
   try {
-    const res = await request.get({
-      url: `${CLOUD_BASE.v4}/software/notice?query=mkcNoticeMd`,
-    });
-
-    if (res) {
-      notice.value = res;
+    const res = await fetch(`${CLOUD_BASE.release}/announcement.md`);
+    if (res.ok) {
+      const text = (await res.text()).trim();
+      notice.value = text || fallbackMarkdown;
     } else {
       notice.value = fallbackMarkdown;
     }

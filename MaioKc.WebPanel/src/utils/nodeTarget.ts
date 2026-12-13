@@ -5,7 +5,7 @@ import { reactive } from 'vue';
 
 export const getPageNodeId = () => new URL(window.location.href).searchParams.get('node') || 'local';
 export const pluginNodePages = reactive(new Set<string>());
-export const isNodePage = (path: string) => /^\/(?:instance|frp)(?:\/|$)/.test(path) ||
+export const isNodePage = (path: string) => /^\/instance(?:\/|$)/.test(path) ||
   ['/dashboard/base', '/settings/docker', '/settings/profile', '/settings/daemon', '/settings/plugins'].includes(path) ||
   [...pluginNodePages].some(root => path === root || path.startsWith(root + '/'));
 

@@ -18,9 +18,6 @@ public interface IMaioKcConfig
     /// <summary>服务器列表 (ServerList.json) </summary>
     IServerConfigBridge Servers { get; }
 
-    /// <summary>Frp 隧道列表 (FrpList.json) </summary>
-    IFrpConfigBridge Frp { get; }
-
     /// <summary>计划任务列表 (TaskList.json) </summary>
     ITaskConfigBridge Tasks { get; }
 
@@ -58,18 +55,6 @@ public interface IServerConfigBridge
     bool UpdateServer(McServerInfo.ServerInfo updatedServer);
     McServerInfo.ServerInfo? GetServer(uint serverId);
     uint GenerateServerId();
-}
-
-public interface IFrpConfigBridge
-{
-    JArray ReadFrpList();
-    List<JToken> GetFrpList();
-    bool CreateFrpConfig(string name, string server, string configType, string config, string? clientPath = null);
-    bool DeleteFrpConfig(int id);
-    bool UpdateFrpConfig(int id, string name, string server, string configType, string? clientPath = null);
-    JObject? GetFrpConfig(int id);
-    bool IsFrpIdValid(int id);
-    int GenerateFrpId();
 }
 
 public interface ITaskConfigBridge
