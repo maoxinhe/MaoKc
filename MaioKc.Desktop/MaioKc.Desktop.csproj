@@ -15,9 +15,9 @@
 		<AssemblyName>MaioKc-Desktop</AssemblyName>
 		<AssemblyTitle>MaioKc Desktop</AssemblyTitle>
 		<AssemblyDescription>MaioKc Desktop</AssemblyDescription>
-		<AssemblyCompany>MSLTeam</AssemblyCompany>
-		<AssemblyCopyright>Copyright © 2021 - 2026 MSLTeam</AssemblyCopyright>
-		<AssemblyTrademark>MSLTeam</AssemblyTrademark>
+		<AssemblyCompany>猫慧云</AssemblyCompany>
+		<AssemblyCopyright>Copyright © 2026 猫慧云</AssemblyCopyright>
+		<AssemblyTrademark>猫慧云</AssemblyTrademark>
 		<AssemblyCulture>zh-CN</AssemblyCulture>
 		<NeutralLanguage>zh-CN</NeutralLanguage>
 	</PropertyGroup>

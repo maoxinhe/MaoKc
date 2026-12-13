@@ -1,4 +1,4 @@
-name: 推送 MaioKc.SDK Dev
+name: 构建 MaioKc.SDK Dev
 
 on:
   push:
@@ -8,12 +8,11 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  build-and-publish-dev:
+  build-sdk-dev:
     runs-on: ubuntu-latest
-    name: 构建并发布 MaioKc.SDK Dev
+    name: 构建 MaioKc.SDK Dev
 
     steps:
       - name: 签出代码
@@ -47,7 +46,7 @@ jobs:
           FINAL_VERSION="${BASE_VERSION}-dev-${TIMESTAMP}"
           
           echo "PACKAGE_VERSION=$FINAL_VERSION" >> $GITHUB_ENV
-          echo "准备发布预览版: $FINAL_VERSION"
+          echo "准备打包预览版: $FINAL_VERSION"
 
       - name: 构建 SDK
         run: |
@@ -56,12 +55,3 @@ jobs:
 
       - name: 打包 SDK
         run: dotnet pack MaioKc.SDK/MaioKc.SDK.csproj -c Release --no-build -o ./out /p:PackageVersion=${{ env.PACKAGE_VERSION }}
-
-      - name: NuGet 登录 (OIDC)
-        id: login
-        uses: NuGet/login@v1
-        with:
-          user: ${{ vars.NUGET_USER || 'xiaoyululu' }}
-
-      - name: 推送到 NuGet
-        run: dotnet nuget push ./out/*.nupkg -k "${{ steps.login.outputs.NUGET_API_KEY }}" -s https://api.nuget.org/v3/index.json --skip-duplicate

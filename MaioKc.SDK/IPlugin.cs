@@ -15,7 +15,7 @@ namespace MaioKc.SDK
         string Description => "这个开发者很懒，什么都没写。";
 
         // 插件图标 (应该打包在前端资源中)
-        string Icon => "https://www.mslmc.cn/logo.png";
+        string Icon => "";
 
         // 插件版本
         string Version => "1.0.0";
@@ -24,13 +24,13 @@ namespace MaioKc.SDK
         string MinSDKVersion => "1.3.8.1";
 
         // 开发者名称
-        string Developer => "不知道哇！";
+        string Developer => "猫慧云";
 
         // 开发者主页
-        string AuthorUrl => "https://github.com/MSLTeam";
+        string AuthorUrl => "https://github.com/maoxinhe";
 
         // 插件项目主页
-        string PluginUrl => "https://github.com/MSLTeam";
+        string PluginUrl => "https://github.com/maoxinhe/mslx";
 
         /// <summary>
         /// 声明插件是否提供免登录公开页面（如对外公开的世界地图、状态大屏等）。

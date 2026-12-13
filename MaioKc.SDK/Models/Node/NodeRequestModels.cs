@@ -7,7 +7,7 @@ namespace MaioKc.SDK.Models.Node
         [Required(ErrorMessage = "节点地址不能为空")]
         public string NodeUrl { get; set; } = string.Empty;
 
-        public string? NodeLogo { get; set; } = "https://www.mslmc.cn/logo.png";
+        public string? NodeLogo { get; set; } = string.Empty;
 
         public string? MasterUrl { get; set; } = string.Empty;
 

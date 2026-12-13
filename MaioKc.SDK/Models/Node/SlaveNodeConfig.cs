@@ -10,7 +10,7 @@ namespace MaioKc.SDK.Models.Node
 
         public string NodeUrl { get; set; } = string.Empty;
 
-        public string NodeLogo { get; set; } = "https://www.mslmc.cn/logo.png";
+        public string NodeLogo { get; set; } = string.Empty;
 
         public string MasterUrl { get; set; } = string.Empty;
 

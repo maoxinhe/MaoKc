@@ -10,11 +10,11 @@
         <IsPackable>true</IsPackable>
         <PackageId>MaioKc.SDK</PackageId>
         <Version>$(DaemonBaseVersion)</Version>
-        <Authors>luluxiaoyu;MSLTeam</Authors>
-        <Company>MSLTeam</Company>
+        <Authors>猫慧云</Authors>
+        <Company>猫慧云</Company>
         <Description>MaioKc Daemon 插件开发 SDK。</Description>
         <PackageTags>MaioKc;Minecraft;Plugin;SDK</PackageTags>
-        <RepositoryUrl>https://github.com/MSLTeam/MSLX</RepositoryUrl> 
+        <RepositoryUrl>https://github.com/maoxinhe/mslx</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
     </PropertyGroup>
