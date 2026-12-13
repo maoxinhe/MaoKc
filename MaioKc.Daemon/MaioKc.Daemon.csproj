@@ -23,7 +23,7 @@
 		<AssemblyCulture>zh-CN</AssemblyCulture>
 		<NeutralLanguage>zh-CN</NeutralLanguage>
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-		<ContainerRepository>maohuiyun-daemon</ContainerRepository>
+		<ContainerRepository>maohuiyun/daemon</ContainerRepository>
 		<ContainerImageTags>latest;$(Version)</ContainerImageTags>
 	</PropertyGroup>
 
