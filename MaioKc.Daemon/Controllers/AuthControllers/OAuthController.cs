@@ -37,14 +37,7 @@ public class OAuthController : ControllerBase
         try
         {
             var clientId = IConfigBase.Config.ReadConfig()["oAuthMSLClientID"]?.ToString();
-            if (string.IsNullOrEmpty(clientId))
-            {
-                return BadRequest(new ApiResponse<object>
-                {
-                    Code = 400,
-                    Message = "尚未配置账号快捷登录，请先前往 猫慧云 设置中进行配置。",
-                });
-            }
+            if (string.IsNullOrEmpty(clientId)) clientId = MSLUser.DefaultClientId;
             var oauthUrl = $"https://user.camzy.tech/oauth/authorize?response_type=code&client_id={clientId}&redirect_uri={Uri.EscapeDataString(callback)}&state={state}";
             return Ok(new ApiResponse<object>
             {
@@ -71,6 +64,7 @@ public class OAuthController : ControllerBase
     public IActionResult GetOAuthConfigStatus()
     {
         var clientId = IConfigBase.Config.ReadConfig()["oAuthMSLClientID"]?.ToString();
+        if (string.IsNullOrEmpty(clientId)) clientId = MSLUser.DefaultClientId;
         return Ok(new ApiResponse<object>
         {
             Code = 200,
@@ -255,15 +249,22 @@ public class OAuthController : ControllerBase
 
     private async Task<uint> GetOpenIDAsync(string code)
     {
-        // 简单检查配置
-        var clientId = IConfigBase.Config.ReadConfig()["oAuthMSLClientID"]?.ToString();
-        if (string.IsNullOrEmpty(clientId))
+        // 独立 confidential 应用凭证：client_id 兜底内置默认；secret 仅后端配置读取，不下发前端。
+        var config = IConfigBase.Config.ReadConfig();
+        var clientId = string.IsNullOrEmpty(config["oAuthMSLClientID"]?.ToString())
+            ? MSLUser.DefaultClientId
+            : config["oAuthMSLClientID"]!.ToString();
+        var clientSecret = config["oAuthMSLClientSecret"]?.ToString() ?? "";
+        if (string.IsNullOrEmpty(clientSecret))
         {
-            throw new Exception("尚未配置账号快捷登录，请先前往 猫慧云 设置中进行配置。");
+            throw new Exception("后端尚未配置用户中心应用密钥，请在 Daemon 后端配置中填写 client_secret。");
         }
-        HttpService.HttpResponse res = await MSLUser.PostAsync("/oauth/exchangeLauncher", HttpService.PostContentType.Json, new
+
+        HttpService.HttpResponse res = await MSLUser.PostAsync("/oauth/exchangeAccessToken", HttpService.PostContentType.Json, new
         {
             code,
+            client_id = clientId,
+            client_secret = clientSecret,
         });
         if (res.IsSuccessStatusCode)
         {

@@ -127,7 +127,7 @@ public class PluginMultiNodeTests
     }
 
     [Theory]
-    [InlineData("listenPort")][InlineData("jwtSecret")][InlineData("enableSsl")][InlineData("apiKey")]
+    [InlineData("listenPort")][InlineData("jwtSecret")][InlineData("enableSsl")][InlineData("apiKey")][InlineData("oAuthMSLClientSecret")]
     public void SettingsSync_RejectsSensitiveAndNetworkFields(string key) =>
         Assert.Throws<InvalidDataException>(() => NodeSettingsSync.Validate(new JObject { [key] = true }));
 

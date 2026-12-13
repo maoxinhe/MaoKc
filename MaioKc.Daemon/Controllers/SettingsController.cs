@@ -70,7 +70,9 @@ public class SettingsController : ControllerBase
                     ModeLocked = NodeModeService.ModeLocked,
                     LinkKeyLocked = NodeModeService.LinkKeyLocked,
                     SlaveLinkKey = canManageMode ? config["SlaveLinkKey"]?.ToString() : null,
-                    OAuthMSLClientID = config["oAuthMSLClientID"] ?? "",
+                    OAuthMSLClientID = string.IsNullOrEmpty(config["oAuthMSLClientID"]?.ToString())
+                        ? MSLUser.DefaultClientId
+                        : config["oAuthMSLClientID"]!.ToString(),
                     DownloadThreadCount = config["downloadThreadCount"] ?? 5,
                     EnableCdnProxy = config["enableCdnProxy"] ?? false,
                     CdnProxyIpHeader = config["cdnProxyIpHeader"] ?? "X-Forwarded-For",
@@ -113,7 +115,7 @@ public class SettingsController : ControllerBase
                 {
                     config["allowExternalAccess"] = request.AllowExternalAccess;
                 }
-                config["oAuthMSLClientID"] = request.OAuthMSLClientID;
+                config["oAuthMSLClientID"] = string.IsNullOrEmpty(request.OAuthMSLClientID) ? MSLUser.DefaultClientId : request.OAuthMSLClientID;
                 config["downloadThreadCount"] = request.DownloadThreadCount;
                 config["enableCdnProxy"] = request.EnableCdnProxy;
                 config["cdnProxyIpHeader"] = request.CdnProxyIpHeader ?? "X-Forwarded-For";

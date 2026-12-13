@@ -114,7 +114,11 @@ namespace MaioKc.Daemon.Utils;
     public class MSLUser
     {
         public static string ApiUrl { get; } = "https://user.camzy.tech/api";
-        
+
+        // 面板独立 confidential 应用（猫慧云控制台）。client_id 为公开标识可内置默认；
+        // client_secret 属保密凭据，只从后端配置（配置文件/环境）读取，不写入源码、不向前端回显。
+        public const string DefaultClientId = "mk_d69b814bbd943dbe";
+
         public static async Task<HttpService.HttpResponse> GetAsync(string path, Dictionary<string, string>? queryParameters, Dictionary<string, string>? headers = null)
         {
             using var service = new HttpService();
