@@ -31,7 +31,7 @@ public class InstanceMonitorWorker : BackgroundService
     {
         _logger.LogInformation("[Monitor] 实例资源监控服务已启动");
 
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
         int processorCount = Environment.ProcessorCount;
 
         try
