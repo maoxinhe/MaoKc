@@ -121,20 +121,14 @@ public class ServerCreationService : BackgroundService
             InputEncoding = "utf-8",
             StopCommand = request.java == "none" ? ((request.args ?? "").Contains("bedrock_server") ? "stop" : "^c") : "stop",
             MonitorPlayers = request.java != "none",
-            OutputEncoding = (PlatFormServices.GetOs() == "Windows" && (!request.java?.Contains("docker") ?? false)) ? "gbk" : "utf-8",
-            FileEncoding = (PlatFormServices.GetOs() == "Windows" && (!request.java?.Contains("docker") ?? false)) ? "gbk" : "utf-8",
-            DockerImage = request.DockerImage ?? "MaioKc://DockerImage/Java/25",
-            DockerPorts = request.DockerPorts,
-            DockerNetworkMode = request.DockerPorts == "0" ? "host" : "bridge"
+            OutputEncoding = PlatFormServices.GetOs() == "Windows" ? "gbk" : "utf-8",
+            FileEncoding = PlatFormServices.GetOs() == "Windows" ? "gbk" : "utf-8"
         };
 
         // MCDReforged 模式
         if (request.mcdr)
         {
-            if (!"docker-custom".Equals(request.java, StringComparison.OrdinalIgnoreCase))
-            {
-                server.Java = "none";
-            }
+            server.Java = "none";
             server.Core = "none";
             server.Args = BuildMcdrLaunchCommand(request.mcdrPython);
             server.StopCommand = "stop";
@@ -205,28 +199,6 @@ public class ServerCreationService : BackgroundService
             Directory.CreateDirectory(server.Base);
             _logger.LogInformation("服务器 {ServerId} 基础目录已配置。", serverId);
 
-            // 处理docker镜像
-            bool isDockerMode = "docker-java".Equals(server.Java, StringComparison.OrdinalIgnoreCase) ||
-                                "docker-custom".Equals(server.Java, StringComparison.OrdinalIgnoreCase);
-
-            if (isDockerMode && !string.IsNullOrWhiteSpace(server.DockerImage))
-            {
-                string realImageName = server.DockerImage;
-                if (server.DockerImage.StartsWith("MaioKc://DockerImage/Java/", StringComparison.OrdinalIgnoreCase))
-                {
-                    var tag = server.DockerImage.Replace("MaioKc://DockerImage/Java/", "").Trim();
-                    realImageName = $"docker.mslmc.cn/xiaoyululu/mslx-runtime:java{tag}";
-                }
-
-                await progressReporter($"正在检测并下载镜像 [{realImageName.Replace("docker.mslmc.cn/xiaoyululu/", "")}]，请耐心等待...", 10);
-
-                await _deploymentService.PullImageIfNeededAsync(serverIdStr, realImageName, progressReporter);
-                ct.ThrowIfCancellationRequested();
-                await _deploymentService.PullImageIfNeededAsync(serverIdStr, "docker.mslmc.cn/xiaoyululu/mslx-runtime:network-tool", progressReporter);
-
-                _logger.LogInformation("服务器 {ServerId} 底层 Docker 运行镜像已成功拉取就绪。", serverId);
-            }
-
             ct.ThrowIfCancellationRequested();
 
             // MCDR 模式走独立部署流程
@@ -285,8 +257,7 @@ public class ServerCreationService : BackgroundService
                 server.Base,
                 server.Core,
                 server.Java,
-                progressReporter,
-                server.DockerImage
+                progressReporter
             );
 
             ct.ThrowIfCancellationRequested();

@@ -1,5 +1,3 @@
-using CliWrap;
-using CliWrap.EventStream;
 using Downloader;
 using MaioKc.Daemon.Utils;
 using MaioKc.Daemon.Utils.ConfigUtils;
@@ -819,101 +817,6 @@ public class ServerDeploymentService
     }
 
     /// <summary>
-    /// 处理 Docker 运行镜像的检测与拉取
-    /// </summary>
-    public async Task PullImageIfNeededAsync(string serverId, string realImageName, ReportProgress report)
-    {
-        if (string.IsNullOrWhiteSpace(realImageName)) return;
-
-        await report($"正在检测本地是否存在镜像 [{realImageName.Replace("docker.mslmc.cn/xiaoyululu/", "")}]...", 0);
-
-        bool imageExists = false;
-        try
-        {
-            var checkResult = await Cli.Wrap("docker")
-                .WithArguments(new[] { "inspect", "--type=image", realImageName })
-                .WithValidation(CliWrap.CommandResultValidation.None)
-                .ExecuteAsync();
-
-            imageExists = checkResult.ExitCode == 0;
-        }
-        catch (Exception)
-        {
-            await report("未检测到本地 Docker 守护进程，请确保宿主机已正确安装并拉起 Docker 服务！", -1, true);
-            throw new Exception("Docker daemon not running");
-        }
-
-        if (imageExists)
-        {
-            await report($"Docker 镜像 [{realImageName.Replace("docker.mslmc.cn/xiaoyululu/", "")}] 本地已存在，跳过拉取流。", 0);
-            return;
-        }
-
-        await report($"本地未发现镜像，开始从 Registry 仓库拉取 [{realImageName.Replace("docker.mslmc.cn/xiaoyululu/", "")}]...", 5);
-
-        try
-        {
-            var cmd = CliWrap.Cli.Wrap("docker")
-                .WithArguments(new[] { "pull", realImageName })
-                .WithValidation(CliWrap.CommandResultValidation.None);
-
-            await foreach (var cmdEvent in cmd.ListenAsync())
-            {
-                if (cmdEvent is CliWrap.EventStream.StandardOutputCommandEvent outEvent)
-                {
-                    var output = outEvent.Text?.Trim();
-                    if (string.IsNullOrWhiteSpace(output)) continue;
-
-                    if (output.Contains("Pulling from"))
-                    {
-                        await report($"正在初始化镜像层级下载链...", 15);
-                    }
-                    else if (output.Contains("Extracting"))
-                    {
-                        await report($"正在解压并校验镜像层... {FormatDockerLine(output)}", 70);
-                    }
-                    else if (output.Contains("Download complete"))
-                    {
-                        await report($"镜像分层数据下载完成...", 85);
-                    }
-                    else if (output.Contains("Status: Downloaded newer image") || output.Contains("Image is up to date"))
-                    {
-                        await report($"全量镜像下载成功！", 95);
-                    }
-                    else
-                    {
-                        string clipLog = output.Length > 35 ? output.Substring(0, 35) + "..." : output;
-                        await report($"[Docker] {clipLog}", 40);
-                    }
-                }
-                else if (cmdEvent is CliWrap.EventStream.StandardErrorCommandEvent errEvent)
-                {
-                    if (!string.IsNullOrWhiteSpace(errEvent.Text))
-                    {
-                        _logger.LogWarning("[Docker-Pull-Error] {Err}", errEvent.Text);
-                    }
-                }
-            }
-
-            await report($"Docker 镜像 [{realImageName.Replace("docker.mslmc.cn/xiaoyululu/", "")}] 部署成功！", 99);
-        }
-        catch (Exception ex)
-        {
-            await report($"Docker 镜像拉取失败：{ex.Message}。请检查代理网络或 Registry 仓库配置。", -1, true, ex);
-            throw;
-        }
-    }
-
-    private static string FormatDockerLine(string line)
-    {
-        try
-        {
-            return line.Length > 20 ? line.Substring(0, 20) : line;
-        }
-        catch { return "处理中..."; }
-    }
-
-    /// <summary>
     /// 部署核心文件 (支持用户上传 或 远程下载)
     /// </summary>
     public async Task DeployCoreAsync(string serverId, string baseDir, string coreName, string? userUploadKey,
@@ -1025,7 +928,7 @@ public class ServerDeploymentService
     /// 返回值: 如果安装成功并需要修改启动命令，返回新的启动参数(args)；否则返回 null
     /// </summary>
     public async Task<string?> InstallForgeIfNeededAsync(string serverId, string baseDir, string coreName,
-        string javaConfig, ReportProgress report, string dockerImagePath = "MaioKc://DockerImage/Java/25")
+        string javaConfig, ReportProgress report)
     {
         try
         {
@@ -1058,7 +961,7 @@ public class ServerDeploymentService
                     PlatFormServices.GetOs() == "Windows" ? "java.exe" : "java");
             }
 
-            (bool success, string? mcVersion) = await installer.InstallNeoForge(baseDir, coreName, javaPath, dockerImagePath);
+            (bool success, string? mcVersion) = await installer.InstallNeoForge(baseDir, coreName, javaPath);
             installer.OnLog -= logHandler;
 
             if (success)
@@ -1146,9 +1049,7 @@ public class ServerDeploymentService
     internal static string ForgeArgsFileName(bool isWindows) => isWindows ? "win_args.txt" : "unix_args.txt";
 
     internal static bool UseWindowsForgeArgs(bool isWindowsHost, string javaConfig) =>
-        isWindowsHost &&
-        !javaConfig.Equals("docker-java", StringComparison.OrdinalIgnoreCase) &&
-        !javaConfig.Equals("docker-custom", StringComparison.OrdinalIgnoreCase);
+        isWindowsHost;
 
     internal static string? ResolveForgeArgs(string baseDir, string core, bool useWindowsArgs)
     {
@@ -1183,16 +1084,8 @@ public class ServerDeploymentService
         Directory.CreateDirectory(serverDir);
         Directory.CreateDirectory(Path.Combine(baseDir, "plugins")); // MCDR 插件目录(与 server/plugins 不同)
 
-        bool isDocker = "docker-custom".Equals(request.java, StringComparison.OrdinalIgnoreCase);
-
-        if (isDocker)
-        {
-            await report("检测到 Docker 部署模式，使用容器内置 Python 及 MCDR 环境。", 10);
-        }
-        else
-        {
-            // 验证python环境
-            string python = string.IsNullOrWhiteSpace(request.mcdrPython) ? "python" : request.mcdrPython.Trim();
+        // 验证python环境
+        string python = string.IsNullOrWhiteSpace(request.mcdrPython) ? "python" : request.mcdrPython.Trim();
             var (pyOk, pyVer) = await TryGetPythonVersionAsync(python);
             if (pyOk)
             {
@@ -1222,7 +1115,6 @@ public class ServerDeploymentService
                 var (pipOk, _) = await RunCommandAsync(python, pipArgs, baseDir, report, "pip", 600000);
                 await report(pipOk ? "MCDReforged 安装完成。" : "⚠ MCDReforged 自动安装失败，请稍后手动执行 pip install mcdreforged。", 30);
             }
-        }
 
         // java
         await EnsureJavaAsync(serverId, request.java ?? "", report, ct);
@@ -1253,7 +1145,7 @@ public class ServerDeploymentService
 
         // Forge/NeoForge 安装(在 server/ 内)
         string? forgeArgs = await InstallForgeIfNeededAsync(serverId, serverDir, request.core ?? "", request.java ?? "",
-            report, server.DockerImage);
+            report);
         if (!string.IsNullOrEmpty(forgeArgs))
         {
             coreForCommand = forgeArgs;
@@ -1296,7 +1188,7 @@ public class ServerDeploymentService
     /// </summary>
     private string ResolveJavaExecPath(string? javaConfig)
     {
-        if (string.IsNullOrWhiteSpace(javaConfig) || javaConfig is "java" or "none" or "docker-java" or "docker-custom")
+        if (string.IsNullOrWhiteSpace(javaConfig) || javaConfig is "java" or "none")
             return "java";
 
         if (javaConfig.StartsWith("MaioKc://Java/"))
@@ -1663,7 +1555,7 @@ public class ServerDeploymentService
 
     /// <summary>
     /// 递归移除文件夹及文件的“只读”属性
-    /// 解决 Linux/Docker 环境下 classes.jsa 无法被删除或覆盖的问题
+    /// 解决 Linux 环境下 classes.jsa 无法被删除或覆盖的问题
     /// </summary>
     private void RemoveReadOnlyAttributes(string directoryPath)
     {

@@ -54,7 +54,7 @@
               <Grid ColumnDefinitions="*,340">
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                   <TextBlock Text="启动方式" FontWeight="Medium" FontSize="14"/>
-                  <TextBlock Text="选择使用 Java 启动 Minecraft，自定义命令启动其他程序 (如 Bedrock, Python 等)，或使用 Docker 进行容器化。"
+                  <TextBlock Text="选择使用 Java 启动 Minecraft，或用自定义命令启动其他程序 (如 Bedrock, Python 等)。"
                              FontSize="12" Opacity="0.6" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="8">
@@ -63,11 +63,7 @@
                     <ComboBoxItem Content="使用本地版本 (Java)" Tag="local"/>
                     <ComboBoxItem Content="自定义路径 (Java)" Tag="custom"/>
                     <ComboBoxItem Content="环境变量 (Java)" Tag="env"/>
-                    <ComboBoxItem Content="Docker 猫慧云 内置运行时 (使用容器推荐这个)" Tag="docker-java"/>
-                    <ComboBoxItem Content="Docker 自定义容器" Tag="docker-custom"/>
                     <ComboBoxItem Content="MCDReforged (MCDR - 本地原生)" Tag="mcdr"/>
-                    <ComboBoxItem Content="MCDReforged (MCDR - Docker 内置 Java 容器)" Tag="mcdr-docker-java"/>
-                    <ComboBoxItem Content="MCDReforged (MCDR - Docker 自定义容器)" Tag="mcdr-docker-custom"/>
                     <ComboBoxItem Content="自定义命令 (无Java)" Tag="none"/>
                   </ComboBox>
 
@@ -75,13 +71,6 @@
                   <ComboBox x:Name="OnlineJavaCombo" HorizontalAlignment="Stretch" IsVisible="False" PlaceholderText="请选择 Java 在线版本"/>
                   <ComboBox x:Name="LocalJavaCombo" HorizontalAlignment="Stretch" IsVisible="False" PlaceholderText="选择已识别的本地 Java"/>
                   <TextBox x:Name="CustomJavaPathBox" IsVisible="False" PlaceholderText="输入 java 可执行文件完整路径"/>
-                  <ComboBox x:Name="DockerJavaVersionCombo" HorizontalAlignment="Stretch" IsVisible="False" PlaceholderText="请选择轻量容器内 Java 运行时版本">
-                    <ComboBoxItem Content="猫慧云 Docker镜像 [Java 8]" Tag="8"/>
-                    <ComboBoxItem Content="猫慧云 Docker镜像 [Java 11]" Tag="11"/>
-                    <ComboBoxItem Content="猫慧云 Docker镜像 [Java 17]" Tag="17"/>
-                    <ComboBoxItem Content="猫慧云 Docker镜像 [Java 21]" Tag="21"/>
-                    <ComboBoxItem Content="猫慧云 Docker镜像 [Java 25]" Tag="25"/>
-                  </ComboBox>
                 </StackPanel>
               </Grid>
 
@@ -110,244 +99,6 @@
             </StackPanel>
           </suki:GroupBox>
 
-          <!-- Docker 容器设置 -->
-          <suki:GroupBox x:Name="DockerGroup" Header="Docker 容器设置" IsVisible="False">
-            <StackPanel Spacing="12" Margin="4">
-              <!-- 基础镜像 -->
-              <Grid ColumnDefinitions="*,340">
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                  <TextBlock Text="容器基础镜像" FontWeight="Medium" FontSize="14"/>
-                  <TextBlock Text="当前运行实例所绑定的底层镜像生态。" FontSize="12" Opacity="0.6" Margin="0,2,0,0"/>
-                </StackPanel>
-                <TextBox Grid.Column="1" x:Name="DockerImageBox" PlaceholderText="例如 eclipse-temurin:21-jre"/>
-              </Grid>
-
-              <!-- 网络端口映射 -->
-              <Grid ColumnDefinitions="*,340">
-                <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0">
-                  <TextBlock Text="外部网络端口放行" FontWeight="Medium" FontSize="14"/>
-                  <TextBlock Text="将服务端口暴露给外界。切换为 Host 将共用物理机网络生态。"
-                             FontSize="12" Opacity="0.6" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="8">
-                  <StackPanel Orientation="Horizontal" Spacing="16">
-                    <RadioButton x:Name="PortModeMappedRadio" Content="端口映射" IsChecked="True" GroupName="PortModeGroup" IsCheckedChanged="OnPortModeRadioChecked"/>
-                    <RadioButton x:Name="PortModeHostRadio" Content="Host网络模式" GroupName="PortModeGroup" IsCheckedChanged="OnPortModeRadioChecked"/>
-                  </StackPanel>
-
-                  <!-- 映射端口列表 -->
-                  <StackPanel x:Name="PortMappingContainer" Spacing="6">
-                    <ItemsControl x:Name="PortItemsControl">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="local:PortMappingItem">
-                          <Grid ColumnDefinitions="*,Auto,*,Auto,Auto" Margin="0,2">
-                            <TextBox Grid.Column="0" Text="{Binding Host, Mode=TwoWay}" PlaceholderText="宿主机端口" FontSize="12"/>
-                            <TextBlock Grid.Column="1" Text=":" VerticalAlignment="Center" Margin="4,0" FontWeight="Bold" Opacity="0.5"/>
-                            <TextBox Grid.Column="2" Text="{Binding Container, Mode=TwoWay}" PlaceholderText="容器端口" FontSize="12"/>
-                            <ComboBox Grid.Column="3" SelectedValue="{Binding Protocol, Mode=TwoWay}" SelectedValueBinding="{Binding (ComboBoxItem).Tag}" Margin="4,0,0,0">
-                              <ComboBoxItem Content="TCP" Tag="tcp"/>
-                              <ComboBoxItem Content="UDP" Tag="udp"/>
-                            </ComboBox>
-                            <Button Grid.Column="4" Click="OnRemovePortRowClick" Classes="Flat" Margin="4,0,0,0" ToolTip.Tip="删除">
-                              <micon:MaterialIcon Kind="TrashCan" Width="14" Height="14"/>
-                            </Button>
-                          </Grid>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Content="+ 添加自定义映射端口" Click="OnAddPortRowClick" HorizontalAlignment="Stretch" Classes="Flat" FontSize="12"/>
-                  </StackPanel>
-                </StackPanel>
-              </Grid>
-
-              <!-- 折叠面板：Docker 高级选项 -->
-              <Expander Header="Docker 容器高级参数选项 (网络、目录挂载与算力限额)" HorizontalAlignment="Stretch" Margin="0,4,0,0">
-                <StackPanel Spacing="12" Margin="4,8">
-                  <Border Background="{DynamicResource SukiLightBorderBrush}" CornerRadius="6" Padding="10">
-                    <TextBlock Text="💡 这里是 Docker 容器的高级配置，修改这里的配置时请确保您知道您在做什么。" FontSize="12" Opacity="0.8"/>
-                  </Border>
-
-                  <!-- 工作目录 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="容器工作目录" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="容器内部的数据挂载绝对目录，默认为 /maiokc-data。" FontSize="11" Opacity="0.6"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="6">
-                      <RadioButton x:Name="WorkDirDefaultRadio" Content="默认 (/maiokc-data)" IsChecked="True" GroupName="WorkDirGroup" IsCheckedChanged="OnWorkDirRadioChecked"/>
-                      <RadioButton x:Name="WorkDirCustomRadio" Content="自定义路径" GroupName="WorkDirGroup" IsCheckedChanged="OnWorkDirRadioChecked"/>
-                      <TextBox x:Name="DockerWorkingDirBox" PlaceholderText="必须以 / 开头，例如 /my-server" IsVisible="False"/>
-                    </StackPanel>
-                  </Grid>
-
-                  <!-- 网络拓扑模式 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="Docker 网络拓扑模式" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="容器加入的虚拟网桥群。bridge / host / 自定义网络。" FontSize="11" Opacity="0.6"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerNetworkModeBox" PlaceholderText="如 bridge 或 maiokc-net"/>
-                  </Grid>
-
-                  <!-- 内网集群别名 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="内网集群服务解析别名" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="自定义隔离局域网内的通用容器代号，原生标准网桥下不可配置。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerNetworkAliasBox" PlaceholderText="输入微服务局域网别名"/>
-                  </Grid>
-
-                  <!-- 数据卷高级挂载 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0">
-                      <TextBlock Text="数据卷高级映射目录" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="用于添加额外的外部宿主机数据卷。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="6">
-                      <ItemsControl x:Name="VolumeItemsControl">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate DataType="local:VolumeMappingItem">
-                            <Grid ColumnDefinitions="*,Auto,*,Auto" Margin="0,2">
-                              <TextBox Grid.Column="0" Text="{Binding Host, Mode=TwoWay}" PlaceholderText="宿主机路径" FontSize="12"/>
-                              <TextBlock Grid.Column="1" Text=":" VerticalAlignment="Center" Margin="4,0" FontWeight="Bold" Opacity="0.5"/>
-                              <TextBox Grid.Column="2" Text="{Binding Container, Mode=TwoWay}" PlaceholderText="容器内路径" FontSize="12"/>
-                              <Button Grid.Column="3" Click="OnRemoveVolumeRowClick" Classes="Flat" Margin="4,0,0,0">
-                                <micon:MaterialIcon Kind="TrashCan" Width="14" Height="14"/>
-                              </Button>
-                            </Grid>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                      <Button Content="+ 追加新数据挂载卷" Click="OnAddVolumeRowClick" HorizontalAlignment="Stretch" Classes="Flat" FontSize="12"/>
-                    </StackPanel>
-                  </Grid>
-
-                  <!-- CPU 算力上限 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="容器 CPU 算力分配上限 (%)" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="限额最高核心总比例。不设代表不限制。100%为1个核心。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <NumericUpDown Grid.Column="1" x:Name="DockerCpuPercentageBox" Minimum="1" Maximum="1000"/>
-                  </Grid>
-
-                  <!-- Cpuset 绑核 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="核定绑定的物理 CPU 核心 (Cpuset)" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="例如指定 0,1 或范围 0-3。" FontSize="11" Opacity="0.6"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerCpuCoresBox" PlaceholderText="不绑核请留空，例如 0-2"/>
-                  </Grid>
-
-                  <!-- 物理外部边界内存限制 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="容器物理外部边界内存限制 (MB)" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="Cgroups 物理内存封顶值。需大于 JVM 最大 Xmx。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <NumericUpDown Grid.Column="1" x:Name="DockerMaxMemoryMbBox" Minimum="4"/>
-                  </Grid>
-
-                  <!-- 虚拟交换空间限制 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="容器虚拟交换空间限制 (MB)" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="允许爆内存时向磁盘借用的虚拟内存最大空间。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <NumericUpDown Grid.Column="1" x:Name="DockerMaxSwapMbBox" Minimum="0"/>
-                  </Grid>
-
-                  <!-- 磁盘容量限制 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="容器磁盘容量上限限制 (仅Linux)" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="例如 15g 或 500m。" FontSize="11" Opacity="0.6"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerMaxStorageBox" PlaceholderText="未设置代表不限制，例如 20g"/>
-                  </Grid>
-
-                  <!-- 上传吞吐限速 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="网络出口最高上传吞吐限速" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="例如 500k, 2mb 或 2mbps。" FontSize="11" Opacity="0.6"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerUploadRateBox" PlaceholderText="留空不限制，例如 5mb"/>
-                  </Grid>
-
-                  <!-- 下载吞吐限速 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="网络入口最高下载吞吐限速" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="格式同上传限速。" FontSize="11" Opacity="0.6"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerDownloadRateBox" PlaceholderText="留空不限制，例如 10mb"/>
-                  </Grid>
-
-                  <!-- 环境变量列表 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0">
-                      <TextBlock Text="容器基础环境变量" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="注入自定义环境变量如 TZ=Asia/Shanghai。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="6">
-                      <ItemsControl x:Name="EnvItemsControl">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate DataType="local:EnvVarItem">
-                            <Grid ColumnDefinitions="*,Auto,*,Auto" Margin="0,2">
-                              <TextBox Grid.Column="0" Text="{Binding Key, Mode=TwoWay}" PlaceholderText="KEY" FontSize="12"/>
-                              <TextBlock Grid.Column="1" Text="=" VerticalAlignment="Center" Margin="4,0" FontWeight="Bold" Opacity="0.5"/>
-                              <TextBox Grid.Column="2" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="VALUE" FontSize="12"/>
-                              <Button Grid.Column="3" Click="OnRemoveEnvRowClick" Classes="Flat" Margin="4,0,0,0">
-                                <micon:MaterialIcon Kind="TrashCan" Width="14" Height="14"/>
-                              </Button>
-                            </Grid>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                      <Button Content="+ 新增环境变量" Click="OnAddEnvRowClick" HorizontalAlignment="Stretch" Classes="Flat" FontSize="12"/>
-                    </StackPanel>
-                  </Grid>
-
-                  <!-- Hosts 静态映射 -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0">
-                      <TextBlock Text="宿主机高级 Hosts 静态映射" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="配置 Host -> IP 映射。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="6">
-                      <ItemsControl x:Name="HostItemsControl">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate DataType="local:HostMappingItem">
-                            <Grid ColumnDefinitions="*,Auto,*,Auto" Margin="0,2">
-                              <TextBox Grid.Column="0" Text="{Binding Domain, Mode=TwoWay}" PlaceholderText="域名(如 db.local)" FontSize="12"/>
-                              <TextBlock Grid.Column="1" Text="->" VerticalAlignment="Center" Margin="4,0" FontWeight="Bold" Opacity="0.5"/>
-                              <TextBox Grid.Column="2" Text="{Binding IP, Mode=TwoWay}" PlaceholderText="IP地址" FontSize="12"/>
-                              <Button Grid.Column="3" Click="OnRemoveHostRowClick" Classes="Flat" Margin="4,0,0,0">
-                                <micon:MaterialIcon Kind="TrashCan" Width="14" Height="14"/>
-                              </Button>
-                            </Grid>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                      <Button Content="+ 添加 Hosts 静态映射" Click="OnAddHostRowClick" HorizontalAlignment="Stretch" Classes="Flat" FontSize="12"/>
-                    </StackPanel>
-                  </Grid>
-
-                  <!-- ExtraArgs -->
-                  <Grid ColumnDefinitions="*,340">
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                      <TextBlock Text="Docker CLI 原生附加参数" FontWeight="Medium" FontSize="13"/>
-                      <TextBlock Text="透传给 docker run 命令的额外参数。" FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <TextBox Grid.Column="1" x:Name="DockerExtraArgsBox" PlaceholderText="例如 --privileged 或 --dns=8.8.8.8"/>
-                  </Grid>
-                </StackPanel>
-              </Expander>
-            </StackPanel>
-          </suki:GroupBox>
 
           <!-- 核心管理 (Java 模式专享) -->
           <suki:GroupBox x:Name="CoreGroup" Header="核心管理">

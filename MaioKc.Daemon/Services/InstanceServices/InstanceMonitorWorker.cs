@@ -1,5 +1,3 @@
-using CliWrap;
-using CliWrap.Buffered;
 using Microsoft.AspNetCore.SignalR;
 using MaioKc.Daemon.Hubs;
 using System.Diagnostics;
@@ -9,7 +7,7 @@ using MaioKc.Daemon.Utils;
 namespace MaioKc.Daemon.Services.InstanceServices;
 
 /// <summary>
-/// 实例资源监控后台服务：周期采集运行中实例的 CPU/内存占用（原生进程与 Docker 容器），
+/// 实例资源监控后台服务：周期采集运行中实例的 CPU/内存占用（原生进程），
 /// 并通过 SignalR 推送给前端。以 BackgroundService 形式随宿主启动（AddHostedService），
 /// </summary>
 public class InstanceMonitorWorker : BackgroundService
@@ -44,22 +42,6 @@ public class InstanceMonitorWorker : BackgroundService
                 {
                     if (!_stateStore.HasAnyActive) continue;
 
-                    // 批量查询Docker容器状态
-                    var dockerInstanceIds = new List<uint>();
-                    foreach (var kvp in _stateStore.ActiveEntries)
-                    {
-                        if (kvp.Value.IsDocker && !kvp.Value.IsInitializing)
-                        {
-                            dockerInstanceIds.Add(kvp.Key);
-                        }
-                    }
-
-                    Dictionary<string, (double cpu, long memory)> dockerStatsMap = null!;
-                    if (dockerInstanceIds.Count > 0)
-                    {
-                        dockerStatsMap = await GetBatchDockerStatsAsync(dockerInstanceIds, stoppingToken);
-                    }
-
                     // 遍历推送
                     foreach (var kvp in _stateStore.ActiveEntries)
                     {
@@ -68,22 +50,6 @@ public class InstanceMonitorWorker : BackgroundService
 
                         try
                         {
-                            if (context.IsDocker)
-                            {
-                                if (context.IsInitializing) continue;
-
-                                string containerName = $"maiokc-container-{instanceId}";
-                                if (dockerStatsMap != null && dockerStatsMap.TryGetValue(containerName, out var stats))
-                                {
-                                    await _hubContext.Clients.Group(instanceId.ToString()).SendAsync("ReceiveStatus",
-                                        instanceId,
-                                        Math.Round(stats.cpu, 2),
-                                        stats.memory
-                                    );
-                                }
-                                continue;
-                            }
-
                             // 原生宿主机实例
                             if (context.Process == null || context.Process.HasExited || context.IsInitializing)
                             {
@@ -197,68 +163,6 @@ public class InstanceMonitorWorker : BackgroundService
         }
 
         _logger.LogInformation("[Monitor] 实例资源监控服务已停止");
-    }
-
-    /// <summary>
-    /// 批量获取所有活动 Docker 容器的 CPU 与内存指标 (按配置核心数折算，最高 100%)
-    /// </summary>
-    private async Task<Dictionary<string, (double cpu, long memory)>> GetBatchDockerStatsAsync(List<uint> dockerInstanceIds, CancellationToken stoppingToken)
-    {
-        var statsMap = new Dictionary<string, (double cpu, long memory)>();
-        if (dockerInstanceIds == null || dockerInstanceIds.Count == 0) return statsMap;
-
-        try
-        {
-            var containerNames = dockerInstanceIds.Select(id => $"maiokc-container-{id}").ToList();
-            var args = new List<string> { "stats", "--no-stream", "--format", "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}" };
-            args.AddRange(containerNames);
-
-            var result = await Cli.Wrap("docker")
-                .WithArguments(args)
-                .WithValidation(CommandResultValidation.None)
-                .ExecuteBufferedAsync(stoppingToken);
-
-            if (result.ExitCode != 0 || string.IsNullOrWhiteSpace(result.StandardOutput))
-                return statsMap;
-
-            var lines = result.StandardOutput.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            foreach (var line in lines)
-            {
-                // 输出格式: "maiokc-container-1|150.35%|345.2MiB / 8GiB"
-                var parsed = InstanceMetricsUtils.ParseDockerStatsLine(line);
-                if (parsed == null) continue;
-
-                var (instanceId, containerName, rawCpu, memoryBytes) = parsed.Value;
-
-                // 优先从内存 ServerContext 获取预计算好的 CPU 基准
-                double baseLimitPercentage = 0;
-                if (_stateStore.Get(instanceId) is { } context)
-                {
-                    baseLimitPercentage = context.CpuBaseLimitPercentage;
-                }
-
-                // 回退宿主机核心数
-                if (baseLimitPercentage <= 0)
-                {
-                    baseLimitPercentage = Environment.ProcessorCount * 100.0;
-                }
-
-                // 计算相对占用，封顶 100%
-                double normalizedCpu = InstanceMetricsUtils.NormalizeDockerCpu(rawCpu, baseLimitPercentage);
-
-                statsMap[containerName] = (normalizedCpu, memoryBytes);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            throw; // 关停取消不视为失败，向上传递由 ExecuteAsync 统一处理
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning($"[Monitor] 批量提取 Docker 容器状态失败: {ex.Message}");
-        }
-
-        return statsMap;
     }
 
     /// <summary>

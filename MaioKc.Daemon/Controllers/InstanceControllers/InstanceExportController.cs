@@ -159,14 +159,6 @@ public class InstanceExportController : ControllerBase
         if (java.StartsWith(managedJavaPrefix, StringComparison.OrdinalIgnoreCase))
             return ReadJavaMajor(java[managedJavaPrefix.Length..]);
 
-        if (java is "docker-java" or "docker-custom")
-        {
-            var image = DockerImageResolver.Resolve(server.DockerImage);
-            var preset = DockerImageResolver.GetPresetImages().FirstOrDefault(
-                preset => preset.Image.Equals(image, StringComparison.OrdinalIgnoreCase));
-            return preset == null ? null : preset.Pseudo[DockerImageResolver.PseudoPrefix.Length..];
-        }
-
         try
         {
             var candidates = await _javaScannerService.ScanJavaAsync();

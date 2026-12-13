@@ -232,8 +232,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                             var server = IConfigBase.ServerList.GetServer(instanceId);
                             int waitTimeMs = (server?.ForceExitDelay ?? 10) * 1000;
 
-                            bool isDockerMode = server != null && (server.Java == "docker-java" || server.Java == "docker-custom");
-
                             try
                             {
                                 if (isSchrodingerState)
@@ -242,17 +240,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                     // 没有StdIn 只能kill了
                                     _console.RecordLog(instanceId, context,
                                         ">>> [MaioKc-Daemon] 服务端处于特殊接管状态，无法发送安全停止命令，正在强制结束进程...");
-
-                                    if (isDockerMode)
-                                    {
-                                        Process.Start(new ProcessStartInfo
-                                        {
-                                            FileName = "docker",
-                                            Arguments = $"rm -f maiokc-container-{instanceId}",
-                                            CreateNoWindow = true,
-                                            UseShellExecute = false
-                                        })?.WaitForExit(3000);
-                                    }
 
                                     context.Process.Kill(true);
                                 }
@@ -265,18 +252,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                     {
                                         context.StopWasForced = true;
                                         // 超时未退出 -> 强制树形结束
-                                        if (isDockerMode)
-                                        {
-                                            _logger.LogInformation($"[Docker-Guard] 实例 {instanceId} 关闭超时，正在强行清理容器...");
-                                            Process.Start(new ProcessStartInfo
-                                            {
-                                                FileName = "docker",
-                                                Arguments = $"rm -f maiokc-container-{instanceId}",
-                                                CreateNoWindow = true,
-                                                UseShellExecute = false
-                                            })?.WaitForExit(3000);
-                                        }
-
                                         context.Process.Kill(true);
                                         _console.RecordLog(instanceId, context, "[MaioKc] 服务器超时，已强制结束进程树");
                                         _logger.LogWarning($"服务器实例 {instanceId} 关闭超时，已强制结束进程树");
@@ -291,17 +266,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                                 context.StopWasForced = true;
                                 try
                                 {
-                                    if (isDockerMode)
-                                    {
-                                        Process.Start(new ProcessStartInfo
-                                        {
-                                            FileName = "docker",
-                                            Arguments = $"rm -f maiokc-container-{instanceId}",
-                                            CreateNoWindow = true,
-                                            UseShellExecute = false
-                                        })?.WaitForExit(3000);
-                                    }
-
                                     context.Process.Kill(true);
                                 }
                                 catch
@@ -347,7 +311,7 @@ public class InstanceLifecycleService : IInstanceLifecycleService
             Timestamp = DateTime.Now
         });
 
-        bool isMcServer = server != null && server.Java is not ("none" or "docker-custom");
+        bool isMcServer = server != null && server.Java is not "none";
         bool sent;
         if (!isMcServer && (string.IsNullOrEmpty(server?.StopCommand) || server.StopCommand == "^c"))
         {
@@ -401,19 +365,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
             {
                 context.IsStopping = true;
                 context.StopWasForced = true;
-
-                var serverInfo = IConfigBase.ServerList?.GetServer(instanceId);
-                if (serverInfo != null && (serverInfo.Java == "docker-java" || serverInfo.Java == "docker-custom"))
-                {
-                    _logger.LogInformation($"[Docker-Guard] 正在强行终结容器: maiokc-container-{instanceId}");
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = "docker",
-                        Arguments = $"rm -f maiokc-container-{instanceId}",
-                        CreateNoWindow = true,
-                        UseShellExecute = false
-                    })?.WaitForExit(3000);
-                }
 
                 if (context.PtyConnection != null)
                 {
@@ -569,21 +520,6 @@ public class InstanceLifecycleService : IInstanceLifecycleService
                         _instanceConsole.SendCommand(kvp.Key, "stop");
                         if (!context.Process.WaitForExit(5000))
                         {
-                            if (context.IsDocker)
-                            {
-                                try
-                                {
-                                    Process.Start(new ProcessStartInfo
-                                    {
-                                        FileName = "docker",
-                                        Arguments = $"rm -f maiokc-container-{kvp.Key}",
-                                        CreateNoWindow = true,
-                                        UseShellExecute = false
-                                    })?.WaitForExit(3000);
-                                }
-                                catch { }
-                            }
-
                             context.Process.Kill(true);
                         }
                     }

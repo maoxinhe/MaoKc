@@ -22,9 +22,6 @@
 		<AssemblyTrademark>猫慧云</AssemblyTrademark>
 		<AssemblyCulture>zh-CN</AssemblyCulture>
 		<NeutralLanguage>zh-CN</NeutralLanguage>
-		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-		<ContainerRepository>maohuiyun/daemon</ContainerRepository>
-		<ContainerImageTags>latest;$(Version)</ContainerImageTags>
 	</PropertyGroup>
 
 	<ItemGroup>

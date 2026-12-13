@@ -14,11 +14,8 @@ using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -36,12 +33,6 @@ public partial class InstanceSettingsTab : UserControl
     private string? _pendingCoreSha256;
     private string? _pendingCoreFileKey;
 
-    // 绑定数据集合
-    public ObservableCollection<PortMappingItem> PortList { get; } = new();
-    public ObservableCollection<VolumeMappingItem> VolumeList { get; } = new();
-    public ObservableCollection<EnvVarItem> EnvList { get; } = new();
-    public ObservableCollection<HostMappingItem> HostList { get; } = new();
-
     // SignalR 监听服务
     private UpdateProgressSignalRService? _updateSignalR;
 
@@ -50,11 +41,6 @@ public partial class InstanceSettingsTab : UserControl
     public InstanceSettingsTab()
     {
         InitializeComponent();
-
-        PortItemsControl.ItemsSource = PortList;
-        VolumeItemsControl.ItemsSource = VolumeList;
-        EnvItemsControl.ItemsSource = EnvList;
-        HostItemsControl.ItemsSource = HostList;
 
         MinMUnitCombo.SelectedIndex = 0;
         MaxMUnitCombo.SelectedIndex = 0;
@@ -289,9 +275,6 @@ public partial class InstanceSettingsTab : UserControl
 
         // 解析 Java 模式
         ParseJavaType(s);
-
-        // 解析 Docker 属性
-        ParseDockerSettings(s);
     }
 
     private void ParseJavaType(McServerInfo.ServerInfo s)
@@ -301,22 +284,10 @@ public partial class InstanceSettingsTab : UserControl
 
         if (args.Contains("mcdreforged"))
         {
-            if (java == "docker-java" || java == "docker-custom")
-            {
-                bool isPreset = string.IsNullOrEmpty(s.DockerImage) || s.DockerImage.StartsWith("MaioKc://DockerImage/Java/");
-                SelectComboByTag(JavaTypeCombo, isPreset ? "mcdr-docker-java" : "mcdr-docker-custom");
-            }
-            else
-            {
-                SelectComboByTag(JavaTypeCombo, "mcdr");
-            }
+            SelectComboByTag(JavaTypeCombo, "mcdr");
 
             var match = Regex.Match(args, @"^\s*""?([^""]+?)""?\s+-m\s+mcdreforged");
             McdrPythonBox.Text = match.Success ? match.Groups[1].Value.Trim() : "python";
-        }
-        else if (java == "docker-java" || java == "docker-custom")
-        {
-            SelectComboByTag(JavaTypeCombo, java);
         }
         else if (java == "none")
         {
@@ -350,119 +321,6 @@ public partial class InstanceSettingsTab : UserControl
         UpdateModeVisibilities();
     }
 
-    private void ParseDockerSettings(McServerInfo.ServerInfo s)
-    {
-        DockerImageBox.Text = s.DockerImage ?? "MaioKc://DockerImage/Java/25";
-        if (s.DockerImage?.StartsWith("MaioKc://DockerImage/Java/") == true)
-        {
-            string ver = s.DockerImage.Replace("MaioKc://DockerImage/Java/", "");
-            SelectComboByTag(DockerJavaVersionCombo, ver);
-        }
-        else
-        {
-            SelectComboByTag(DockerJavaVersionCombo, "21");
-        }
-
-        // 工作目录
-        if (s.DockerWorkingDir == "/maiokc-data" || string.IsNullOrEmpty(s.DockerWorkingDir))
-        {
-            WorkDirDefaultRadio.IsChecked = true;
-            DockerWorkingDirBox.IsVisible = false;
-            DockerWorkingDirBox.Text = "/maiokc-data";
-        }
-        else
-        {
-            WorkDirCustomRadio.IsChecked = true;
-            DockerWorkingDirBox.IsVisible = true;
-            DockerWorkingDirBox.Text = s.DockerWorkingDir;
-        }
-
-        DockerNetworkModeBox.Text = s.DockerNetworkMode ?? "bridge";
-        DockerNetworkAliasBox.Text = s.DockerNetworkAlias ?? "";
-
-        // 端口映射
-        string ports = s.DockerPorts ?? "";
-        if (ports == "0")
-        {
-            PortModeHostRadio.IsChecked = true;
-            PortMappingContainer.IsVisible = false;
-            PortList.Clear();
-        }
-        else
-        {
-            PortModeMappedRadio.IsChecked = true;
-            PortMappingContainer.IsVisible = true;
-            PortList.Clear();
-            if (!string.IsNullOrWhiteSpace(ports))
-            {
-                foreach (var p in ports.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                {
-                    var parts = p.Split(':');
-                    string host = parts.Length > 0 ? parts[0] : "";
-                    string rest = parts.Length > 1 ? parts[1] : "";
-                    var cParts = rest.Split('/');
-                    string container = cParts.Length > 0 ? cParts[0] : "";
-                    string proto = cParts.Length > 1 ? cParts[1].ToLower() : "tcp";
-                    PortList.Add(new PortMappingItem { Host = host, Container = container, Protocol = proto });
-                }
-            }
-        }
-
-        // Volume
-        VolumeList.Clear();
-        if (!string.IsNullOrWhiteSpace(s.DockerVolumes))
-        {
-            foreach (var v in s.DockerVolumes.Split(',', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var parts = v.Split(':');
-                VolumeList.Add(new VolumeMappingItem
-                {
-                    Host = parts.Length > 0 ? parts[0] : "",
-                    Container = parts.Length > 1 ? parts[1] : ""
-                });
-            }
-        }
-
-        // EnvVars
-        EnvList.Clear();
-        if (!string.IsNullOrWhiteSpace(s.DockerEnvVars))
-        {
-            foreach (var e in s.DockerEnvVars.Split(',', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var parts = e.Split('=');
-                EnvList.Add(new EnvVarItem
-                {
-                    Key = parts.Length > 0 ? parts[0] : "",
-                    Value = parts.Length > 1 ? parts[1] : ""
-                });
-            }
-        }
-
-        // Hosts
-        HostList.Clear();
-        if (!string.IsNullOrWhiteSpace(s.DockerExtraHosts))
-        {
-            foreach (var h in s.DockerExtraHosts.Split(',', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var parts = h.Split(':');
-                HostList.Add(new HostMappingItem
-                {
-                    Domain = parts.Length > 0 ? parts[0] : "",
-                    IP = parts.Length > 1 ? parts[1] : ""
-                });
-            }
-        }
-
-        DockerCpuPercentageBox.Value = s.DockerCpuPercentage;
-        DockerCpuCoresBox.Text = s.DockerCpuCores ?? "";
-        DockerMaxMemoryMbBox.Value = s.DockerMaxMemoryMb;
-        DockerMaxSwapMbBox.Value = s.DockerMaxSwapMb;
-        DockerMaxStorageBox.Text = s.DockerMaxStorage ?? "";
-        DockerUploadRateBox.Text = s.DockerUploadRate ?? "";
-        DockerDownloadRateBox.Text = s.DockerDownloadRate ?? "";
-        DockerExtraArgsBox.Text = s.DockerExtraArgs ?? "";
-    }
-
     private UpdateServerRequest BuildUpdateSettings()
     {
         string javaTypeTag = GetSelectedComboTag(JavaTypeCombo) ?? "online";
@@ -474,7 +332,6 @@ public partial class InstanceSettingsTab : UserControl
         if (GetSelectedComboTag(MaxMUnitCombo) == "GB") maxMValue *= 1024;
 
         string javaVal = "none";
-        string dockerImg = DockerImageBox.Text ?? "MaioKc://DockerImage/Java/25";
 
         if (javaTypeTag == "online")
         {
@@ -493,29 +350,9 @@ public partial class InstanceSettingsTab : UserControl
         {
             javaVal = "java";
         }
-        else if (javaTypeTag == "docker-java")
-        {
-            javaVal = "docker-java";
-            string dockerVer = GetSelectedComboTag(DockerJavaVersionCombo) ?? "21";
-            dockerImg = $"MaioKc://DockerImage/Java/{dockerVer}";
-        }
-        else if (javaTypeTag == "docker-custom")
-        {
-            javaVal = "docker-custom";
-        }
         else if (javaTypeTag == "mcdr")
         {
             javaVal = "none";
-        }
-        else if (javaTypeTag == "mcdr-docker-java")
-        {
-            javaVal = "docker-custom";
-            string dockerVer = GetSelectedComboTag(DockerJavaVersionCombo) ?? "21";
-            dockerImg = $"MaioKc://DockerImage/Java/{dockerVer}";
-        }
-        else if (javaTypeTag == "mcdr-docker-custom")
-        {
-            javaVal = "docker-custom";
         }
         else if (javaTypeTag == "none")
         {
@@ -529,33 +366,6 @@ public partial class InstanceSettingsTab : UserControl
             string quoted = py.Contains(' ') && !py.StartsWith("\"") ? $"\"{py}\"" : py;
             argsVal = $"{quoted} -m mcdreforged start";
         }
-
-        // 端口映射序列化
-        string dockerPortsVal = "0";
-        if (PortModeMappedRadio.IsChecked == true)
-        {
-            dockerPortsVal = string.Join(",", PortList
-                .Where(p => !string.IsNullOrWhiteSpace(p.Host) && !string.IsNullOrWhiteSpace(p.Container))
-                .Select(p => $"{p.Host.Trim()}:{p.Container.Trim()}/{p.Protocol}"));
-        }
-
-        // Volume 序列化
-        string dockerVolumesVal = string.Join(",", VolumeList
-            .Where(v => !string.IsNullOrWhiteSpace(v.Host) && !string.IsNullOrWhiteSpace(v.Container))
-            .Select(v => $"{v.Host.Trim()}:{v.Container.Trim()}"));
-
-        // EnvVars 序列化
-        string dockerEnvVarsVal = string.Join(",", EnvList
-            .Where(e => !string.IsNullOrWhiteSpace(e.Key))
-            .Select(e => $"{e.Key.Trim()}={e.Value.Trim()}"));
-
-        // Hosts 序列化
-        string dockerExtraHostsVal = string.Join(",", HostList
-            .Where(h => !string.IsNullOrWhiteSpace(h.Domain) && !string.IsNullOrWhiteSpace(h.IP))
-            .Select(h => $"{h.Domain.Trim()}:{h.IP.Trim()}"));
-
-        // 工作目录
-        string workingDir = WorkDirCustomRadio.IsChecked == true ? (DockerWorkingDirBox.Text ?? "/maiokc-data") : "/maiokc-data";
 
         // Yggdrasil API
         string authTag = GetSelectedComboTag(AuthSelectCombo) ?? "none";
@@ -604,22 +414,6 @@ public partial class InstanceSettingsTab : UserControl
             WorldPath = NormalizeRelativeInstancePath(WorldPathBox.Text, "world"),
             RegionPath = NormalizeRelativeInstancePath(RegionPathBox.Text, "region"),
             RconMode = rconModeVal,
-            DockerImage = dockerImg,
-            DockerWorkingDir = workingDir,
-            DockerVolumes = string.IsNullOrEmpty(dockerVolumesVal) ? null : dockerVolumesVal,
-            DockerEnvVars = string.IsNullOrEmpty(dockerEnvVarsVal) ? null : dockerEnvVarsVal,
-            DockerNetworkMode = DockerNetworkModeBox.Text ?? "bridge",
-            DockerNetworkAlias = string.IsNullOrEmpty(DockerNetworkAliasBox.Text) ? null : DockerNetworkAliasBox.Text,
-            DockerPorts = dockerPortsVal,
-            DockerCpuPercentage = (int?)DockerCpuPercentageBox.Value,
-            DockerCpuCores = string.IsNullOrEmpty(DockerCpuCoresBox.Text) ? null : DockerCpuCoresBox.Text,
-            DockerMaxMemoryMb = (int?)DockerMaxMemoryMbBox.Value,
-            DockerMaxSwapMb = (int?)DockerMaxSwapMbBox.Value,
-            DockerMaxStorage = string.IsNullOrEmpty(DockerMaxStorageBox.Text) ? null : DockerMaxStorageBox.Text,
-            DockerUploadRate = string.IsNullOrEmpty(DockerUploadRateBox.Text) ? null : DockerUploadRateBox.Text,
-            DockerDownloadRate = string.IsNullOrEmpty(DockerDownloadRateBox.Text) ? null : DockerDownloadRateBox.Text,
-            DockerExtraArgs = string.IsNullOrEmpty(DockerExtraArgsBox.Text) ? null : DockerExtraArgsBox.Text,
-            DockerExtraHosts = string.IsNullOrEmpty(dockerExtraHostsVal) ? null : dockerExtraHostsVal,
             ExpireTime = expireTime,
             CoreUrl = _pendingCoreUrl,
             CoreSha256 = _pendingCoreSha256,
@@ -632,10 +426,7 @@ public partial class InstanceSettingsTab : UserControl
             req.Core = "none";
             req.MinM = 1027;
             req.MaxM = 1102;
-            if (!IsDockerMode(javaTypeTag))
-            {
-                req.Java = "none";
-            }
+            req.Java = "none";
             req.CoreUrl = null;
             req.CoreSha256 = null;
             req.CoreFileKey = null;
@@ -668,20 +459,15 @@ public partial class InstanceSettingsTab : UserControl
         OnlineJavaCombo.IsVisible = tag == "online";
         LocalJavaCombo.IsVisible = tag == "local";
         CustomJavaPathBox.IsVisible = tag == "custom";
-        DockerJavaVersionCombo.IsVisible = tag == "docker-java" || tag == "mcdr-docker-java";
 
         bool isMcdr = IsMcdrMode(tag);
         bool showJavaOnly = IsShowJavaOnlyMode(tag);
-        bool isDockerMode = IsDockerMode(tag);
 
         McdrPanel.IsVisible = isMcdr;
-        ArgsTitleText.Text = (tag == "none" || tag == "docker-custom") ? "启动命令 (Command)" : "启动参数 (JVM Args)";
-        ArgsDescText.Text = (tag == "none" || tag == "docker-custom")
+        ArgsTitleText.Text = tag == "none" ? "启动命令 (Command)" : "启动参数 (JVM Args)";
+        ArgsDescText.Text = tag == "none"
             ? "完全自定义的启动命令。程序将直接执行此段内容，不依赖 Java 环境。"
             : "传递给 Java 的启动参数，如 GC 策略 (例如 -XX:+UseG1GC)";
-
-        DockerGroup.IsVisible = isDockerMode;
-        DockerImageBox.IsEnabled = tag != "docker-java" && tag != "mcdr-docker-java";
 
         CoreGroup.IsVisible = showJavaOnly;
         ResourceGroup.IsVisible = showJavaOnly;
@@ -690,16 +476,13 @@ public partial class InstanceSettingsTab : UserControl
     }
 
     private static bool IsMcdrMode(string tag)
-        => tag is "mcdr" or "mcdr-docker-java" or "mcdr-docker-custom";
+        => tag is "mcdr";
 
     private static bool IsCustomLikeMode(string tag)
-        => tag is "none" or "mcdr" or "mcdr-docker-java" or "mcdr-docker-custom";
+        => tag is "none" or "mcdr";
 
     private static bool IsShowJavaOnlyMode(string tag)
-        => tag is "online" or "local" or "custom" or "env" or "docker-java";
-
-    private static bool IsDockerMode(string tag)
-        => tag is "docker-java" or "docker-custom" or "mcdr-docker-java" or "mcdr-docker-custom";
+        => tag is "online" or "local" or "custom" or "env";
 
     private void ApplyMcdrDefaults()
     {
@@ -777,65 +560,6 @@ public partial class InstanceSettingsTab : UserControl
     private void OnAutoRestartToggleCheckedChanged(object? sender, RoutedEventArgs e)
     {
         ForceAutoRestartPanel.IsVisible = AutoRestartToggle.IsChecked ?? false;
-    }
-
-    private void OnPortModeRadioChecked(object? sender, RoutedEventArgs e)
-    {
-        PortMappingContainer.IsVisible = PortModeMappedRadio.IsChecked == true;
-        if (PortModeHostRadio.IsChecked == true)
-        {
-            DockerNetworkModeBox.Text = "host";
-            DockerNetworkAliasBox.Text = "";
-        }
-        else if (DockerNetworkModeBox.Text == "host")
-        {
-            DockerNetworkModeBox.Text = "bridge";
-        }
-    }
-
-    private void OnWorkDirRadioChecked(object? sender, RoutedEventArgs e)
-    {
-        DockerWorkingDirBox.IsVisible = WorkDirCustomRadio.IsChecked == true;
-    }
-
-    #endregion
-
-    #region 列表动态增删行 (Port, Volume, Env, Host)
-
-    private void OnAddPortRowClick(object? sender, RoutedEventArgs e)
-        => PortList.Add(new PortMappingItem { Host = "", Container = "", Protocol = "tcp" });
-
-    private void OnRemovePortRowClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.DataContext is PortMappingItem item)
-            PortList.Remove(item);
-    }
-
-    private void OnAddVolumeRowClick(object? sender, RoutedEventArgs e)
-        => VolumeList.Add(new VolumeMappingItem { Host = "", Container = "" });
-
-    private void OnRemoveVolumeRowClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.DataContext is VolumeMappingItem item)
-            VolumeList.Remove(item);
-    }
-
-    private void OnAddEnvRowClick(object? sender, RoutedEventArgs e)
-        => EnvList.Add(new EnvVarItem { Key = "", Value = "" });
-
-    private void OnRemoveEnvRowClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.DataContext is EnvVarItem item)
-            EnvList.Remove(item);
-    }
-
-    private void OnAddHostRowClick(object? sender, RoutedEventArgs e)
-        => HostList.Add(new HostMappingItem { Domain = "", IP = "" });
-
-    private void OnRemoveHostRowClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.DataContext is HostMappingItem item)
-            HostList.Remove(item);
     }
 
     #endregion
@@ -1152,86 +876,4 @@ public partial class InstanceSettingsTab : UserControl
 
     #endregion
 }
-
-#region 动态列表 Item Models
-
-public class PortMappingItem : INotifyPropertyChanged
-{
-    private string _host = "";
-    private string _container = "";
-    private string _protocol = "tcp";
-
-    public string Host { get => _host; set => SetField(ref _host, value); }
-    public string Container { get => _container; set => SetField(ref _container, value); }
-    public string Protocol { get => _protocol; set => SetField(ref _protocol, value); }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propName = null)
-    {
-        if (!EqualityComparer<T>.Default.Equals(field, value))
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
-        }
-    }
-}
-
-public class VolumeMappingItem : INotifyPropertyChanged
-{
-    private string _host = "";
-    private string _container = "";
-
-    public string Host { get => _host; set => SetField(ref _host, value); }
-    public string Container { get => _container; set => SetField(ref _container, value); }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propName = null)
-    {
-        if (!EqualityComparer<T>.Default.Equals(field, value))
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
-        }
-    }
-}
-
-public class EnvVarItem : INotifyPropertyChanged
-{
-    private string _key = "";
-    private string _value = "";
-
-    public string Key { get => _key; set => SetField(ref _key, value); }
-    public string Value { get => _value; set => SetField(ref _value, value); }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propName = null)
-    {
-        if (!EqualityComparer<T>.Default.Equals(field, value))
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
-        }
-    }
-}
-
-public class HostMappingItem : INotifyPropertyChanged
-{
-    private string _domain = "";
-    private string _ip = "";
-
-    public string Domain { get => _domain; set => SetField(ref _domain, value); }
-    public string IP { get => _ip; set => SetField(ref _ip, value); }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propName = null)
-    {
-        if (!EqualityComparer<T>.Default.Equals(field, value))
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
-        }
-    }
-}
-
-#endregion
 

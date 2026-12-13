@@ -214,7 +214,6 @@ builder.Services.AddSingleton<InstanceBackupOperations>();
 
 
 builder.Services.AddHostedService<InstanceMonitorWorker>();
-builder.Services.AddSingleton<IDockerService,DockerService>();
 builder.Services.AddSingleton<SystemMonitor>();
 builder.Services.AddSingleton<CreationTaskTracker>();
 builder.Services.AddSingleton<BackgroundTaskManager>();

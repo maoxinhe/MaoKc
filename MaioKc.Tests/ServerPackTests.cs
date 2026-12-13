@@ -109,8 +109,7 @@ public sealed class ServerPackTests : IDisposable
         foreach (var (isWindows, java, expected) in new[]
                  {
                      (true, "java", "win_args.txt"),
-                     (false, "java", "unix_args.txt"),
-                     (true, "docker-java", "unix_args.txt")
+                     (false, "java", "unix_args.txt")
                  })
         {
             bool useWindowsArgs = ServerDeploymentService.UseWindowsForgeArgs(isWindows, java);
@@ -149,23 +148,6 @@ public sealed class ServerPackTests : IDisposable
         var secondPath = Path.Combine(_root, "second.zip");
         await exporter.WritePackAsync(server, new(), secondPath, (_, _) => { }, TestContext.Current.CancellationToken);
         AssertExport(secondPath, ShimCore, "21");
-    }
-
-    [Theory]
-    [InlineData("docker-java", "MaioKc://DockerImage/Java/21", "21")]
-    [InlineData("docker-java", "docker.mslmc.cn/xiaoyululu/mslx-runtime:java21", "21")]
-    [InlineData("/jdk/bin/java", "", "8")]
-    [InlineData("docker-custom", "example/image:2026", null)]
-    public async Task ExportRecordsKnownJavaMajorWithoutGuessing(string java, string dockerImage, string? expected)
-    {
-        var source = Directory.CreateDirectory(Path.Combine(_root, "source")).FullName;
-        File.WriteAllText(Path.Combine(source, "server.jar"), "server");
-        var server = new McServerInfo.ServerInfo { Name = "Server", Base = source, Core = "server.jar", Java = java, DockerImage = dockerImage };
-        var exporter = new InstanceExportController(null!, new JavaScannerStub(), null!);
-        var path = Path.Combine(_root, "export.zip");
-        await exporter.WritePackAsync(server, new(), path, (_, _) => { }, TestContext.Current.CancellationToken);
-
-        AssertExport(path, "server.jar", expected);
     }
 
     private static void AssertExport(string path, string core, string? java)

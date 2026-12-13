@@ -41,28 +41,5 @@ public class McServerInfo
         public string RegionPath { get; set; } = "region";
 
         public string RconMode { get; set; } = "off";
-        
-        // ====== Docker 字段 ======
-        public string DockerImage { get; set; } = "MaioKc://DockerImage/Java/25";
-        public string DockerWorkingDir { get; set; } = "/maiokc-data";
-        public string? DockerVolumes { get; set; } // 格式: "/data:/data,/etc/timezone:/etc/timezone"
-        public string? DockerEnvVars { get; set; } // 格式: "EULA=true,TZ=Asia/Shanghai"
-        public string? DockerNetworkMode { get; set; } // "bridge", "host", "none" 等
-        public string? DockerNetworkAlias { get; set; } // 网络别名
-        public string DockerPorts { get; set; } = "255665:25565"; // 格式: "25565:25565,8080:80"
-        public string? DockerExtraHosts { get; set; } // 格式: "host.maiokc.internal:host-gateway,db.local:192.168.1.100"
-
-        // 资源限制（Cgroups 映射）
-        public int? DockerCpuPercentage { get; set; } // CPU使用率限制 (1-100)
-        public string? DockerCpuCores { get; set; } // 指定CPU核心 (格式: "0,1" 或 "0-3")
-        public int? DockerMaxMemoryMb { get; set; } // 容器最大可用内存
-        public int? DockerMaxSwapMb { get; set; } // 容器最大交换内存
-        public string? DockerMaxStorage { get; set; } // 容器磁盘大小限制 (仅Linux且存储驱动支持, 如 "10g")
-
-        // 网络IO限制 (需要宿主机支持 tc 且配合特定网桥)
-        public string? DockerUploadRate { get; set; } // 格式: "1mb" 或 "500kb"
-        public string? DockerDownloadRate { get; set; } // 格式: "1mb"
-
-        public string? DockerExtraArgs { get; set; } // 额外指令参数
     }
 }

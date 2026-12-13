@@ -39,10 +39,6 @@ public class ServerContext
     public volatile int FinalExitCode = 0;
     public volatile bool HasTriggeredExit = false;
 
-    // Docker监控相关
-    public bool IsDocker { get; set; }
-    public double CpuBaseLimitPercentage { get; set; } = 0;
-
     // 实例输入输出编码
     public Encoding InputEncoding { get; set; } = Encoding.UTF8;
     public Encoding OutputEncoding { get; set; } = Encoding.UTF8;

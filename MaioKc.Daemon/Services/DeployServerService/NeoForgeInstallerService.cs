@@ -31,7 +31,7 @@ public class NeoForgeInstallerService
         _logger = logger;
     }
 
-    public async Task<(bool IsSuccess, string? McVersion)> InstallNeoForge(string basePath, string installerPath, string javaEnvPath, string dockerImagePath = "")
+    public async Task<(bool IsSuccess, string? McVersion)> InstallNeoForge(string basePath, string installerPath, string javaEnvPath)
     {
         // 获取最新下载源域名
         await MSLApi.RefreshDownloadDomainAsync();
@@ -692,9 +692,6 @@ public class NeoForgeInstallerService
                 }
             }
 
-            // 开始执行编译构建
-            bool isDockerBuildMode = (javaEnvPath == "docker-java" || javaEnvPath == "docker-custom");
-
             foreach (string cmdLine in cmdLines)
             {
                 Process process = new Process();
@@ -703,56 +700,11 @@ public class NeoForgeInstallerService
                 process.StartInfo.RedirectStandardOutput = true;
                 process.StartInfo.RedirectStandardError = true;
 
-                if (isDockerBuildMode)
-                {
-                    string cleanedCmdLine = cmdLine.Replace(InstallBasePath, "/maiokc-data").Replace("\\", "/");
-                    cleanedCmdLine = cleanedCmdLine.Replace(";", ":");
+                ReportLog($"[宿主机构建] 执行任务: {cmdLine}\n");
 
-                    string realImageName = dockerImagePath;
-                    if (dockerImagePath.StartsWith("MaioKc://DockerImage/Java/", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var tag = dockerImagePath.Replace("MaioKc://DockerImage/Java/", "").Trim();
-                        realImageName = $"docker.mslmc.cn/xiaoyululu/mslx-runtime:java{tag}";
-                    }
-
-                    string finalHostInstallPath = InstallBasePath; // 默认使用原生物理路径
-
-                    if (File.Exists("/proc/self/cgroup"))
-                    {
-                        // 检查是否正确挂载
-                        if (!File.Exists("/var/run/docker.sock"))
-                        {
-                            _logger.LogError($"[MaioKc-Docker] ❌ 容器化运行严重错误：未检测到 Docker 通信管道（/var/run/docker.sock）！");
-                            ReportLog( $"\n[MaioKc-Docker] ❌ 错误：MaioKc-Daemon 处于 Docker 容器中运行，但未挂载宿主机的 sock 管道！\n[MaioKc-Docker] 💡 解决办法：请检查启动指令/Docker Compose配置文件，确保挂载了以下路径：/var/run/docker.sock:/var/run/docker.sock\n\n",-1);
-                            return (false, InstallMcVersion);
-                        }
-                        ReportLog("[Docker 容器沙盒构建] 检测到当前 MaioKc-Daemon 处于容器内，正在查询宿主机物理挂载源...\n");
-                        string? hostDataRoot = await GetHostPhysicalDataPathAsync();
-
-                        if (!string.IsNullOrWhiteSpace(hostDataRoot))
-                        {
-                            finalHostInstallPath = InstallBasePath.Replace("/app/DaemonData", hostDataRoot);
-                            _logger.LogInformation($"[Docker 容器沙盒构建] 物理路径重定向成功: {InstallBasePath} -> {finalHostInstallPath}");
-                        }
-                        else
-                        {
-                            ReportLog("[Docker 容器沙盒构建] 未检测到非对称挂载前缀，正在尝试使用原对称路径直接构建...\n");
-                        }
-                    }
-
-                    ReportLog($"[Docker 容器沙盒构建] 执行任务: java {cleanedCmdLine}\n");
-
-                    process.StartInfo.FileName = "docker";
-                    process.StartInfo.Arguments = $"run -i --rm -v \"{finalHostInstallPath}:/maiokc-data\" -w /maiokc-data {realImageName} java {cleanedCmdLine}";
-                }
-                else
-                {
-                    ReportLog($"[宿主机构建] 执行任务: {cmdLine}\n");
-
-                    process.StartInfo.WorkingDirectory = InstallBasePath;
-                    process.StartInfo.FileName = javaEnvPath;
-                    process.StartInfo.Arguments = cmdLine;
-                }
+                process.StartInfo.WorkingDirectory = InstallBasePath;
+                process.StartInfo.FileName = javaEnvPath;
+                process.StartInfo.Arguments = cmdLine;
 
                 // 统一监听管道
                 process.ErrorDataReceived += ProcessOutputDataReceived;
@@ -821,56 +773,6 @@ public class NeoForgeInstallerService
                 logTemp += e.Data + "\n";
                 counter++;
             }
-        }
-    }
-
-    /// <summary>
-    /// 逆向反查当前 Daemon 容器在宿主机上的真实物理数据根路径
-    /// </summary>
-    private async Task<string?> GetHostPhysicalDataPathAsync()
-    {
-        try
-        {
-            string containerId = Environment.MachineName.Trim();
-            const string mountinfoPath = "/proc/self/mountinfo";
-            if (File.Exists(mountinfoPath))
-            {
-                string mountinfo = await File.ReadAllTextAsync(mountinfoPath);
-                var match = System.Text.RegularExpressions.Regex.Match(mountinfo, @"/docker/containers/([a-f0-9]{64})/");
-                if (match.Success && match.Groups.Count > 1)
-                {
-                    containerId = match.Groups[1].Value;
-                    _logger.LogInformation($"[Docker-Installer-Inspector] 从 mountinfo 成功捕获 64 位容器 ID: {containerId}");
-                }
-            }
-
-            if (string.IsNullOrWhiteSpace(containerId)) return null;
-
-            var process = new Process();
-            process.StartInfo.FileName = "docker";
-            process.StartInfo.Arguments = $"inspect --format \"{{{{range .Mounts}}}}{{{{if eq .Destination \\\"/app/DaemonData\\\"}}}}{{{{.Source}}}}{{{{end}}}}{{{{end}}}}\" {containerId}";
-            process.StartInfo.CreateNoWindow = true;
-            process.StartInfo.UseShellExecute = false;
-            process.StartInfo.RedirectStandardOutput = true;
-            process.StartInfo.RedirectStandardError = true;
-
-            process.Start();
-            string output = await process.StandardOutput.ReadToEndAsync();
-            string error = await process.StandardError.ReadToEndAsync();
-            await Task.Run(process.WaitForExit);
-
-            if (!string.IsNullOrWhiteSpace(error))
-            {
-                _logger.LogWarning($"[Docker-Installer-Inspector] docker inspect 吐出标准错误: {error.Trim()}");
-            }
-
-            string hostPath = output.Trim().Replace("\"", "");
-            return string.IsNullOrWhiteSpace(hostPath) ? null : hostPath;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "[Docker-Installer-Inspector] 逆向反查宿主机物理路径时发生致命异常。");
-            return null;
         }
     }
 

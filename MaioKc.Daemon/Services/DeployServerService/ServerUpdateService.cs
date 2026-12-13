@@ -163,23 +163,6 @@ public class ServerUpdateService : BackgroundService
             server.FileEncoding = req.FileEncoding;
             server.ExpireTime = req.ExpireTime;
             server.RconMode = req.RconMode;
-            // docker的一堆配置
-            server.DockerImage = req.DockerImage;
-            server.DockerWorkingDir = req.DockerWorkingDir;
-            server.DockerVolumes = req.DockerVolumes;
-            server.DockerEnvVars = req.DockerEnvVars;
-            server.DockerNetworkMode = req.DockerNetworkMode;
-            server.DockerNetworkAlias = req.DockerNetworkAlias;
-            server.DockerPorts = req.DockerPorts;
-            server.DockerCpuPercentage = req.DockerCpuPercentage;
-            server.DockerCpuCores = req.DockerCpuCores;
-            server.DockerMaxMemoryMb = req.DockerMaxMemoryMb;
-            server.DockerMaxSwapMb = req.DockerMaxSwapMb;
-            server.DockerMaxStorage = req.DockerMaxStorage;
-            server.DockerUploadRate = req.DockerUploadRate;
-            server.DockerDownloadRate = req.DockerDownloadRate;
-            server.DockerExtraArgs = req.DockerExtraArgs;
-            server.DockerExtraHosts = req.DockerExtraHosts;
             try
             {
                 server.ServerPropertiesPath = ServerPropertiesPathUtils.NormalizeRelativePath(req.ServerPropertiesPath);
@@ -229,7 +212,7 @@ public class ServerUpdateService : BackgroundService
             // NeoForge 安装
             if ((server.Core.Contains("forge") || server.Core.Contains("neoforge")) && server.Core.Contains(".jar") && !server.Core.Contains("arclight"))
             {
-               string? newArgs = await _deployer.InstallForgeIfNeededAsync(sid, server.Base, server.Core, server.Java, reportDeployment, server.DockerImage);
+               string? newArgs = await _deployer.InstallForgeIfNeededAsync(sid, server.Base, server.Core, server.Java, reportDeployment);
                if(newArgs != null) server.Core = newArgs;
             }
 

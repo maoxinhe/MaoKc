@@ -47,7 +47,7 @@ public sealed class PluginsAndModsPathTests : IDisposable
             Id = "pm-path-test", Username = "pm-path-test", Role = "admin", PasswordHash = "test"
         }));
         IConfigBase.ServerList = new ServerListConfig();
-        _server = new McServerInfo.ServerInfo { ID = 990290, Name = "pm-path-test", Base = _root, Java = "docker:test", Core = "server.jar" };
+        _server = new McServerInfo.ServerInfo { ID = 990290, Name = "pm-path-test", Base = _root, Java = "java", Core = "server.jar" };
         SaveServer();
     }
 

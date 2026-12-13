@@ -1,7 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
-using CliWrap;
-using CliWrap.Buffered;
 using MaioKc.Daemon.Utils;
 using MaioKc.Daemon.Utils.ConfigUtils;
 using MaioKc.SDK.Interfaces;
@@ -344,24 +342,6 @@ public sealed class InstanceBackupOperations(
 
         if (!IsStoppedForRestore(instanceId))
             throw new InvalidOperationException("请等待实例完全停止后再恢复");
-
-        if (server.Java is "docker-java" or "docker-custom")
-        {
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            BufferedCommandResult result;
-            try
-            {
-                result = await Cli.Wrap(OperatingSystem.IsWindows() ? "docker.exe" : "docker")
-                    .WithArguments(["ps", "--filter", $"name=^/maiokc-container-{instanceId}$", "--quiet"])
-                    .WithValidation(CommandResultValidation.None).ExecuteBufferedAsync(deadline.Token);
-            }
-            catch (Exception ex) when (ex is OperationCanceledException or System.ComponentModel.Win32Exception or IOException)
-            {
-                throw new InvalidOperationException("无法确认实例容器已停止，请检查 Docker 状态", ex);
-            }
-            if (result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.StandardOutput))
-                throw new InvalidOperationException("无法确认实例容器已停止，请检查 Docker 状态");
-        }
     }
 
     private List<string> GetWorldCandidates(McServerInfo.ServerInfo server, bool forRestore = false)
