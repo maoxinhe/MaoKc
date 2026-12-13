@@ -153,16 +153,11 @@ public class AppInfoController : ControllerBase
                 });
             }
 
-            bool isFnOS = Environment.GetEnvironmentVariable("IS_FNOS_APP") == "true";
             var inContainer = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
 
             // 本地部署不联网检查远端版本，恒视为已是最新版本。
             string environment;
-            if (isFnOS)
-            {
-                environment = "fnos";
-            }
-            else if (inContainer != null && inContainer.Equals("true", StringComparison.OrdinalIgnoreCase))
+            if (inContainer != null && inContainer.Equals("true", StringComparison.OrdinalIgnoreCase))
             {
                 environment = "docker";
             }
