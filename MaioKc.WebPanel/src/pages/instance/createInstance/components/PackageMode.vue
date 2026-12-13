@@ -826,7 +826,7 @@ const autoSelectMrpackCore = async (metadata: Record<string, any> | undefined) =
     }
 
     const downloadInfo = await getServerCoreDownloadInfo(coreName, minecraftVersion, 'latest');
-    if (!downloadInfo?.url) throw new Error('MSL API 未返回核心下载地址');
+    if (!downloadInfo?.url) throw new Error('云端接口未返回核心下载地址');
 
     formData.value.core = `${coreName}-${minecraftVersion}.jar`;
     formData.value.coreUrl = downloadInfo.url;
@@ -859,7 +859,7 @@ const autoSelectCoreFromQuery = async (gameVersion: string, loader: string) => {
     }
 
     const downloadInfo = await getServerCoreDownloadInfo(coreName, gameVersion, 'latest');
-    if (!downloadInfo?.url) throw new Error('MSL API 未返回核心下载地址');
+    if (!downloadInfo?.url) throw new Error('云端接口未返回核心下载地址');
 
     formData.value.core = `${coreName}-${gameVersion}.jar`;
     formData.value.coreUrl = downloadInfo.url;
@@ -1989,7 +1989,7 @@ const goToHome = () => {
                       <span v-if="useScriptMode">使用整合包内置脚本启动</span>
                       <span v-else-if="detectedJars.length > 0">已从压缩包中选定启动文件</span>
                       <span v-else-if="downloadType === 'online'"
-                        >来源: MSL 镜像源 ({{ formData.coreUrl ? '已匹配' : '未匹配' }})</span
+                        >来源: 云端镜像源 ({{ formData.coreUrl ? '已匹配' : '未匹配' }})</span
                       >
                       <span v-else-if="downloadType === 'manual'">
                         来源: 本地上传 ({{ uploadedCoreFileSize || '已就绪' }})

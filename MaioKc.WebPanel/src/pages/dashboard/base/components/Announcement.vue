@@ -18,7 +18,7 @@ watch(isDark, () => {
 
 async function fetchAnnouncement() {
   loading.value = true;
-  const fallbackMarkdown = '## 暂无公告\n- 欢迎使用喵科大 LC。';
+  const fallbackMarkdown = '## 暂无公告\n- 欢迎使用猫慧云。';
 
   try {
     const res = await fetch(`${CLOUD_BASE.release}/announcement.md`);

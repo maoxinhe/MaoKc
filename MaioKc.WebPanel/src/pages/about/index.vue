@@ -15,22 +15,14 @@ import { getBuildInfo } from '@/api/buildInfo';
 import { UpdateLogDetailModel } from '@/api/mslapi/model/updateLog';
 import { getMaioKcUpdateLog } from '@/api/mslapi/updateLog';
 import HurryUpppppppp from '@/components/HurryUpppppppp.vue';
+import authorAvatar from '@/assets/others/author.jpg';
 
 const developers = [
   {
     name: '猫慧云团队',
     role: 'Core Developer',
-    avatar: 'https://p.qlogo.cn/gh/839645854/839645854/0',
-    desc: '喵科大LC 核心开发与维护',
-  },
-];
-
-const testers = [
-  {
-    name: '猫慧云 Beta 群友们',
-    role: 'Members',
-    avatar: 'https://p.qlogo.cn/gh/839645854/839645854/0',
-    desc: '感谢各位内测群的群友们！',
+    avatar: authorAvatar,
+    desc: '猫慧云 核心开发与维护',
   },
 ];
 
@@ -205,51 +197,6 @@ onMounted(() => {
             </div>
           </div>
           <hurry-upppppppp />
-        </div>
-
-        <div
-          class="design-card list-item-anim flex flex-col bg-[var(--td-bg-color-container)]/80 rounded-2xl border border-[var(--td-component-border)] shadow-sm p-6"
-          style="animation-delay: 0.15s"
-        >
-          <div class="mb-5 pb-4 border-b border-dashed border-zinc-200/70 dark:border-zinc-700/60 flex items-center">
-            <div class="flex items-center gap-3">
-              <div
-                class="w-1.5 h-6 bg-[var(--color-success)] rounded-full shadow-[0_0_8px_var(--color-success)] opacity-90"
-              ></div>
-              <div class="flex flex-col">
-                <h2 class="text-lg font-bold text-[var(--td-text-color-primary)] m-0 leading-none">鸣谢</h2>
-                <span class="text-xs text-[var(--td-text-color-secondary)] mt-1.5 font-medium"
-                  >特别感谢参与内测并提供宝贵反馈的伙伴们</span
-                >
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-            <div
-              v-for="tester in testers"
-              :key="tester.name"
-              class="design-card group flex items-center bg-[var(--td-bg-color-container)]/80 p-4 rounded-xl border border-[var(--td-component-border)] transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[var(--color-success)]/50 h-full min-h-[88px]"
-            >
-              <t-avatar
-                :image="tester.avatar"
-                size="56px"
-                shape="circle"
-                class="shrink-0 ring-2 ring-white dark:ring-zinc-700 shadow-sm transition-transform group-hover:scale-105"
-              />
-              <div class="ml-4 flex-1 min-w-0">
-                <div class="font-bold text-base text-[var(--td-text-color-primary)] truncate">{{ tester.name }}</div>
-                <div
-                  class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[var(--color-success)]/10 text-[var(--color-success)] inline-block mt-0.5 mb-1 tracking-wider uppercase whitespace-nowrap"
-                >
-                  {{ tester.role }}
-                </div>
-                <div class="text-xs text-[var(--td-text-color-secondary)] truncate font-medium" :title="tester.desc">
-                  {{ tester.desc }}
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div
@@ -481,14 +428,5 @@ onMounted(() => {
 }
 :deep(.t-timeline-item__label) {
   display: none !important;
-}
-
-body .global-layout-bg.custom-theme-enabled :deep(.gold-sponsor-card),
-:deep(.gold-sponsor-card),
-.gold-sponsor-card {
-  border-color: rgba(245, 158, 11, 0.45) !important;
-  &:hover {
-    border-color: rgba(245, 158, 11, 0.8) !important;
-  }
 }
 </style>

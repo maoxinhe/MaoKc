@@ -85,7 +85,7 @@ const handleUrge = () => {
   <div class="construction-container">
     <div class="content-wrapper">
       <div class="image-box" :class="{ 'shake-anim': isShaking }">
-        <img src="@/assets/others/aowu.jpg" alt="施工中" class="mascot-img" />
+        <img src="@/assets/logo.png" alt="施工中" class="mascot-img" />
         <div class="halo"></div>
       </div>
 

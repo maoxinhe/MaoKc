@@ -208,7 +208,7 @@ const handleUnbindMSL = () => {
   const confirmDia = DialogPlugin.confirm({
     header: '解除绑定',
     theme: 'warning',
-    body: '确定要解除与 MSL 账户的绑定吗？解绑后您将无法使用 MSL 账户快捷登录。',
+    body: '确定要解除与统一账号的绑定吗？解绑后您将无法使用统一账号快捷登录。',
     onConfirm: async () => {
       try {
         confirmDia.hide();
@@ -394,10 +394,10 @@ const handleAvatarClick = () => {
           <template v-if="!isInternalNetwork()">
             <div class="h-px bg-dashed border-t border-dashed border-zinc-200/70 dark:border-zinc-700/60 my-6"></div>
 
-            <t-form-item label="MSL 账户绑定">
+            <t-form-item label="统一账号绑定">
               <template #help>
                 <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1.5 inline-block"
-                  >绑定后可使用 MSL 账户一键快捷登录本控制台。</span
+                  >绑定后可使用猫慧云统一账号一键快捷登录本控制台。</span
                 >
               </template>
 
@@ -428,7 +428,7 @@ const handleAvatarClick = () => {
                   @click="handleBindMSL"
                 >
                   <template #icon><link-icon /></template>
-                  绑定 MSL 账户
+                  绑定统一账号
                 </t-button>
               </div>
             </t-form-item>

@@ -88,7 +88,7 @@ public class AdminUserController : ControllerBase
             Resources = validResources, // 清洗后的资源列表
             ApiKey = StringServices.GenerateRandomString(32),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
-            Avatar = "https://www.mslmc.cn/logo.png"
+            Avatar = "/logo.png"
         };
 
         if (IConfigBase.UserList.CreateUser(newUser))

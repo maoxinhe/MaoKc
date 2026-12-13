@@ -60,7 +60,7 @@ onMounted(() => {
           <p class="sub-title">网页管理中心</p>
         </div>
         <login />
-        <footer class="copyright">Copyright @ 2026-{{ new Date().getFullYear() }} 猫慧云</footer>
+        <footer class="copyright">© 2026 猫慧云</footer>
       </div>
     </div>
 

@@ -5,7 +5,7 @@
  * @param w 宽度
  * @param h 高度
  */
-export const openLoginPopup = (url: string, title: string = 'MSL Login', w: number = 500, h: number = 600) => {
+export const openLoginPopup = (url: string, title: string = '猫慧云 登录', w: number = 500, h: number = 600) => {
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
   // 如果是移动端，直接打开新标签页，不通过弹窗

@@ -228,7 +228,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
                             NodeId = nodeId,
                             NodeName = request.NodeName,
                             NodeUrl = request.NodeUrl,
-                            NodeLogo = request.NodeLogo ?? "https://www.mslmc.cn/logo.png",
+                            NodeLogo = request.NodeLogo ?? "/logo.png",
                             MasterUrl = masterUrl,
                             LinkKey = string.Empty,
                             CommsKey = commsKey,
@@ -347,7 +347,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
 
             existingNode.NodeName = request.NodeName;
             existingNode.NodeUrl = request.NodeUrl;
-            existingNode.NodeLogo = request.NodeLogo ?? "https://www.mslmc.cn/logo.png";
+            existingNode.NodeLogo = request.NodeLogo ?? "/logo.png";
             existingNode.MasterUrl = masterUrl;
             existingNode.LinkKey = string.Empty;
             existingNode.NodeTags = request.NodeTags ?? string.Empty;

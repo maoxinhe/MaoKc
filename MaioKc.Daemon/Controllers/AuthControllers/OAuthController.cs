@@ -187,7 +187,7 @@ public class OAuthController : ControllerBase
                 return BadRequest(new ApiResponse<object>
                 {
                     Code = 400,
-                    Message = "绑定失败：用户不存在，或该MSL账户已被其他用户绑定。",
+                    Message = "绑定失败：用户不存在，或该猫慧云账号已被其他用户绑定。",
                 });
             }
 

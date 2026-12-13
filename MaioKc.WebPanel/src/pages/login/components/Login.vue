@@ -295,7 +295,7 @@ onMounted(() => {
               <t-icon name="secured" /><span>使用通行密钥登录</span>
             </button>
             <button v-if="allowOAuth" type="button" class="msl-link-btn" :disabled="loading" @click="handleMSLLogin">
-              <t-icon name="user-transmit" /><span>使用 MSL 账户登录</span>
+              <t-icon name="user-transmit" /><span>使用猫慧云账户登录</span>
             </button>
           </div>
         </div>

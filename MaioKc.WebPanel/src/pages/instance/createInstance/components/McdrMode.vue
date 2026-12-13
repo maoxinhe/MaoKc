@@ -1448,7 +1448,7 @@ watch([onlineGameVersion, () => formData.value.core], () => updateJavaSelectionB
                     </div>
                     <div class="text-[11px] text-zinc-500 mt-1">
                       <span v-if="downloadType === 'online'"
-                        >来源: MSL 镜像源 ({{ formData.coreUrl ? '已匹配' : '未匹配' }})</span
+                        >来源: 云端镜像源 ({{ formData.coreUrl ? '已匹配' : '未匹配' }})</span
                       >
                       <span v-else>大小: {{ uploadedFileSize || '未知' }}</span>
                     </div>

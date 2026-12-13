@@ -39,7 +39,7 @@ public class AppInfoController : ControllerBase
         var currentUserId = User.FindFirst("UserId")?.Value;
 
         string displayName = "未登录用户";
-        string displayAvatar = "https://www.mslmc.cn/logo.png";
+        string displayAvatar = "/logo.png";
         var roles = new List<string>();
 
         if (!string.IsNullOrEmpty(currentUserId))
@@ -88,7 +88,6 @@ public class AppInfoController : ControllerBase
                 ["osVersion"] = RuntimeInformation.OSDescription,
                 ["osArchitecture"] = RuntimeInformation.OSArchitecture.ToString(),
                 ["hostname"] = Environment.MachineName,
-                ["docker"] = IsRunningInContainer(),
             };
 
             var statusData = new JObject
@@ -153,14 +152,8 @@ public class AppInfoController : ControllerBase
                 });
             }
 
-            var inContainer = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
-
             string environment;
-            if (inContainer != null && inContainer.Equals("true", StringComparison.OrdinalIgnoreCase))
-            {
-                environment = "docker";
-            }
-            else if (PlatFormServices.IsHomebrewInstallation())
+            if (PlatFormServices.IsHomebrewInstallation())
             {
                 environment = "homebrew";
             }
@@ -322,15 +315,6 @@ public class AppInfoController : ControllerBase
     }
 
     #region 更新自身程序
-
-    /// <summary>
-    /// 检测是否在 Docker 容器内
-    /// </summary>
-    private static bool IsRunningInContainer()
-    {
-        var inContainer = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
-        return inContainer != null && inContainer.Equals("true", StringComparison.OrdinalIgnoreCase);
-    }
 
     /// <summary>
     /// 检测当前守护进程是否由 macOS .app 内置启动。

@@ -89,7 +89,7 @@ public class PluginListController : ControllerBase
     {
         var iconPath = p.Metadata.Icon switch
         {
-            null or "" => "https://www.mslmc.cn/logo.png",
+            null or "" => "/logo.png",
             var icon when icon.StartsWith("http", StringComparison.OrdinalIgnoreCase) => icon,
             var icon => $"/plugins/{p.Metadata.Id.ToLower()}/{p.Metadata.Version.ToLower()}/{icon}"
         };
@@ -273,9 +273,9 @@ public class PluginListController : ControllerBase
                 description = metadata.Description,
                 icon = metadata.Icon switch
                 {
-                    null or "" => "https://www.mslmc.cn/logo.png",
+                    null or "" => "/logo.png",
                     var icon when icon.StartsWith("http", StringComparison.OrdinalIgnoreCase) => icon,
-                    _ => "https://www.mslmc.cn/logo.png"
+                    _ => "/logo.png"
                 },
                 version = metadata.Version,
                 minSDKVersion = metadata.MinSDKVersion,
@@ -297,7 +297,7 @@ public class PluginListController : ControllerBase
             id = ConvertFileNameToId(fileName),
             name = fileName,
             description = placeholderText,
-            icon = "https://www.mslmc.cn/logo.png",
+            icon = "/logo.png",
             version = placeholderText,
             minSDKVersion = placeholderText,
             developer = placeholderText,

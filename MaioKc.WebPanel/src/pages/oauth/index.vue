@@ -95,7 +95,7 @@ const handleLogin = async (code: string) => {
 
 // --- 绑定逻辑 ---
 const handleBind = async (code: string) => {
-  loadingTip.value = '正在绑定 MSL 账号...';
+  loadingTip.value = '正在绑定猫慧云账号...';
   try {
     await request.post({
       url: '/api/auth/oauth/bind',
@@ -138,7 +138,7 @@ onMounted(() => {
     <div class="login-panel">
       <div class="login-container">
         <div class="title-container">
-          <h1 style="margin-bottom: 10px" class="title">MSL 统一身份认证</h1>
+          <h1 style="margin-bottom: 10px" class="title">猫慧云 统一身份认证</h1>
         </div>
 
         <div class="callback-content">
@@ -175,7 +175,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <footer class="copyright">Copyright @ 2026-{{ new Date().getFullYear() }} 猫慧云</footer>
+        <footer class="copyright">© 2026 猫慧云</footer>
       </div>
     </div>
     <tdesign-setting class="tdesign-setting-outside" />

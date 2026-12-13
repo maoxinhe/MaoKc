@@ -48,7 +48,7 @@ namespace MaioKc.Daemon.Utils.ConfigUtils
             var defaultConfig = new JObject
             {
                 ["apiKey"] = apikey,
-                ["avatar"] = "https://www.mslmc.cn/logo.png"
+                ["avatar"] = "/logo.png"
             };
 
             try
@@ -80,7 +80,7 @@ namespace MaioKc.Daemon.Utils.ConfigUtils
                 }
                 if (config["avatar"] == null)
                 {
-                    config["avatar"] = "https://www.mslmc.cn/logo.png";
+                    config["avatar"] = "/logo.png";
                     needWrite = true;
                 }
                 if (needWrite)

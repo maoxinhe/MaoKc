@@ -30,7 +30,7 @@ public class UserListConfig : IDisposable
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(defaultPassword),
                 Role = "admin",
                 ApiKey = StringServices.GenerateRandomString(32),
-                Avatar = "https://www.mslmc.cn/logo.png"
+                Avatar = "/logo.png"
             });
             _logger.LogInformation($"已初始化默认管理员用户: maiokc / {defaultPassword}");
             _logger.LogInformation($"账号: maiokc \n密码: {defaultPassword}");
@@ -333,7 +333,7 @@ MaioKc-Daemon 初始化成功 - 默认管理员凭据
                 Username = "MaioKc Manager",
                 Name = "MaioKc Manager",
                 Role = "admin",
-                Avatar = "https://www.mslmc.cn/logo.png",
+                Avatar = "/logo.png",
                 Resources = new List<string>() 
             };
         }
