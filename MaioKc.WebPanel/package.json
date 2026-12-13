@@ -1,6 +1,6 @@
 {
   "name": "maiokc-webpanel",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "scripts": {
     "test:node": "node --test scripts/*.test.cjs",
     "dev": "node sync-version.js && vite --mode development",

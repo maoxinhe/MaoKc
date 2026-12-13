@@ -128,7 +128,7 @@ jobs:
 
       - name: 同步上传到 CNB Release
         env:
-          CNB_REPO_SLUG: "mslmc/maiokc"
+          CNB_REPO_SLUG: "maio.ke/panel"
           CNB_TOKEN: ${{ secrets.CNB_MAIN_REPO_TOKEN }}
           TAG_NAME: ${{ env.VERSION_NAME }}
         run: |
