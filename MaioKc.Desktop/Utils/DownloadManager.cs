@@ -779,7 +779,7 @@ namespace MaioKc.Desktop.Utils
 
         private string? GetUserAgent(DownloadUAMode mode) => mode switch
         {
-            DownloadUAMode.MSL => "MSLTeam-MSL/1.0 (Downloader)",
+            DownloadUAMode.MSL => "MaioKc-Downloader/1.0",
             DownloadUAMode.Browser => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
             _ => null
         };

@@ -66,8 +66,8 @@
 
 					<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0" Opacity="0.6">
 						<TextBlock Text="Copyright © " FontSize="12" Foreground="Gray"/>
-						<TextBlock Text="MSLTeam" FontSize="12" Foreground="#0072FF" FontWeight="SemiBold" Cursor="Hand" ToolTip.Tip="https://github.com/MSLTeam/"/>
-						<TextBlock Text=" 2021-2026" FontSize="12" Foreground="Gray"/>
+						<TextBlock Text="猫慧云" FontSize="12" Foreground="#0072FF" FontWeight="SemiBold"/>
+						<TextBlock Text=" 2026" FontSize="12" Foreground="Gray"/>
 					</StackPanel>
 				</StackPanel>
 

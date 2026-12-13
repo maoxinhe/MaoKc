@@ -19,6 +19,7 @@ import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next';
 
 import Result from '@/components/result/index.vue';
 import { useUserStore, useNodeStore } from '@/store';
+import defaultPluginLogo from '@/assets/logo.png';
 import { PluginMultiNodeSupport } from '@/api/model/plugins';
 import type { PluginListModel } from '@/api/model/plugins';
 import {
@@ -332,7 +333,7 @@ cleanupPluginPage(() => { if (updateState.timer) clearInterval(updateState.timer
                 v-if="item.icon"
                 :src="resolveUrl(item.icon)"
                 class="w-full h-full object-cover"
-                @error="(e) => ((e.target as HTMLImageElement).src = 'https://www.mslmc.cn/logo.png')"
+                @error="(e) => ((e.target as HTMLImageElement).src = defaultPluginLogo)"
               />
               <extension-icon v-else size="32px" class="text-zinc-400" />
             </div>

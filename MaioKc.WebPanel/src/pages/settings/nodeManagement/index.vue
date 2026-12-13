@@ -15,6 +15,7 @@ import {
 import { useUserStore, useNodeStore } from '@/store';
 import * as signalR from '@microsoft/signalr';
 import { request } from '@/utils/request';
+import defaultNodeLogo from '@/assets/logo.png';
 
 const userStore = useUserStore();
 const nodeStore = useNodeStore();
@@ -28,7 +29,7 @@ const editingId = ref('');
 const linkForm = ref({
   nodeName: '',
   nodeUrl: '',
-  nodeLogo: 'https://www.mslmc.cn/logo.png',
+  nodeLogo: defaultNodeLogo,
   masterUrl: '',
   linkKey: '',
   pairingId: '',
@@ -115,7 +116,7 @@ const handleAddNode = () => {
   linkForm.value = {
     nodeName: '',
     nodeUrl: '',
-    nodeLogo: 'https://www.mslmc.cn/logo.png',
+    nodeLogo: defaultNodeLogo,
     masterUrl: '',
     linkKey: '',
     pairingId: '',
@@ -133,7 +134,7 @@ const handleEditNode = (node: any) => {
   linkForm.value = {
     nodeName: node.nodeName,
     nodeUrl: node.nodeUrl,
-    nodeLogo: node.nodeLogo || 'https://www.mslmc.cn/logo.png',
+    nodeLogo: node.nodeLogo || defaultNodeLogo,
     masterUrl: node.masterUrl || '',
     linkKey: '',
     pairingId: '',
@@ -526,7 +527,7 @@ onUnmounted(async () => {
           <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:1027" />
         </t-form-item>
         <t-form-item label="节点Logo" name="nodeLogo">
-          <t-input v-model="linkForm.nodeLogo" placeholder="如 https://www.mslmc.cn/logo.png" />
+          <t-input v-model="linkForm.nodeLogo" placeholder="请输入图片链接（可选，留空使用默认 Logo）" />
         </t-form-item>
         <t-form-item v-if="!isEdit" label="配对密钥" name="linkKey">
           <t-input v-model="linkForm.linkKey" type="password" placeholder="请输入子节点的 LinkKey" />

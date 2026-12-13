@@ -130,7 +130,7 @@ namespace MaioKc.Desktop.Utils
             private static readonly Assembly DesktopAssembly = typeof(App).Assembly;
 
             public string AssemblyCompany =>
-                DesktopAssembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? "MSLTeam";
+                DesktopAssembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? "猫慧云";
 
             public string AssemblyCopyright =>
                 DesktopAssembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;

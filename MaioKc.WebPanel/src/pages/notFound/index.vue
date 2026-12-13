@@ -38,7 +38,7 @@ const settingStore = useSettingStore();
       </div>
 
       <footer class="mt-8 text-xs text-[var(--td-text-color-secondary)]/60 font-mono tracking-wider">
-        Copyright @ 2021-{{ new Date().getFullYear() }} MSLTeam
+        Copyright @ 2026-{{ new Date().getFullYear() }} 猫慧云
       </footer>
 
     </div>

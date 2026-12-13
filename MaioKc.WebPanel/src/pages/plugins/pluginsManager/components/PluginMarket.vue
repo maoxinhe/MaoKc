@@ -12,6 +12,7 @@ import { getMarketPluginList, getMarketPluginVersions, postInstallPlugin, getIns
 import type { MarketPluginModel, MarketPluginVersionModel, PluginCategoryModel } from '@/api/model/plugins';
 import NotificationPlugin from 'tdesign-vue-next/es/notification/plugin';
 import { useUserStore } from '@/store';
+import defaultPluginLogo from '@/assets/logo.png';
 
 const listLoading = ref(false);
 const keyword = ref('');
@@ -291,7 +292,7 @@ cleanupPluginPage(() => { if (installState.timer) clearInterval(installState.tim
         >
           <div class="shrink-0 hidden sm:block">
             <t-avatar
-              :image="item.icon || 'https://www.mslmc.cn/logo.png'"
+              :image="item.icon || defaultPluginLogo"
               shape="round"
               size="64px"
               class="bg-white shadow-sm ring-1 ring-zinc-200 dark:ring-zinc-700"

@@ -43,7 +43,6 @@
 ## 📚 文档与资源
 
 * **官方网站：** [mkc.camzy.demo](https://mkc.camzy.demo)
-* **视频演示：** [【B站】猫慧云 功能介绍及使用教程](https://www.bilibili.com/video/BV13NkWBxEwg/)
 
 ## Star History
 

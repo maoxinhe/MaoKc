@@ -22,15 +22,15 @@
                             <TextBlock TextWrapping="Wrap" LineHeight="24">
                                 <Run FontWeight="Bold" Foreground="{DynamicResource SukiPrimaryColor}">MaioKc</Run>
                                 <Run>是由</Run>
-                                <Run FontWeight="Bold">MSL 原班团队 MSLTeam</Run>
-                                <Run>倾力打造的全新一代开服工具。基于</Run>
+                                <Run FontWeight="Bold">猫慧云团队</Run>
+                                <Run>开发的全新一代开服工具，基于</Run>
                                 <Run FontWeight="Bold">.NET 10.0</Run>
                                 <Run>环境。</Run>
                             </TextBlock>
                             <TextBlock TextWrapping="Wrap" LineHeight="24">
-                                它传承了 MSL 经典的 UI 设计语言，旨在让操作零门槛。
-                                猫慧云 不仅 <Run FontWeight="Bold">完美支持跨平台</Run> (Windows / macOS / Linux)，
-                                相比前代，更引入了强大的 <Run FontWeight="Bold">远程访问</Run> 功能。
+                                操作零门槛，无论老用户还是新伙伴都能即刻上手。
+                                不仅 <Run FontWeight="Bold">完美支持跨平台</Run> (Windows / macOS / Linux)，
+                                还引入了强大的 <Run FontWeight="Bold">远程访问</Run> 功能，让管理更自由。
                             </TextBlock>
                         </StackPanel>
                     </Border>

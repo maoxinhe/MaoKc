@@ -93,7 +93,7 @@ namespace MaioKc.Daemon.Services.ResourceServices
             urlBuilder.Append($"offset={filter.Offset}&limit={filter.Limit}");
 
             using var request = new HttpRequestMessage(HttpMethod.Get, urlBuilder.ToString());
-            request.Headers.Add("User-Agent", "MSLTeam/MaioKc");
+            request.Headers.Add("User-Agent", "MaioKc/1.0");
 
             var response = await _httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();
@@ -155,7 +155,7 @@ namespace MaioKc.Daemon.Services.ResourceServices
         {
             var baseUrl = useMirror ? $"https://mod.mcimirror.top/modrinth/v2/project/{id}" : $"https://api.modrinth.com/v2/project/{id}";
             using var request = new HttpRequestMessage(HttpMethod.Get, baseUrl);
-            request.Headers.Add("User-Agent", "MSLTeam/MaioKc");
+            request.Headers.Add("User-Agent", "MaioKc/1.0");
 
             var response = await _httpClient.SendAsync(request);
             if (!response.IsSuccessStatusCode)
@@ -214,7 +214,7 @@ namespace MaioKc.Daemon.Services.ResourceServices
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Get, urlBuilder.ToString());
-            request.Headers.Add("User-Agent", "MSLTeam/MaioKc");
+            request.Headers.Add("User-Agent", "MaioKc/1.0");
 
             var response = await _httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();

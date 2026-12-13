@@ -9,7 +9,7 @@
       <span class="font-light text-zinc-500 dark:text-zinc-600">/</span>
 
       <span class="font-bold text-[var(--td-text-color-primary)] tracking-[0.5px] transition-colors duration-300 group-hover:text-[var(--color-primary)]">
-        MSLTEAM
+        猫慧云
       </span>
 
       <span class="font-light text-zinc-500 dark:text-zinc-600">/</span>

@@ -399,7 +399,7 @@ namespace MaioKc.Desktop.Utils
         }
 
         private static readonly string _maiokcUA =
-            $"MSLTeam-MaioKc/{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
+            $"MaioKc/{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
 
         private static readonly string _winUA =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";

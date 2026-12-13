@@ -175,7 +175,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <footer class="copyright">Copyright @ 2021-{{ new Date().getFullYear() }} MSLTeam</footer>
+        <footer class="copyright">Copyright @ 2026-{{ new Date().getFullYear() }} 猫慧云</footer>
       </div>
     </div>
     <tdesign-setting class="tdesign-setting-outside" />
