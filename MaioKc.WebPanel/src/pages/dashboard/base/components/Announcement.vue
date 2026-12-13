@@ -20,20 +20,28 @@ async function fetchAnnouncement() {
   loading.value = true;
   const fallbackMarkdown = '## 暂无公告\n- 欢迎使用猫慧云。';
 
-  try {
-    const res = await fetch(`${CLOUD_BASE.release}/announcement.md`);
-    if (res.ok) {
+  // 公告以云端发布目录为准，云端不可达时回落到面板内置的同名文件（运维可直接替换）
+  const sources = [`${CLOUD_BASE.release}/announcement.md`, `/announcement.md?t=${Date.now()}`];
+  // 云端尚未更新的上游占位公告不采用
+  const staleMarkdown = /喵科大\s*LC/;
+
+  notice.value = '';
+  for (const url of sources) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) continue;
       const text = (await res.text()).trim();
-      notice.value = text || fallbackMarkdown;
-    } else {
-      notice.value = fallbackMarkdown;
+      if (text && !staleMarkdown.test(text)) {
+        notice.value = text;
+        break;
+      }
+    } catch (err) {
+      console.error('获取公告失败:', url, err);
     }
-  } catch (err) {
-    console.error('获取公告失败:', err);
-    notice.value = fallbackMarkdown;
-  } finally {
-    loading.value = false;
   }
+
+  if (!notice.value) notice.value = fallbackMarkdown;
+  loading.value = false;
 }
 
 onMounted(() => {
