@@ -5,6 +5,11 @@ const env = (import.meta as any).env ?? {};
 const fallback = 'https://app.liminalily.com';
 const cloudBase: string = env.VITE_CLOUD_BASE ?? fallback;
 
+// GitHub 公开仓库 raw 静态文件（公告、更新日志），不依赖自有 VPS。
+// 打包时可在 .env 中设置 VITE_RAW_BASE 覆盖基址（不含结尾斜杠）。
+const rawBase: string =
+  env.VITE_RAW_BASE ?? 'https://raw.githubusercontent.com/maoxinhe/MaoKc/dev';
+
 export const CLOUD_BASE = {
   v3: `${cloudBase}/proxy/v3`,
   v4: `${cloudBase}/proxy/v4`,
@@ -13,4 +18,6 @@ export const CLOUD_BASE = {
   ai: `${cloudBase}/proxy/ai`,
   // 云端静态发布目录（版本清单、公告等自有静态文件）。
   release: `${cloudBase}/releases`,
+  // 公开仓库 raw 静态文件基址。
+  raw: rawBase,
 } as const;

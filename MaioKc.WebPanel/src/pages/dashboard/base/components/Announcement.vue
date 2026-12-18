@@ -20,8 +20,11 @@ async function fetchAnnouncement() {
   loading.value = true;
   const fallbackMarkdown = '## 暂无公告\n- 欢迎使用猫慧云。';
 
-  // 公告以云端发布目录为准，云端不可达时回落到面板内置的同名文件（运维可直接替换）
-  const sources = [`${CLOUD_BASE.release}/announcement.md`, `/announcement.md?t=${Date.now()}`];
+  // 公告优先取公开仓库 raw 静态文件，不可达时回落面板内置的同名文件（运维可直接替换）
+  const sources = [
+    `${CLOUD_BASE.raw}/MaioKc.WebPanel/public/announcement.md`,
+    `/announcement.md?t=${Date.now()}`,
+  ];
   // 云端尚未更新的上游占位公告不采用（匹配旧版团队标识、上游域名与赞助外链）
   const staleMarkdown = /MSLX|MSLTeam|mslmc\.cn|xiaoyululu|afdian|爱发电/i;
 
