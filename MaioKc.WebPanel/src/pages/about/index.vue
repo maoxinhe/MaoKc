@@ -19,7 +19,7 @@ import authorAvatar from '@/assets/others/author.jpg';
 
 const developers = [
   {
-    name: '猫慧云团队',
+    name: 'maoxinhe',
     role: 'Core Developer',
     avatar: authorAvatar,
     desc: '猫慧云 核心开发与维护',
