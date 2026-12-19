@@ -89,9 +89,9 @@ curl -fsSL https://cnb.cool/maio.ke/panel/-/git/raw/dev/scripts/install.sh | sud
 | --- | --- |
 | 版本号 | `cnb.cool/.../Version.props`（动态读取，跟随发版） |
 | .NET 预制包 | `cnb.cool/.../scripts/dotnet/<RID>/`（带 sha512 校验） |
-| Daemon 包 | `api.cnb.cool/.../releases/download/<版本>/` |
+| Daemon 包 | `cnb.cool/.../releases/download/<版本>/`（注意：须用 `cnb.cool` 域名，`api.cnb.cool` 匿名会 401） |
 
-> **前提**：CNB 的 `maio.ke/panel` 必须设为**公开仓库**，否则匿名下载会返回 401/404。若尚未公开，需在 CNB 网页端仓库设置里改为 Public（Open API 不支持改可见性）。
+> **前提**：CNB 的 `maio.ke/panel` 已设为**公开仓库**，上面这些 raw/release 地址均可匿名下载。若仓库被改回私有，匿名访问会返回 401/404，需在 CNB 网页端仓库设置里改回 Public（Open API 不支持改可见性）。
 
 如果 CNB 也访问不了，或需要完全离线，用下面的 `--asset-url` + 本地预制包方式。
 

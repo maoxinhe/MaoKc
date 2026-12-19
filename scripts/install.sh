@@ -55,7 +55,8 @@ DOTNET_INSTALL_URL="https://dot.net/v1/dotnet-install.sh"
 
 # CNB 国内镜像（maio.ke/panel，公开仓库；release 下载走 api 域名，raw 走 cnb 域名）
 CNB_REPO="maio.ke/panel"
-CNB_RELEASE_DL="https://api.cnb.cool/${CNB_REPO}/-/releases/download"
+# 注意：release 下载必须用 cnb.cool 域名（匿名 GET 可用）；api.cnb.cool 域名匿名会 401
+CNB_RELEASE_DL="https://cnb.cool/${CNB_REPO}/-/releases/download"
 CNB_RAW_BASE="https://cnb.cool/${CNB_REPO}/-/git/raw/dev/scripts"
 MIRROR="${MIRROR:-github}"        # github（默认）| cnb
 CNB_VERSION_FILE="https://cnb.cool/${CNB_REPO}/-/git/raw/dev/Version.props"
