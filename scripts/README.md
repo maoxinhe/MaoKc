@@ -74,6 +74,27 @@ sudo bash install.sh uninstall --purge-data  # 卸载并删除全部数据（危
 | `--skip-dotnet` | — | 跳过 .NET 运行时检测/安装 |
 | `--purge-data` | — | 卸载时删除 DaemonData |
 
+## 访问不了 GitHub：CNB 国内镜像
+
+项目在 CNB 有国内镜像仓库 `maio.ke/panel`（源码由 GitHub 同步工作流自动推送）。脚本内置 `--mirror cnb`，把脚本、.NET 预制包、Daemon 包的来源全部切到 CNB，**全程不碰 GitHub**：
+
+```bash
+# 从 CNB 拿脚本（国内可访问）
+curl -fsSL https://cnb.cool/maio.ke/panel/-/git/raw/dev/scripts/install.sh | sudo bash -s -- --mirror cnb
+```
+
+`--mirror cnb` 时脚本的行为：
+
+| 资源 | 来源 |
+| --- | --- |
+| 版本号 | `cnb.cool/.../Version.props`（动态读取，跟随发版） |
+| .NET 预制包 | `cnb.cool/.../scripts/dotnet/<RID>/`（带 sha512 校验） |
+| Daemon 包 | `api.cnb.cool/.../releases/download/<版本>/` |
+
+> **前提**：CNB 的 `maio.ke/panel` 必须设为**公开仓库**，否则匿名下载会返回 401/404。若尚未公开，需在 CNB 网页端仓库设置里改为 Public（Open API 不支持改可见性）。
+
+如果 CNB 也访问不了，或需要完全离线，用下面的 `--asset-url` + 本地预制包方式。
+
 ## 国内网络 / 离线
 
 GitHub Release 下载慢时，可先把 tar.gz 放到任意可访问的地址（或本机 HTTP 服务），再用 `--asset-url` 指定：

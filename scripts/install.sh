@@ -53,6 +53,13 @@ GITHUB_API="https://api.github.com/repos/${REPO}/releases/latest"
 GITHUB_DL="https://github.com/${REPO}/releases/download"
 DOTNET_INSTALL_URL="https://dot.net/v1/dotnet-install.sh"
 
+# CNB 国内镜像（maio.ke/panel，公开仓库；release 下载走 api 域名，raw 走 cnb 域名）
+CNB_REPO="maio.ke/panel"
+CNB_RELEASE_DL="https://api.cnb.cool/${CNB_REPO}/-/releases/download"
+CNB_RAW_BASE="https://cnb.cool/${CNB_REPO}/-/git/raw/dev/scripts"
+MIRROR="${MIRROR:-github}"        # github（默认）| cnb
+CNB_VERSION_FILE="https://cnb.cool/${CNB_REPO}/-/git/raw/dev/Version.props"
+
 # 脚本所在目录（用于定位随脚本分发的离线 .NET 运行时包）
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTNET_OFFLINE_ROOT="${DOTNET_OFFLINE_ROOT:-${SCRIPT_DIR}/dotnet}"  # 预制包根目录
@@ -61,6 +68,9 @@ DOTNET_RUNTIME_VER="10.0.16"   # 预制包版本，联网回退时优先尝试�
 
 # 仓库 raw 基址：curl|bash 单文件安装时，本地无预制包则从这里按 RID 拉取
 DOTNET_RAW_BASE="${DOTNET_RAW_BASE:-https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/dotnet}"
+if [[ "$MIRROR" == "cnb" ]]; then
+  DOTNET_RAW_BASE="${CNB_RAW_BASE}/dotnet"
+fi
 # 官方 sha512（仅 x64；用于校验自动下载的预制包，防止损坏/篡改）
 declare -A DOTNET_SHA512=(
   [linux-x64]="83b3fb5c730d118e3dfc23b3ec3bc52b3340bf793a73ed16c1e4d15fc8baf85ebe4b4d52f5ca2dc542dda67a55c060bc8911204ba2f3217d4b644b966cf1aa72"
@@ -115,10 +125,19 @@ resolve_version() {
   fi
   need_cmd curl || die "缺少 curl，请先安装 curl 或使用 --asset-url。"
   local tag
-  tag="$(curl -fsSL --retry 2 "$GITHUB_API" 2>/dev/null \
-        | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n1 \
-        | cut -d'"' -f4 || true)"
-  [[ -n "$tag" ]] || die "无法获取最新版本号（GitHub API 可能被限流）。请用 --version 指定，或用 --asset-url 直接给出下载地址。"
+  if [[ "$MIRROR" == "cnb" ]]; then
+    # 从 CNB 镜像的 Version.props 读版本基线（DaemonBaseVersion），拼成 vX.Y.Z
+    local base
+    base="$(curl -fsSL --retry 2 "$CNB_VERSION_FILE" 2>/dev/null \
+            | grep -o '<DaemonBaseVersion>[^<]*' | head -n1 | sed 's/.*>//' || true)"
+    [[ -n "$base" ]] || die "无法从 CNB 镜像读取版本号，请用 --version 指定（如 v1.8.4）。"
+    tag="v${base}"
+  else
+    tag="$(curl -fsSL --retry 2 "$GITHUB_API" 2>/dev/null \
+          | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n1 \
+          | cut -d'"' -f4 || true)"
+    [[ -n "$tag" ]] || die "无法获取最新版本号（GitHub API 可能被限流）。请用 --version 指定、--mirror cnb，或用 --asset-url 直接给出下载地址。"
+  fi
   VERSION="$tag"
   ok "最新版本: ${VERSION}"
 }
@@ -128,7 +147,12 @@ build_asset_url() {
     info "使用自定义下载地址"
     return
   fi
-  ASSET_URL="${GITHUB_DL}/${VERSION}/MaioKc-Daemon_${VERSION}_${RID}.tar.gz"
+  local pkg="MaioKc-Daemon_${VERSION}_${RID}.tar.gz"
+  if [[ "$MIRROR" == "cnb" ]]; then
+    ASSET_URL="${CNB_RELEASE_DL}/${VERSION}/${pkg}"
+  else
+    ASSET_URL="${GITHUB_DL}/${VERSION}/${pkg}"
+  fi
 }
 
 # ----------------------------- .NET 运行时 ----------------------------------
@@ -439,10 +463,11 @@ MaioKc Linux 一键安装 / 管理脚本
   help         显示本帮助
 
 选项:
-  --version TAG      指定版本，如 v1.8.4（默认取 GitHub latest）
+  --mirror MIRROR    源：github（默认）| cnb（国内镜像 maio.ke/panel，需仓库公开）
+  --version TAG      指定版本，如 v1.8.4（默认取 latest）
   --port N           监听端口（默认 3888）
   --host ADDR        监听地址（默认 0.0.0.0；仅本机可设 127.0.0.1）
-  --asset-url URL    直接指定安装包下载地址（绕过 GitHub API，适合国内镜像）
+  --asset-url URL    直接指定安装包下载地址（绕过版本解析，适合本地/自定义镜像）
   --dir PATH         安装目录（默认 /opt/maokc）
   --yes              安装时忽略「服务已运行」提示，强制重装
   --purge-data       卸载时一并删除 DaemonData（危险！默认保留）
@@ -469,6 +494,7 @@ parse_args() {
       install|update|uninstall|status|logs|start|stop|restart|help|-h|--help)
         if [[ -z "$COMMAND" ]]; then COMMAND="$1"; shift; continue; fi
         EXTRA_ARGS+=("$1"); shift ;;
+      --mirror)    MIRROR="${2:?--mirror 需要一个值 (github|cnb)}"; shift 2 ;;
       --version)   VERSION="${2:?--version 需要一个值}"; shift 2 ;;
       --port)      PORT="${2:?--port 需要一个值}"; shift 2 ;;
       --host)      HOST_ADDR="${2:?--host 需要一个值}"; shift 2 ;;
@@ -482,6 +508,12 @@ parse_args() {
   done
   # --dir 改变后同步派生路径
   UNIT_FILE="/etc/systemd/system/${SERVICE}.service"
+  # --mirror 改变后同步 .NET 预制包 raw 基址（命令行传参在加载后才生效）
+  if [[ "$MIRROR" == "cnb" ]]; then
+    DOTNET_RAW_BASE="${CNB_RAW_BASE}/dotnet"
+  else
+    DOTNET_RAW_BASE="https://raw.githubusercontent.com/${REPO}/dev/scripts/dotnet"
+  fi
 }
 
 main() {
