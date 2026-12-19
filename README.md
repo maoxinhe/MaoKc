@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="MaioKc.Daemon/icon.ico" width="128" alt="MaioKc Logo">
+  <img src="MaioKc.WebPanel/public/logo.png" width="128" alt="MaioKc Logo">
 
   <h1>MaioKc</h1>
 

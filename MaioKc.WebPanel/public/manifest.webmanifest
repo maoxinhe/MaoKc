@@ -1,0 +1,29 @@
+{
+  "name": "MaioKc Web Panel",
+  "short_name": "MaioKc",
+  "description": "跨平台、轻量级的多功能服务端进程管理面板",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf4ec",
+  "theme_color": "#e2cdbb",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
