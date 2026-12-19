@@ -115,7 +115,7 @@ onMounted(() => {
             class="bg-zinc-50/80 dark:bg-zinc-800/50 p-5 rounded-xl border border-[var(--td-component-border)] text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 shadow-sm transition-colors hover:bg-white dark:hover:bg-zinc-800"
           >
             <p class="mb-3">
-              <strong class="text-[var(--color-primary)] font-extrabold tracking-wide">喵科大LC</strong> 是由
+              <strong class="text-[var(--color-primary)] font-extrabold tracking-wide">猫慧云控制台</strong> 是由
               <strong class="text-[var(--td-text-color-primary)] font-bold">猫慧云团队</strong>
               开发的全新一代开服工具，基于
               <span
