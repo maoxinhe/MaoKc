@@ -42,7 +42,14 @@ public partial class AboutPage : UserControl
 
     private void LoadStaticMembers()
     {
-        // 自有署名版本：不预置上游开发者/贡献者/内测名单。
+        // 自有署名版本：仅预置本人署名，不预置上游开发者/贡献者/内测名单。
+        Developers.Add(new MemberModel
+        {
+            Name = "maoxinhe",
+            Role = "Core Developer",
+            Desc = "核心开发与维护",
+            AvatarUrl = "https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/MaioKc.WebPanel/src/assets/others/author.jpg"
+        });
     }
 
     private async Task FetchUpdateLogs()

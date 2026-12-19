@@ -22,7 +22,7 @@
                             <TextBlock TextWrapping="Wrap" LineHeight="24">
                                 <Run FontWeight="Bold" Foreground="{DynamicResource SukiPrimaryColor}">MaioKc</Run>
                                 <Run>是由</Run>
-                                <Run FontWeight="Bold">猫慧云团队</Run>
+                                <Run FontWeight="Bold">maoxinhe</Run>
                                 <Run>开发的全新一代开服工具，基于</Run>
                                 <Run FontWeight="Bold">.NET 10.0</Run>
                                 <Run>环境。</Run>

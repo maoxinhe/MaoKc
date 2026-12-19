@@ -22,7 +22,7 @@ const developers = [
     name: 'maoxinhe',
     role: 'Core Developer',
     avatar: authorAvatar,
-    desc: '猫慧云 核心开发与维护',
+    desc: '核心开发与维护',
   },
 ];
 
@@ -123,7 +123,7 @@ onMounted(() => {
           >
             <p class="mb-3">
               <strong class="text-[var(--color-primary)] font-extrabold tracking-wide">猫慧云控制台</strong> 是由
-              <strong class="text-[var(--td-text-color-primary)] font-bold">猫慧云团队</strong>
+              <strong class="text-[var(--td-text-color-primary)] font-bold">maoxinhe</strong>
               开发的全新一代开服工具，基于
               <span
                 class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#512bd4]/10 text-[#512bd4] dark:text-[#a084fb] font-bold text-xs mx-1"
