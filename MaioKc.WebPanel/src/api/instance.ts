@@ -260,3 +260,57 @@ export async function exportInstancePack(id: number, excludes: string[]) {
     timeout: 10 * 1000 // 获取任务id应该很快
   });
 }
+
+// ===== 从上游 mslx 面板迁移实例 =====
+
+export interface MigrationInspectItem {
+  sourceId: number;
+  name: string;
+  base?: string;
+  core?: string;
+  java?: string;
+  baseExists: boolean;
+  coreExists: boolean;
+  javaOk: boolean;
+  worldExists: boolean;
+  warnings: string[];
+  removedKeys: string[];
+}
+
+export interface MigrationInspectReport {
+  message: string;
+  sourceFile?: string;
+  items: MigrationInspectItem[];
+}
+
+export interface MigrationImportResult {
+  sourceId: number | null;
+  name: string;
+  status: 'imported' | 'skipped' | 'failed';
+  message: string;
+}
+
+export interface MigrationImportRequest {
+  oldDataDir?: string;
+  oldInstanceDir?: string;
+  sourceIds?: number[];
+  copyFiles?: boolean;
+}
+
+// 预检旧面板数据目录/实例目录，返回逐条迁移报告（不写库）
+export function inspectMigration(data: { oldDataDir?: string; oldInstanceDir?: string }) {
+  return request.post<MigrationInspectReport>({
+    url: '/api/migration/inspect',
+    data,
+    timeout: 30 * 1000,
+  });
+}
+
+// 按预检结果登记选中的旧实例
+export function importMigration(data: MigrationImportRequest) {
+  return request.post<MigrationImportResult[]>({
+    url: '/api/migration/import',
+    data,
+    timeout: 120 * 1000,
+  });
+}

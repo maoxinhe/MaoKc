@@ -8,7 +8,7 @@ import { getPageNodeId } from '@/utils/nodeTarget';
 
 export const CREATE_DRAFT_TTL_MS = 2 * 60 * 60 * 1000;
 
-export type CreateInstanceDraftMode = 'quick' | 'package' | 'bedrock' | 'mcdr' | 'custom';
+export type CreateInstanceDraftMode = 'quick' | 'package' | 'bedrock' | 'mcdr' | 'custom' | 'migrate';
 
 export interface StoredCreateInstanceDraft<T = Record<string, unknown>> {
   mode: CreateInstanceDraftMode;
@@ -65,7 +65,7 @@ export function removeCreateInstanceDraft(mode: CreateInstanceDraftMode, nodeId 
 }
 
 export function clearCreateInstanceDrafts(nodeId = getPageNodeId()): void {
-  for (const mode of ['quick', 'package', 'bedrock', 'mcdr', 'custom'] as CreateInstanceDraftMode[]) {
+  for (const mode of ['quick', 'package', 'bedrock', 'mcdr', 'custom', 'migrate'] as CreateInstanceDraftMode[]) {
     removeCreateInstanceDraft(mode, nodeId);
   }
 }

@@ -340,6 +340,7 @@ else
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<MaioKc.Daemon.Services.UploadSessionService>();
+builder.Services.AddSingleton<MaioKc.Daemon.Services.Migration.MigrationService>();
 builder.Services.AddDataProtection()
     .SetApplicationName("MaioKc")
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(IConfigBase.GetAppDataPath(), "DataProtection-Keys")));

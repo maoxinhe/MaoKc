@@ -4,6 +4,7 @@ import QuickMode from './components/QuickMode.vue';
 import CustomMode from './components/CustomMode.vue';
 import PackageMode from './components/PackageMode.vue';
 import McdrMode from './components/McdrMode.vue';
+import MigrateMode from './components/MigrateMode.vue';
 import BedrockMode from '@/pages/instance/createInstance/components/BedrockMode.vue';
 import NodeSwitcher from '@/components/node-switcher/index.vue';
 
@@ -29,6 +30,7 @@ const modeByNumber: Record<number, CreateInstanceDraftMode> = {
   2: 'package',
   3: 'bedrock',
   4: 'mcdr',
+  5: 'migrate',
   10: 'custom',
 };
 
@@ -149,6 +151,7 @@ const handleNodeChange = () => {};
           <t-radio-button :value="2">上传整合包</t-radio-button>
           <t-radio-button :value="3">基岩版</t-radio-button>
           <t-radio-button :value="4">MCDR</t-radio-button>
+          <t-radio-button :value="5">从旧面板迁移</t-radio-button>
           <t-radio-button :value="10">自定义模式</t-radio-button>
         </t-radio-group>
       </div>
@@ -169,6 +172,10 @@ const handleNodeChange = () => {};
 
       <div v-if="value === 4" class="list-item-anim" style="animation-delay: 0.1s">
         <mcdr-mode />
+      </div>
+
+      <div v-if="value === 5" class="list-item-anim" style="animation-delay: 0.1s">
+        <migrate-mode />
       </div>
 
       <div v-if="value === 10" class="list-item-anim" style="animation-delay: 0.1s">
