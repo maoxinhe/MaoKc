@@ -13,11 +13,11 @@ export const useWebpanelStore = defineStore('webpanel', {
   state: () => ({
     settings: {
       webPanelStyleDarkBackgroundOpacity: 1.0,
-      webPanelStyleDarkComponentsOpacity: 0.4,
+      webPanelStyleDarkComponentsOpacity: 0.7,
       webpPanelTerminalBlurDark: 5.0,
       webPanelStyleLightBackground: '',
       webPanelStyleLightBackgroundOpacity: 1.0,
-      webPanelStyleLightComponentsOpacity: 0.6,
+      webPanelStyleLightComponentsOpacity: 0.85,
       webpPanelTerminalBlurLight: 5.0,
       webPanelStyleDarkBackground: '',
       webPanelColorizeLogLevel: 1,

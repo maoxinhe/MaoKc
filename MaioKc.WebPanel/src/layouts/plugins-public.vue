@@ -40,7 +40,7 @@ const customThemeVars = computed(() => {
     '--bg-op-light': String(s.webPanelStyleLightBackgroundOpacity ?? 1),
     '--bg-op-dark': String(s.webPanelStyleDarkBackgroundOpacity ?? 1),
     '--comp-op-light': String(s.webPanelStyleLightComponentsOpacity ?? 0.85),
-    '--comp-op-dark': String(s.webPanelStyleDarkComponentsOpacity ?? 0.65),
+    '--comp-op-dark': String(s.webPanelStyleDarkComponentsOpacity ?? 0.7),
     '--term-blur-light': `${s.webpPanelTerminalBlurLight ?? 5}px`,
     '--term-blur-dark': `${s.webpPanelTerminalBlurDark ?? 5}px`,
   };

@@ -36,9 +36,16 @@ const updateLogs = ref<UpdateLogDetailModel[]>([]);
 const fetchBuildInfo = async () => {
   try {
     loading.value = true;
-    buildInfo.value = await getBuildInfo();
+    const res = await getBuildInfo();
+    // build.json 可能缺失或回退到前端入口 HTML，此时按无构建信息处理，避免渲染崩溃
+    if (res && typeof res === 'object' && typeof res.commitId === 'string') {
+      buildInfo.value = res as BuildInfoModel;
+    } else {
+      buildInfo.value = null;
+    }
   } catch (e) {
     console.error(e);
+    buildInfo.value = null;
     if (process.env.NODE_ENV !== 'development') {
       MessagePlugin.warning('无法加载构建信息');
     }
@@ -307,10 +314,10 @@ onMounted(() => {
                 <div class="text-xs text-[var(--td-text-color-secondary)] mb-1.5 font-medium">最新提交</div>
                 <div class="text-sm font-mono font-bold text-[var(--td-text-color-primary)] flex items-center gap-1.5">
                   <git-commit-icon class="opacity-70 text-[var(--color-primary)]" />
-                  {{ buildInfo.commitId.substring(0, 7) }}
+                  {{ (buildInfo.commitId ?? '').substring(0, 7) || '—' }}
                 </div>
                 <div class="text-[11px] text-[var(--td-text-color-secondary)] mt-1 truncate font-medium">
-                  by {{ buildInfo.commitAuthor }}
+                  by {{ buildInfo.commitAuthor ?? '—' }}
                 </div>
               </div>
               <div
@@ -337,7 +344,7 @@ onMounted(() => {
                   </template>
                   <div class="max-h-[300px] overflow-y-auto custom-scrollbar mt-3 pl-1 pr-2">
                     <t-timeline>
-                      <t-timeline-item v-for="item in buildInfo.history" :key="item.commitId" dot-color="primary">
+                      <t-timeline-item v-for="item in buildInfo.history ?? []" :key="item.commitId" dot-color="primary">
                         <div
                           class="bg-zinc-50/50 dark:bg-zinc-800/30 p-3.5 rounded-xl border border-[var(--td-component-border)] ml-1 transition-colors hover:bg-white dark:hover:bg-zinc-800"
                         >

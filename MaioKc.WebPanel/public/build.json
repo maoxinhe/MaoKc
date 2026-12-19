@@ -1,0 +1,41 @@
+{
+  "version": "1.8.4",
+  "buildTime": "2026-12-19 11:13:21 +0800",
+  "commitId": "e28f8d9df220223d1ecefe69d1b158ee296f7187",
+  "commitMsg": "feat(config): 默认管理员用户名改为 user，默认监听端口改为 3888",
+  "commitAuthor": "maoxinhe",
+  "dependencies": {
+    "vue": "3.5.45",
+    "pinia": "2.3.1",
+    "tdesign-vue-next": "1.20.11",
+    "axios": "1.21.1",
+    "echarts": "6.1.0",
+    "@microsoft/signalr": "10.0.11",
+    "dayjs": "1.11.23"
+  },
+  "devDependencies": {
+    "vite": "7.3.5",
+    "typescript": "5.9.3",
+    "tailwindcss": "4.3.5"
+  },
+  "history": [
+    {
+      "commitId": "e28f8d9df220223d1ecefe69d1b158ee296f7187",
+      "commitTime": "2026-12-19 11:13:21 +0800",
+      "commitAuthor": "maoxinhe",
+      "commitMsg": "feat(config): 默认管理员用户名改为 user，默认监听端口改为 3888"
+    },
+    {
+      "commitId": "4797d1b8a56e7c406dd44e613e81bde960cf95bb",
+      "commitTime": "2026-12-19 11:13:16 +0800",
+      "commitAuthor": "maoxinhe",
+      "commitMsg": "chore(webpanel): 关于页品牌文案统一为猫慧云控制台"
+    },
+    {
+      "commitId": "664744247367866a1cc156aa6af536210dd0dd50",
+      "commitTime": "2026-12-19 06:54:30 +0800",
+      "commitAuthor": "maoxinhe",
+      "commitMsg": "refactor(webpanel): 公告与更新日志改走公开仓库 raw，脱离自有 VPS"
+    }
+  ]
+}

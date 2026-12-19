@@ -11,6 +11,7 @@ import {
   InfoCircleIcon,
   DeleteIcon,
   ServerIcon,
+  ChevronDownIcon,
 } from 'tdesign-icons-vue-next';
 import { useUserStore, useNodeStore } from '@/store';
 import * as signalR from '@microsoft/signalr';
@@ -37,6 +38,7 @@ const linkForm = ref({
 });
 
 const tagsArray = ref<string[]>([]);
+const showAdvanced = ref(false);
 
 const connection = ref<signalR.HubConnection | null>(null);
 const slavesStats = ref<Record<string, any>>({});
@@ -124,6 +126,7 @@ const handleAddNode = () => {
   };
   linkForm.value.pairingId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
   tagsArray.value = [];
+  showAdvanced.value = false;
   linkVisible.value = true;
 };
 
@@ -146,6 +149,7 @@ const handleEditNode = (node: any) => {
         .map((t: string) => t.trim())
         .filter(Boolean)
     : [];
+  showAdvanced.value = Boolean(node.masterUrl || rawTags);
   linkVisible.value = true;
 };
 
@@ -526,18 +530,29 @@ onUnmounted(async () => {
         <t-form-item label="节点地址" name="nodeUrl">
           <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:3888" />
         </t-form-item>
-        <t-form-item label="节点Logo" name="nodeLogo">
-          <t-input v-model="linkForm.nodeLogo" placeholder="请输入图片链接（可选，留空使用默认 Logo）" />
-        </t-form-item>
         <t-form-item v-if="!isEdit" label="配对密钥" name="linkKey">
           <t-input v-model="linkForm.linkKey" type="password" placeholder="请输入子节点的 LinkKey" />
         </t-form-item>
-        <t-form-item label="主节点地址" name="masterUrl" help="填写子节点能够访问的主节点地址（含端口）；留空自动识别，localhost 指向子节点自身">
-          <t-input v-model="linkForm.masterUrl" placeholder="如 http://192.168.1.50:3888" />
-        </t-form-item>
-        <t-form-item label="节点标签" name="nodeTags" help="输入标签后按回车(Enter)添加标签">
-          <t-tag-input v-model="tagsArray" placeholder="请输入节点标签并回车" clearable />
-        </t-form-item>
+
+        <div
+          class="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-[var(--td-text-color-secondary)] py-1"
+          @click="showAdvanced = !showAdvanced"
+        >
+          <chevron-down-icon class="transition-transform" :class="showAdvanced ? 'rotate-180' : ''" size="16px" />
+          高级选项（Logo、主节点地址、标签）
+        </div>
+
+        <template v-if="showAdvanced">
+          <t-form-item label="节点Logo" name="nodeLogo">
+            <t-input v-model="linkForm.nodeLogo" placeholder="请输入图片链接（可选，留空使用默认 Logo）" />
+          </t-form-item>
+          <t-form-item label="主节点地址" name="masterUrl" help="填写子节点能够访问的主节点地址（含端口）；留空自动识别，localhost 指向子节点自身">
+            <t-input v-model="linkForm.masterUrl" placeholder="如 http://192.168.1.50:3888" />
+          </t-form-item>
+          <t-form-item label="节点标签" name="nodeTags" help="输入标签后按回车(Enter)添加标签">
+            <t-tag-input v-model="tagsArray" placeholder="请输入节点标签并回车" clearable />
+          </t-form-item>
+        </template>
       </t-form>
     </t-dialog>
 

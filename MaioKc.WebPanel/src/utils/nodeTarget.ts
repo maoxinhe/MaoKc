@@ -6,7 +6,7 @@ import { reactive } from 'vue';
 export const getPageNodeId = () => new URL(window.location.href).searchParams.get('node') || 'local';
 export const pluginNodePages = reactive(new Set<string>());
 export const isNodePage = (path: string) => /^\/instance(?:\/|$)/.test(path) ||
-  ['/dashboard/base', '/settings/docker', '/settings/profile', '/settings/daemon', '/settings/plugins'].includes(path) ||
+  ['/dashboard/base', '/settings/profile', '/settings/daemon', '/settings/plugins'].includes(path) ||
   [...pluginNodePages].some(root => path === root || path.startsWith(root + '/'));
 
 // 面板生成的节点url才集成
