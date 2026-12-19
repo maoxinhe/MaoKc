@@ -8,7 +8,21 @@
 
 原发布产物分 `MaioKc-Daemon` 和 `MaioKc-Desktop` 两个 tar.gz。但 **Desktop 只是「启动本地 Daemon + 打开浏览器」的可选桌面壳**，服务器常驻场景完全用不到。本脚本只安装 Daemon（后端已内嵌 WebPanel 前端），解压后访问端口即可用面板，把两个包减成一个。
 
-## 一键安装
+## 一条命令安装
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/install.sh | sudo bash
+```
+
+**一条命令装好全部**：脚本 + .NET 运行时 + Daemon 本体 + systemd 服务。脚本运行时会：
+
+1. 从仓库 raw 拉取预制好的 .NET 10 运行时（带官方 sha512 校验，版本锁定 10.0.16），**不依赖微软在线安装器**；
+2. 从 GitHub Release 下载对应架构的 Daemon 包；
+3. 建服务、启动、打印面板地址与管理员密码位置。
+
+> 前提：机器需能访问 GitHub（raw + Release）。若已 clone 了本仓库，进入 `scripts/` 目录直接 `sudo bash install.sh` 会用同目录的预制包，**连 .NET 都不用下载，全程离线**。完全离线的场景见[国内网络 / 离线](#国内网络--离线)。
+
+若想先看脚本再执行（两步）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/install.sh -o install.sh

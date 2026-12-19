@@ -5,7 +5,10 @@
 # 目标：把「下载两个 tar.gz -> 手动解压 -> chmod -> 装 .NET -> 配 systemd」这一
 #       整套流程压缩成一条命令。服务器常驻场景只需 Daemon，不需要 Desktop 壳。
 #
-# 用法：
+# 一条命令安装（脚本 + .NET + Daemon + 服务全部搞定）：
+#   curl -fsSL https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/install.sh | sudo bash
+#
+# 其他用法：
 #   sudo bash install.sh                    # 安装（默认 latest 版本，端口 3888）
 #   sudo bash install.sh --port 9000        # 指定端口
 #   sudo bash install.sh --version v1.8.4   # 指定版本
@@ -55,6 +58,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTNET_OFFLINE_ROOT="${DOTNET_OFFLINE_ROOT:-${SCRIPT_DIR}/dotnet}"  # 预制包根目录
 DOTNET_CHANNEL="10.0"
 DOTNET_RUNTIME_VER="10.0.16"   # 预制包版本，联网回退时优先尝试此补丁版
+
+# 仓库 raw 基址：curl|bash 单文件安装时，本地无预制包则从这里按 RID 拉取
+DOTNET_RAW_BASE="${DOTNET_RAW_BASE:-https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/dotnet}"
+# 官方 sha512（仅 x64；用于校验自动下载的预制包，防止损坏/篡改）
+declare -A DOTNET_SHA512=(
+  [linux-x64]="83b3fb5c730d118e3dfc23b3ec3bc52b3340bf793a73ed16c1e4d15fc8baf85ebe4b4d52f5ca2dc542dda67a55c060bc8911204ba2f3217d4b644b966cf1aa72"
+)
 
 VERSION=""            # 为空则取 latest
 PORT="3888"
@@ -160,18 +170,40 @@ ensure_dotnet() {
 
   if [[ -n "$offline_pkg" && -f "$offline_pkg" ]]; then
     info "使用预制离线包: ${offline_pkg}"
-    mkdir -p "$DOTNET_DIR"
-    tar -xzf "$offline_pkg" -C "$DOTNET_DIR" \
-      || die "离线运行时包解压失败: ${offline_pkg}"
-    ln -sf "${DOTNET_DIR}/dotnet" /usr/bin/dotnet
-    has_dotnet10 || die "离线包安装后仍未检测到 ASP.NET Core 10，包可能不匹配当前架构（需要 ${RID}）。"
-    ok ".NET 10 ASP.NET Core Runtime 安装完成（离线预制包）"
+    install_dotnet_pkg "$offline_pkg" "离线预制包"
     return
   fi
 
-  # 2) 未找到预制包，回退到在线安装
-  warn "未找到 ${RID} 的预制离线包，回退在线安装（需要联网）。"
-  warn "预制包放置路径: ${DOTNET_OFFLINE_ROOT}/${RID}/aspnetcore-runtime-<版本>-${RID}.tar.gz"
+  # 2) 本地无预制包（典型场景：curl|bash 单文件安装），从仓库 raw 自动拉取预制包
+  #    仍是同一个预制包，带官方 sha512 校验（若有），而非走微软在线安装器
+  local pkg_name="aspnetcore-runtime-${DOTNET_RUNTIME_VER}-${RID}.tar.gz"
+  local raw_url="${DOTNET_RAW_BASE}/${RID}/${pkg_name}"
+  local fetched
+  fetched="$(mktemp)"
+  info "本地无预制包，从仓库拉取: ${raw_url}"
+  if need_cmd curl && curl -fsSL --retry 3 --connect-timeout 15 "$raw_url" -o "$fetched"; then
+    if [[ -n "${DOTNET_SHA512[$RID]:-}" ]]; then
+      local actual
+      actual="$(sha512sum "$fetched" | awk '{print $1}')"
+      if [[ "$actual" != "${DOTNET_SHA512[$RID]}" ]]; then
+        rm -f "$fetched"
+        die "预制包 sha512 校验失败，已放弃安装（文件可能被篡改或损坏）。"
+      fi
+      ok "预制包 sha512 校验通过"
+    fi
+    if tar -tzf "$fetched" >/dev/null 2>&1; then
+      install_dotnet_pkg "$fetched" "仓库拉取的预制包"
+      rm -f "$fetched"
+      return
+    fi
+    warn "拉取到的预制包损坏，回退在线安装。"
+  else
+    warn "无法从仓库拉取预制包（网络问题或该架构未预制），回退在线安装。"
+  fi
+  rm -f "$fetched"
+
+  # 3) 兜底：在线安装（需要联网，依赖微软源）
+  warn "回退在线安装需要访问微软 dot.net，国内网络可能较慢。"
   need_cmd curl || die "安装 .NET 需要 curl。"
   local tmp
   tmp="$(mktemp)"
@@ -183,6 +215,16 @@ ensure_dotnet() {
   has_dotnet10 || die ".NET 安装后仍未检测到 ASP.NET Core 10，请检查环境变量。"
   ln -sf "${DOTNET_DIR}/dotnet" /usr/bin/dotnet
   ok ".NET 10 ASP.NET Core Runtime 安装完成（在线）"
+}
+
+# 解压预制包到 $DOTNET_DIR 并校验结果（供离线/拉取两条路径复用）
+install_dotnet_pkg() {
+  local pkg="$1" label="$2"
+  mkdir -p "$DOTNET_DIR"
+  tar -xzf "$pkg" -C "$DOTNET_DIR" || die "运行时包解压失败: ${pkg}"
+  ln -sf "${DOTNET_DIR}/dotnet" /usr/bin/dotnet
+  has_dotnet10 || die "安装后仍未检测到 ASP.NET Core 10，包可能不匹配当前架构（需要 ${RID}）。"
+  ok ".NET 10 ASP.NET Core Runtime 安装完成（${label}）"
 }
 
 # ----------------------------- 系统用户 -------------------------------------
@@ -407,7 +449,8 @@ MaioKc Linux 一键安装 / 管理脚本
   --skip-dotnet      跳过 .NET 10 运行时检测/安装
 
 示例:
-  sudo bash install.sh
+  # 一条命令安装（推荐）
+  curl -fsSL https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/install.sh | sudo bash
   sudo bash install.sh --port 9000 --host 127.0.0.1
   sudo bash install.sh --version v1.8.4
   sudo bash install.sh --asset-url https://mirror.example/MaioKc-Daemon_v1.8.4_linux-x64.tar.gz
