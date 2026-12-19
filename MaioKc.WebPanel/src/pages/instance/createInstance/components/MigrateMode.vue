@@ -182,6 +182,12 @@ function statusTag(status: MigrationImportResult['status']) {
               <div v-if="item.scriptFiles?.length" class="text-xs text-[var(--td-text-color-secondary)] mt-1">
                 脚本/参数文件：{{ item.scriptFiles.join('、') }}
               </div>
+              <div v-if="item.guardFiles?.length" class="text-xs text-[var(--td-text-color-secondary)] mt-1">
+                守护/补丁载体：{{ item.guardFiles.join('、') }}
+              </div>
+              <div v-if="item.externalGuardRefs?.length" class="text-xs text-[var(--td-warning-color)] mt-1">
+                目录外进程/文件需手动保留：{{ item.externalGuardRefs.join('、') }}
+              </div>
               <div v-if="item.removedKeys?.length" class="text-xs text-[var(--td-text-color-secondary)] mt-1">
                 已忽略下线模块：{{ item.removedKeys.join('、') }}
               </div>

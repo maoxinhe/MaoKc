@@ -196,6 +196,10 @@ public class MigrationService
         if (!baseExists) warnings.Add("实例工作目录不存在，文件需手动放置");
 
         var scriptFiles = baseExists ? DetectScriptFiles(baseDir) : [];
+        var guardFiles = baseExists ? DetectGuardFiles(baseDir) : [];
+        var externalRefs = ExtractExternalRefs(baseDir, args);
+        if (externalRefs.Count > 0)
+            warnings.Add("启动命令引用了实例目录外的进程/文件，需在新环境手动保留: " + string.Join("、", externalRefs));
 
         var coreExists = CheckCore(baseDir, core, baseExists);
         if (!coreExists && !IsNoneOrEmpty(core)) warnings.Add("核心文件未在实例目录内找到");
@@ -219,6 +223,8 @@ public class MigrationService
             ["args"] = args,
             ["launchMode"] = launchMode,
             ["scriptFiles"] = new JArray(scriptFiles),
+            ["guardFiles"] = new JArray(guardFiles),
+            ["externalGuardRefs"] = new JArray(externalRefs),
             ["autoRestart"] = old["AutoRestart"]?.Value<bool?>() ?? false,
             ["forceAutoRestart"] = old["ForceAutoRestart"]?.Value<bool?>() ?? true,
             ["forceExitDelay"] = old["ForceExitDelay"]?.Value<int?>() ?? 10,
@@ -244,6 +250,7 @@ public class MigrationService
         if (!coreExists) warnings.Add("未在目录内探测到核心 jar");
 
         var scriptFiles = DetectScriptFiles(instanceDir);
+        var guardFiles = DetectGuardFiles(instanceDir);
         var launchMode = !coreExists && scriptFiles.Count > 0 ? "custom" : "java";
 
         var worldExists = Directory.Exists(Path.Combine(instanceDir, "world")) ||
@@ -260,6 +267,8 @@ public class MigrationService
             ["args"] = "",
             ["launchMode"] = launchMode,
             ["scriptFiles"] = new JArray(scriptFiles),
+            ["guardFiles"] = new JArray(guardFiles),
+            ["externalGuardRefs"] = new JArray(),
             ["autoRestart"] = false,
             ["forceAutoRestart"] = true,
             ["forceExitDelay"] = 10,
@@ -367,6 +376,57 @@ public class MigrationService
             .OrderBy(rel => rel)
             .Take(20);
         return [.. scripts];
+    }
+
+    /// <summary>探测实例目录内的守护/补丁载体：agent、patch、wrapper、guard、watchdog 脚本或 Python 包装。</summary>
+    private static List<string> DetectGuardFiles(string dir)
+    {
+        if (!Directory.Exists(dir)) return [];
+        var names = new[] { "agent", "patch", "wrapper", "guard", "watchdog" };
+        var files = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories)
+            .Select(f => new { Full = f, Rel = Path.GetRelativePath(dir, f).Replace('\\', '/') })
+            .Where(x => !x.Rel.StartsWith("libraries/"))
+            .Where(x =>
+                x.Rel.EndsWith(".py", StringComparison.OrdinalIgnoreCase) ||
+                names.Any(n => Path.GetFileName(x.Rel).Contains(n, StringComparison.OrdinalIgnoreCase)))
+            .Select(x => x.Rel)
+            .OrderBy(rel => rel)
+            .Take(20);
+        return [.. files];
+    }
+
+    /// <summary>从启动命令里解析实例目录外引用的进程/文件（javaagent、绝对路径），供迁移提示手动保留。</summary>
+    private static List<string> ExtractExternalRefs(string? baseDir, string? args)
+    {
+        var refs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(args)) return [];
+
+        var agentMatches = Regex.Matches(args, @"-javaagent:([^\s=]+)");
+        foreach (Match m in agentMatches) refs.Add(m.Groups[1].Value);
+
+        var pathMatches = Regex.Matches(args, @"(?:^|\s)(~/[^\s]+|/[^\s]+|[A-Za-z]:[\\/][^\s]+)");
+        foreach (Match m in pathMatches) refs.Add(m.Groups[1].Value);
+
+        var root = string.IsNullOrWhiteSpace(baseDir) ? null : Path.GetFullPath(baseDir);
+        var result = new List<string>();
+        foreach (var raw in refs)
+        {
+            var token = raw.Trim().TrimStart('"', '\'');
+            if (string.IsNullOrWhiteSpace(token)) continue;
+            if (root == null) { result.Add(token); continue; }
+            try
+            {
+                var full = token.StartsWith("~", StringComparison.Ordinal)
+                    ? token.Replace("~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), 1)
+                    : Path.GetFullPath(token);
+                if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) result.Add(token);
+            }
+            catch
+            {
+                result.Add(token);
+            }
+        }
+        return result.Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList();
     }
 
     private static string NormalizeJava(string java) =>

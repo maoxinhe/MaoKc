@@ -272,6 +272,8 @@ export interface MigrationInspectItem {
   args?: string;
   launchMode: 'java' | 'custom';
   scriptFiles: string[];
+  guardFiles: string[];
+  externalGuardRefs: string[];
   autoRestart: boolean;
   forceAutoRestart: boolean;
   forceExitDelay: number;
