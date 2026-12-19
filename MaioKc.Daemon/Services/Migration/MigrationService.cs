@@ -210,7 +210,7 @@ public class MigrationService
         if (launchMode == "custom" && string.IsNullOrWhiteSpace(args))
             warnings.Add("自定义启动命令为空");
 
-        var worldExists = !baseExists || Directory.Exists(Path.Combine(baseDir, worldPath));
+        var worldExists = !baseExists || Directory.Exists(Path.Combine(baseDir!, worldPath));
         if (baseExists && !worldExists) warnings.Add("世界存档目录未找到");
 
         return new JObject
@@ -365,9 +365,9 @@ public class MigrationService
     }
 
     /// <summary>探测启动脚本与 Forge/NeoForge 参数文件（.sh/.bat/*args*.txt），返回相对路径。</summary>
-    private static List<string> DetectScriptFiles(string dir)
+    private static List<string> DetectScriptFiles(string? dir)
     {
-        if (!Directory.Exists(dir)) return [];
+        if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) return [];
         var scripts = Directory.GetFiles(dir, "*.sh", SearchOption.AllDirectories)
             .Concat(Directory.GetFiles(dir, "*.bat", SearchOption.AllDirectories))
             .Concat(Directory.GetFiles(dir, "*args*.txt", SearchOption.AllDirectories))
@@ -379,9 +379,9 @@ public class MigrationService
     }
 
     /// <summary>探测实例目录内的守护/补丁载体：agent、patch、wrapper、guard、watchdog 脚本或 Python 包装。</summary>
-    private static List<string> DetectGuardFiles(string dir)
+    private static List<string> DetectGuardFiles(string? dir)
     {
-        if (!Directory.Exists(dir)) return [];
+        if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) return [];
         var names = new[] { "agent", "patch", "wrapper", "guard", "watchdog" };
         var files = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories)
             .Select(f => new { Full = f, Rel = Path.GetRelativePath(dir, f).Replace('\\', '/') })
@@ -417,7 +417,7 @@ public class MigrationService
             try
             {
                 var full = token.StartsWith("~", StringComparison.Ordinal)
-                    ? token.Replace("~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), 1)
+                    ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + token.Substring(1)
                     : Path.GetFullPath(token);
                 if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) result.Add(token);
             }
