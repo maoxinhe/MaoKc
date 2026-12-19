@@ -163,6 +163,9 @@ function statusTag(status: MigrationImportResult['status']) {
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-medium truncate">{{ item.name }}</span>
+                <t-tag theme="primary" size="small" variant="light">
+                  {{ item.launchMode === 'custom' ? '自定义脚本' : 'Java 启动' }}
+                </t-tag>
                 <t-tag v-if="item.baseExists" theme="success" size="small" variant="light">目录就位</t-tag>
                 <t-tag v-else theme="danger" size="small" variant="light">目录缺失</t-tag>
                 <t-tag v-if="item.coreExists" theme="success" size="small" variant="light">核心就位</t-tag>
@@ -171,8 +174,14 @@ function statusTag(status: MigrationImportResult['status']) {
                 <t-tag v-else theme="warning" size="small" variant="light">Java 待选</t-tag>
                 <t-tag v-if="item.worldExists" theme="success" size="small" variant="light">世界存档</t-tag>
                 <t-tag v-else theme="warning" size="small" variant="light">存档待确认</t-tag>
+                <t-tag v-if="item.autoRestart" theme="success" size="small" variant="light">崩溃自动重启</t-tag>
+                <t-tag v-if="item.forceAutoRestart" theme="success" size="small" variant="light">强制保活</t-tag>
               </div>
               <div v-if="item.base" class="text-xs text-[var(--td-text-color-secondary)] mt-1 break-all">{{ item.base }}</div>
+              <div v-if="item.args" class="text-xs text-[var(--td-text-color-secondary)] mt-1 break-all">启动命令：{{ item.args }}</div>
+              <div v-if="item.scriptFiles?.length" class="text-xs text-[var(--td-text-color-secondary)] mt-1">
+                脚本/参数文件：{{ item.scriptFiles.join('、') }}
+              </div>
               <div v-if="item.removedKeys?.length" class="text-xs text-[var(--td-text-color-secondary)] mt-1">
                 已忽略下线模块：{{ item.removedKeys.join('、') }}
               </div>

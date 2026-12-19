@@ -269,6 +269,12 @@ export interface MigrationInspectItem {
   base?: string;
   core?: string;
   java?: string;
+  args?: string;
+  launchMode: 'java' | 'custom';
+  scriptFiles: string[];
+  autoRestart: boolean;
+  forceAutoRestart: boolean;
+  forceExitDelay: number;
   baseExists: boolean;
   coreExists: boolean;
   javaOk: boolean;

@@ -186,6 +186,8 @@ public class MigrationService
         var core = old.Value<string>("Core")?.Trim() ?? "";
         var java = old.Value<string>("Java")?.Trim() ?? "java";
         var worldPath = old.Value<string>("WorldPath")?.Trim() ?? "world";
+        var args = old.Value<string>("Args")?.Trim() ?? "";
+        var launchMode = IsNoneOrEmpty(java) ? "custom" : "java";
 
         if (string.IsNullOrWhiteSpace(name)) name = $"迁移实例 {sourceId}";
         if (string.IsNullOrWhiteSpace(baseDir)) warnings.Add("缺少实例工作目录 Base");
@@ -193,11 +195,16 @@ public class MigrationService
         var baseExists = !string.IsNullOrWhiteSpace(baseDir) && Directory.Exists(baseDir);
         if (!baseExists) warnings.Add("实例工作目录不存在，文件需手动放置");
 
+        var scriptFiles = baseExists ? DetectScriptFiles(baseDir) : [];
+
         var coreExists = CheckCore(baseDir, core, baseExists);
         if (!coreExists && !IsNoneOrEmpty(core)) warnings.Add("核心文件未在实例目录内找到");
 
         var javaOk = CheckJava(java);
         if (!javaOk) warnings.Add("Java 路径不可用，导入后需重新选择 Java");
+
+        if (launchMode == "custom" && string.IsNullOrWhiteSpace(args))
+            warnings.Add("自定义启动命令为空");
 
         var worldExists = !baseExists || Directory.Exists(Path.Combine(baseDir, worldPath));
         if (baseExists && !worldExists) warnings.Add("世界存档目录未找到");
@@ -209,6 +216,12 @@ public class MigrationService
             ["base"] = baseDir,
             ["core"] = core,
             ["java"] = java,
+            ["args"] = args,
+            ["launchMode"] = launchMode,
+            ["scriptFiles"] = new JArray(scriptFiles),
+            ["autoRestart"] = old["AutoRestart"]?.Value<bool?>() ?? false,
+            ["forceAutoRestart"] = old["ForceAutoRestart"]?.Value<bool?>() ?? true,
+            ["forceExitDelay"] = old["ForceExitDelay"]?.Value<int?>() ?? 10,
             ["baseExists"] = baseExists,
             ["coreExists"] = coreExists,
             ["javaOk"] = javaOk,
@@ -230,6 +243,9 @@ public class MigrationService
         var coreExists = !string.IsNullOrWhiteSpace(core);
         if (!coreExists) warnings.Add("未在目录内探测到核心 jar");
 
+        var scriptFiles = DetectScriptFiles(instanceDir);
+        var launchMode = !coreExists && scriptFiles.Count > 0 ? "custom" : "java";
+
         var worldExists = Directory.Exists(Path.Combine(instanceDir, "world")) ||
                           Directory.Exists(Path.Combine(instanceDir, "world_nether"));
         if (!worldExists) warnings.Add("世界存档目录未找到");
@@ -241,6 +257,12 @@ public class MigrationService
             ["base"] = instanceDir,
             ["core"] = core,
             ["java"] = "java",
+            ["args"] = "",
+            ["launchMode"] = launchMode,
+            ["scriptFiles"] = new JArray(scriptFiles),
+            ["autoRestart"] = false,
+            ["forceAutoRestart"] = true,
+            ["forceExitDelay"] = 10,
             ["baseExists"] = baseExists,
             ["coreExists"] = coreExists,
             ["javaOk"] = true,
@@ -331,6 +353,20 @@ public class MigrationService
             .OrderBy(Path.GetFileName)
             .FirstOrDefault();
         return jar == null ? "" : Path.GetFileName(jar);
+    }
+
+    /// <summary>探测启动脚本与 Forge/NeoForge 参数文件（.sh/.bat/*args*.txt），返回相对路径。</summary>
+    private static List<string> DetectScriptFiles(string dir)
+    {
+        if (!Directory.Exists(dir)) return [];
+        var scripts = Directory.GetFiles(dir, "*.sh", SearchOption.AllDirectories)
+            .Concat(Directory.GetFiles(dir, "*.bat", SearchOption.AllDirectories))
+            .Concat(Directory.GetFiles(dir, "*args*.txt", SearchOption.AllDirectories))
+            .Select(f => Path.GetRelativePath(dir, f).Replace('\\', '/'))
+            .Where(rel => !rel.StartsWith("libraries/"))
+            .OrderBy(rel => rel)
+            .Take(20);
+        return [.. scripts];
     }
 
     private static string NormalizeJava(string java) =>
