@@ -37,7 +37,7 @@ const sysData = reactive<SettingsModel>({
   openWebConsoleOnLaunch: true,
   neoForgeInstallerMirrors: 'MSL Mirrors',
   listenHost: 'localhost',
-  listenPort: 1027,
+  listenPort: 3888,
   allowExternalAccess: false,
   isEmbeddedDaemon: false,
   oAuthMSLClientID: '',
@@ -388,7 +388,7 @@ onMounted(() => {
                 :
               </div>
               <div :class="isEmbeddedDaemon ? 'w-full' : 'w-20 sm:w-24 shrink-0'">
-                <t-input v-model="sysData.listenPort" placeholder="1027" align="center">
+                <t-input v-model="sysData.listenPort" placeholder="3888" align="center">
                   <template #prefix-icon
                     ><control-platform-icon class="opacity-60 text-zinc-400 hidden sm:block"
                   /></template>

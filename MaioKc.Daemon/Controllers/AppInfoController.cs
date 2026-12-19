@@ -96,7 +96,7 @@ public class AppInfoController : ControllerBase
                 ["version"] = PlatFormServices.GetFormattedVersion(),
                 ["id"] = currentUserId,
                 ["user"] = displayName,
-                ["username"] = userInfo?.Username ?? "maiokc",
+                ["username"] = userInfo?.Username ?? "user",
                 ["avatar"] = displayAvatar,
                 ["roles"] = JToken.FromObject(roles),
                 ["userIp"] = clientIp,

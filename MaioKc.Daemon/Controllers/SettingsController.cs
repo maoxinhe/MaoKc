@@ -61,7 +61,7 @@ public class SettingsController : ControllerBase
                     NeoForgeInstallerMirrors =
                         IConfigBase.Config.ReadConfig()["neoForgeInstallerMirrors"] ?? "MSL Mirrors",
                     ListenHost = isEmbeddedDaemon ? "localhost" : config["listenHost"] ?? "localhost",
-                    ListenPort = config["listenPort"] ?? 1027,
+                    ListenPort = config["listenPort"] ?? 3888,
                     AllowExternalAccess = isEmbeddedDaemon ? config["allowExternalAccess"] ?? false : false,
                     IsEmbeddedDaemon = isEmbeddedDaemon,
                     IsSlaveMode = (bool?)config["IsSlaveMode"] ?? false,

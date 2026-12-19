@@ -12,7 +12,7 @@
               <TextBlock Text="请输入 猫慧云 Daemon 的连接信息" Classes="h5" FontWeight="Bold" HorizontalAlignment="Center"/>
               <StackPanel Spacing="5" VerticalAlignment="Center">
                   <TextBlock Text="地址：" VerticalAlignment="Center" FontWeight="DemiBold"/>
-                  <TextBox x:Name="DaemonAddressTextBox" Width="300" Text="http://localhost:1027"/>
+                  <TextBox x:Name="DaemonAddressTextBox" Width="300" Text="http://localhost:3888"/>
               </StackPanel>
               <StackPanel Spacing="5" VerticalAlignment="Center">
                   <TextBlock Text="API Key：" VerticalAlignment="Center" FontWeight="DemiBold"/>

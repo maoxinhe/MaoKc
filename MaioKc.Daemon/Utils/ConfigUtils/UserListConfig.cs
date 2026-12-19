@@ -25,16 +25,16 @@ public class UserListConfig : IDisposable
             var defaultPassword = StringServices.GenerateRandomString(16);
             CreateUser(new UserInfo
             {
-                Username = "maiokc",
+                Username = "user",
                 Name = "猫慧云 用户",
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(defaultPassword),
                 Role = "admin",
                 ApiKey = StringServices.GenerateRandomString(32),
                 Avatar = "/logo.png"
             });
-            _logger.LogInformation($"已初始化默认管理员用户: maiokc / {defaultPassword}");
-            _logger.LogInformation($"账号: maiokc \n密码: {defaultPassword}");
-            ExportDefaultCredentialsFile("maiokc", defaultPassword);
+            _logger.LogInformation($"已初始化默认管理员用户: user / {defaultPassword}");
+            _logger.LogInformation($"账号: user \n密码: {defaultPassword}");
+            ExportDefaultCredentialsFile("user", defaultPassword);
         }
     }
 
@@ -53,7 +53,7 @@ public class UserListConfig : IDisposable
         var rawHost = isEmbeddedDaemon
             ? "localhost"
             : (config["listenHost"] ?? "localhost").ToString().Trim();
-        var port = config["listenPort"] ?? 1027;
+        var port = config["listenPort"] ?? 3888;
 
         if (openOnLaunch)
         {
@@ -90,7 +90,7 @@ public class UserListConfig : IDisposable
 
             var enableSsl = (bool?)IConfigBase.Config.ReadConfig()["enableSsl"] ?? false;
             var protocol = enableSsl ? "https" : "http";
-            var port = IConfigBase.Config.ReadConfig()["listenPort"] ?? 1027;
+            var port = IConfigBase.Config.ReadConfig()["listenPort"] ?? 3888;
             var defaultUrl = $"{protocol}://localhost:{port}";
 
             var txtPath = Path.Combine(IConfigBase.GetAppDataPath(), "默认账户信息.txt");

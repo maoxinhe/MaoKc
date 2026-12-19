@@ -217,7 +217,7 @@ onMounted(() => {
 
       <div v-else-if="!requiresTwoFactor" class="input-group">
         <t-form-item v-if="!isLocalBackend" name="url">
-          <t-input v-model="formData.url" size="large" placeholder="服务器地址 (如 localhost:1027)" class="glass-input">
+          <t-input v-model="formData.url" size="large" placeholder="服务器地址 (如 localhost:3888)" class="glass-input">
             <template #prefix-icon><t-icon name="server" /></template>
           </t-input>
         </t-form-item>

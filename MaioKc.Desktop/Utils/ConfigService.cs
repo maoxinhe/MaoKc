@@ -62,7 +62,7 @@ namespace MaioKc.Desktop.Utils
 
             if (!int.TryParse(portText, out int port) || port is < 1 or > 65535)
             {
-                port = 1027;
+                port = 3888;
             }
 
             return $"{(enableSsl ? "https" : "http")}://{host}:{port}";

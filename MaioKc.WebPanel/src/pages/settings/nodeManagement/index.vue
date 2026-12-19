@@ -524,7 +524,7 @@ onUnmounted(async () => {
           <t-input v-model="linkForm.nodeName" placeholder="请输入节点名称" />
         </t-form-item>
         <t-form-item label="节点地址" name="nodeUrl">
-          <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:1027" />
+          <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:3888" />
         </t-form-item>
         <t-form-item label="节点Logo" name="nodeLogo">
           <t-input v-model="linkForm.nodeLogo" placeholder="请输入图片链接（可选，留空使用默认 Logo）" />
@@ -533,7 +533,7 @@ onUnmounted(async () => {
           <t-input v-model="linkForm.linkKey" type="password" placeholder="请输入子节点的 LinkKey" />
         </t-form-item>
         <t-form-item label="主节点地址" name="masterUrl" help="填写子节点能够访问的主节点地址（含端口）；留空自动识别，localhost 指向子节点自身">
-          <t-input v-model="linkForm.masterUrl" placeholder="如 http://192.168.1.50:1027" />
+          <t-input v-model="linkForm.masterUrl" placeholder="如 http://192.168.1.50:3888" />
         </t-form-item>
         <t-form-item label="节点标签" name="nodeTags" help="输入标签后按回车(Enter)添加标签">
           <t-tag-input v-model="tagsArray" placeholder="请输入节点标签并回车" clearable />

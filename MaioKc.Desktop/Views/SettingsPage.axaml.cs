@@ -270,7 +270,7 @@ public partial class SettingsPage : UserControl
                 _currentSettings.ListenHost = TxtListenHost.Text ?? "localhost";
                 _currentSettings.AllowExternalAccess = false;
             }
-            _currentSettings.ListenPort = (uint)(NumListenPort.Value ?? 1027);
+            _currentSettings.ListenPort = (uint)(NumListenPort.Value ?? 3888);
             _currentSettings.DownloadThreadCount = (int)SliderDownloadThreadCount.Value;
 
             // CDN Proxy

@@ -131,7 +131,7 @@ if (isEmbeddedDaemon)
 
 // 默认值回退
 string targetIp = string.IsNullOrEmpty(finalIp) ? "localhost" : finalIp;
-string targetPort = string.IsNullOrWhiteSpace(finalPort) ? "1027" : finalPort;
+string targetPort = string.IsNullOrWhiteSpace(finalPort) ? "3888" : finalPort;
 int port = int.Parse(targetPort);
 
 // 检测SSL开启状态

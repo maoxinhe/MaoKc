@@ -7,13 +7,13 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:1027"
+      "applicationUrl": "http://localhost:3888"
     },
     "Container (Dockerfile)": {
       "commandName": "Docker",
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/swagger",
       "environmentVariables": {
-        "ASPNETCORE_URLS": "http://+:1027"
+        "ASPNETCORE_URLS": "http://+:3888"
       },
       "publishAllPorts": true,
       "useSSL": false

@@ -11,7 +11,7 @@ import https from 'node:https';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-async function getBackendTarget(port: number = 1027): Promise<string> {
+async function getBackendTarget(port: number = 3888): Promise<string> {
   return new Promise((resolve) => {
     const req = https.get(`https://localhost:${port}`, { rejectUnauthorized: false }, () => {
       resolve(`https://localhost:${port}`);
@@ -29,7 +29,7 @@ async function getBackendTarget(port: number = 1027): Promise<string> {
 }
 
 export default defineConfig(async ({ mode:_mode }: ConfigEnv): Promise<UserConfig> => {
-  const targetUrl = await getBackendTarget(1027);
+  const targetUrl = await getBackendTarget(3888);
   console.log(`[Vite Dev] 代理后端路由: ${targetUrl}`);
   // @ts-ignore
   // @ts-ignore
