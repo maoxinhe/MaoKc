@@ -1,6 +1,20 @@
 import { request } from '@/utils/request';
 
-export function linkSlaveNode(data: { nodeUrl: string, nodeName: string, linkKey: string, pairingId: string }) {
+export interface LinkNodePayload {
+  nodeUrl: string;
+  nodeName: string;
+  linkKey: string;
+  pairingId: string;
+  nodeLogo?: string;
+  masterUrl?: string;
+  nodeTags?: string;
+  /** 注册中心模式：子节点统一 ID */
+  slaveNodeId?: string;
+  /** 注册中心模式：子节点 64 位密钥 */
+  secret?: string;
+}
+
+export function linkSlaveNode(data: LinkNodePayload) {
   return request.post({
     url: '/api/node/link',
     data
@@ -26,11 +40,29 @@ export function unlinkSlaveNode(id: string, force = false) {
   });
 }
 
-export function postEditSlaveNode(id: string, data: { nodeUrl: string, nodeName: string, linkKey: string, nodeTags?: string }) {
+export function postEditSlaveNode(id: string, data: Partial<LinkNodePayload>) {
   return request.post({
     url: `/api/node/update/${id}`,
     data
   });
+}
+
+/** 本节点设备身份（统一 ID / 64 位密钥 / 注册中心配置）。 */
+export interface NodeIdentity {
+  nodeId: string;
+  secret: string;
+  registryEnabled: boolean;
+  registryBaseUrl: string;
+  publicEndpoint: string;
+  meta?: Record<string, string>;
+}
+
+export function getNodeIdentity() {
+  return request.get<NodeIdentity>({ url: '/api/node/identity' });
+}
+
+export function resetNodeSecret() {
+  return request.post<{ nodeId: string, secret: string }>({ url: '/api/node/identity/reset-secret' });
 }
 
 export interface NodeSyncSelection {

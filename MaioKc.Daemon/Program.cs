@@ -229,6 +229,8 @@ builder.Services.AddSingleton<PluginPackageService>();
 if (shouldPreinstallPlugins)
     builder.Services.AddHostedService<RecommendedPluginPreinstaller>(); // 预安装插件服务
 builder.Services.AddSingleton<NodeSyncService>();
+builder.Services.AddSingleton<NodeIdentityStore>();
+builder.Services.AddHostedService<RegistryHeartbeatService>();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorChangeProvider>(HotReloadActionDescriptorChangeProvider.Instance);
 builder.Services.Replace(ServiceDescriptor.Transient<Microsoft.AspNetCore.Mvc.Controllers.IControllerActivator, PluginControllerActivator>());
 builder.Services.Replace(ServiceDescriptor.Transient(typeof(Microsoft.AspNetCore.SignalR.IHubActivator<>), typeof(MaioKc.Daemon.Services.PluginsService.PluginHubActivator<>)));

@@ -17,6 +17,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
     public class MasterNodeController : ControllerBase
     {
         private readonly ILogger<MasterNodeController> _logger;
+        private readonly NodeIdentityStore _identity;
         private static string? _activePairingId;
 
         internal static bool IsPairingInProgress(string pairingId) =>
@@ -115,9 +116,10 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
             });
         }
 
-        public MasterNodeController(ILogger<MasterNodeController> logger)
+        public MasterNodeController(ILogger<MasterNodeController> logger, NodeIdentityStore identity)
         {
             _logger = logger;
+            _identity = identity;
         }
 
         private string? ReadLinkResponse(HttpService.HttpResponse response, string stage, out JObject? body)
@@ -153,6 +155,38 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
             return null;
         }
 
+        private async Task<string?> ResolveViaRegistryAsync(LinkNodeRequest request)
+        {
+            if (!_identity.RegistryEnabled) return "当前主节点未配置注册中心，无法使用统一 ID 绑定";
+
+            var payload = new
+            {
+                masterNodeId = _identity.NodeId,
+                slaveNodeId = request.SlaveNodeId,
+                secret = request.Secret
+            };
+            var res = await GeneralApi.PostAsync(
+                $"{_identity.RegistryBaseUrl}/api/registry/bind",
+                HttpService.PostContentType.Json,
+                payload,
+                null,
+                TimeSpan.FromSeconds(8));
+
+            if (!res.IsSuccessStatusCode) return $"注册中心校验失败（HTTP {res.StatusCode}）：请检查注册中心地址与网络";
+            JObject body;
+            try { body = JObject.Parse(res.Content ?? string.Empty); }
+            catch (Newtonsoft.Json.JsonException) { return "注册中心返回了无效响应"; }
+
+            if (body["code"]?.Value<int>() != 200) return body["message"]?.ToString() ?? "注册中心校验未通过";
+            var data = body["data"] as JObject;
+            var endpoint = data?["endpoint"]?.ToString() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(endpoint))
+                return "子节点当前仅提供中继通道，直连绑定尚未开放，请先为其配置公网可达地址";
+
+            request.NodeUrl = endpoint;
+            return null;
+        }
+
         private string? ValidateNodeAddress(LinkNodeRequest request, out string masterUrl)
         {
             masterUrl = !string.IsNullOrEmpty(request.MasterUrl) ? request.MasterUrl : $"{Request.Scheme}://{Request.Host}";
@@ -173,6 +207,16 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
         {
             bool isSlaveMode = bool.Parse(IConfigBase.Config.ReadConfigKey("IsSlaveMode")?.ToString() ?? "false");
             if (isSlaveMode) return BadRequest(new ApiResponse<object> { Code = 400, Message = "当前为主节点专有接口，子节点模式下不可用" });
+
+            // 注册中心模式：凭子节点统一 ID + 64 位密钥向 Registry 校验并解析可达端点。
+            bool useRegistry = !string.IsNullOrWhiteSpace(request.SlaveNodeId) && !string.IsNullOrWhiteSpace(request.Secret);
+            if (useRegistry)
+            {
+                var registryError = await ResolveViaRegistryAsync(request);
+                if (registryError != null) return BadRequest(new ApiResponse<object> { Code = 400, Message = registryError });
+                if (string.IsNullOrWhiteSpace(request.PairingId)) request.PairingId = Guid.NewGuid().ToString("N");
+                request.LinkKey = request.Secret!;
+            }
 
             var addressError = ValidateNodeAddress(request, out var masterUrl);
             if (addressError != null) return BadRequest(new ApiResponse<object> { Code = 400, Message = addressError });

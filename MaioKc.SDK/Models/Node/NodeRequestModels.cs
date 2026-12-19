@@ -19,6 +19,12 @@ namespace MaioKc.SDK.Models.Node
         public string PairingId { get; set; } = string.Empty;
 
         public string? NodeTags { get; set; } = string.Empty;
+
+        /// <summary>注册中心模式：待绑定子节点的设备统一 ID。</summary>
+        public string? SlaveNodeId { get; set; } = string.Empty;
+
+        /// <summary>注册中心模式：子节点的 64 位配对密钥。</summary>
+        public string? Secret { get; set; } = string.Empty;
     }
 
     public class NodeSessionRequest

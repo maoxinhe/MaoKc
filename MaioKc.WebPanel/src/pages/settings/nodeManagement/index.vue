@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import NodeSyncDialog from './components/NodeSyncDialog.vue';
 const showSyncDialog = ref(false);
-import { linkSlaveNode, unlinkSlaveNode, postEditSlaveNode } from '@/api/node';
+import { linkSlaveNode, unlinkSlaveNode, postEditSlaveNode, getNodeIdentity, resetNodeSecret } from '@/api/node';
 import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next';
 import {
   AddIcon,
@@ -35,10 +35,15 @@ const linkForm = ref({
   linkKey: '',
   pairingId: '',
   nodeTags: '',
+  slaveNodeId: '',
+  secret: '',
 });
 
 const tagsArray = ref<string[]>([]);
 const showAdvanced = ref(false);
+
+// 本节点设备身份
+const identity = ref<{ nodeId: string; secret: string; registryEnabled: boolean; registryBaseUrl: string; publicEndpoint: string } | null>(null);
 
 const connection = ref<signalR.HubConnection | null>(null);
 const slavesStats = ref<Record<string, any>>({});
@@ -113,6 +118,33 @@ const fetchNodes = async (force = false) => {
   }
 };
 
+const fetchIdentity = async () => {
+  try {
+    identity.value = await getNodeIdentity();
+  } catch {
+    identity.value = null;
+  }
+};
+
+const copyText = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    MessagePlugin.success('已复制到剪贴板');
+  } catch {
+    MessagePlugin.warning('复制失败，请手动选择复制');
+  }
+};
+
+const handleResetSecret = async () => {
+  try {
+    const res = await resetNodeSecret();
+    if (identity.value) identity.value.secret = res.secret;
+    MessagePlugin.success('配对密钥已重置，请同步到需要绑定本节点的主节点');
+  } catch (e: any) {
+    MessagePlugin.error(`重置失败: ${e.message}`);
+  }
+};
+
 const handleAddNode = () => {
   isEdit.value = false;
   linkForm.value = {
@@ -123,6 +155,8 @@ const handleAddNode = () => {
     linkKey: '',
     pairingId: '',
     nodeTags: '',
+    slaveNodeId: '',
+    secret: '',
   };
   linkForm.value.pairingId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
   tagsArray.value = [];
@@ -142,6 +176,8 @@ const handleEditNode = (node: any) => {
     linkKey: '',
     pairingId: '',
     nodeTags: rawTags,
+    slaveNodeId: node.nodeId || '',
+    secret: '',
   };
   tagsArray.value = rawTags
     ? rawTags
@@ -163,35 +199,58 @@ const testConnection = async (nodeId: string, url: string) => {
 };
 
 const handleLink = async () => {
-  if (!linkForm.value.nodeName || !linkForm.value.nodeUrl || (!isEdit.value && !linkForm.value.linkKey)) {
-    MessagePlugin.warning('请填写完整信息');
+  const f = linkForm.value;
+  const useRegistry = !!(f.slaveNodeId.trim() && f.secret.trim());
+
+  if (!f.nodeName.trim()) {
+    MessagePlugin.warning('请填写节点名称');
     return;
+  }
+  if (useRegistry) {
+    if (f.slaveNodeId.trim().length !== 32) {
+      MessagePlugin.warning('统一 ID 应为 32 位节点标识');
+      return;
+    }
+    if (f.secret.trim().length !== 64) {
+      MessagePlugin.warning('配对密钥应为 64 位');
+      return;
+    }
+  } else {
+    let nodeUrl: URL;
+    try {
+      nodeUrl = new URL(f.nodeUrl);
+    } catch {
+      MessagePlugin.warning('节点地址必须为有效 HTTP/HTTPS 地址');
+      return;
+    }
+    if (!f.linkKey.trim()) {
+      MessagePlugin.warning('请填写配对密钥');
+      return;
+    }
+    const usesHttps = [window.location.href, userStore.baseUrl, f.masterUrl]
+      .some(url => /^https:/i.test(url?.trim() || ''));
+    if (usesHttps && nodeUrl.protocol === 'http:') {
+      MessagePlugin.warning('当前使用 HTTPS，不能连接 HTTP 子节点，请为子节点配置 HTTPS 后重试');
+      return;
+    }
   }
 
-  let nodeUrl: URL;
-  try {
-    nodeUrl = new URL(linkForm.value.nodeUrl);
-  } catch {
-    MessagePlugin.warning('节点地址必须为有效 HTTP/HTTPS 地址');
-    return;
-  }
-  const usesHttps = [window.location.href, userStore.baseUrl, linkForm.value.masterUrl]
-    .some(url => /^https:/i.test(url?.trim() || ''));
-  if (usesHttps && nodeUrl.protocol === 'http:') {
-    MessagePlugin.warning('当前使用 HTTPS，不能连接 HTTP 子节点，请为子节点配置 HTTPS 后重试');
-    return;
-  }
-
-  linkForm.value.nodeTags = tagsArray.value.join(',');
+  f.nodeTags = tagsArray.value.join(',');
 
   try {
     if (isEdit.value) {
-      await postEditSlaveNode(editingId.value, linkForm.value);
+      await postEditSlaveNode(editingId.value, {
+        nodeUrl: f.nodeUrl,
+        nodeName: f.nodeName,
+        nodeLogo: f.nodeLogo,
+        masterUrl: f.masterUrl,
+        nodeTags: f.nodeTags,
+      });
       await fetchNodes(true);
       MessagePlugin.success('节点修改成功');
 
       // 测试连通性
-      const ok = await testConnection(editingId.value, linkForm.value.nodeUrl);
+      const ok = await testConnection(editingId.value, f.nodeUrl);
       if (!ok) {
         const alertObj = DialogPlugin.alert({
           header: '连通性警告',
@@ -203,7 +262,17 @@ const handleLink = async () => {
         });
       }
     } else {
-      await linkSlaveNode(linkForm.value);
+      await linkSlaveNode({
+        nodeUrl: f.nodeUrl,
+        nodeName: f.nodeName,
+        linkKey: f.linkKey,
+        pairingId: f.pairingId,
+        nodeLogo: f.nodeLogo,
+        masterUrl: f.masterUrl,
+        nodeTags: f.nodeTags,
+        slaveNodeId: useRegistry ? f.slaveNodeId.trim() : undefined,
+        secret: useRegistry ? f.secret.trim() : undefined,
+      });
       MessagePlugin.success('节点链接成功');
     }
 
@@ -315,6 +384,7 @@ const initSignalR = async () => {
 
 onMounted(() => {
   fetchNodes();
+  fetchIdentity();
   initSignalR();
 });
 
@@ -359,6 +429,53 @@ onUnmounted(async () => {
           添加节点
         </t-button>
       </div>
+    </div>
+
+    <!-- 本节点设备身份 -->
+    <div
+      v-if="identity"
+      class="design-card flex flex-col gap-3 p-5 bg-[var(--td-bg-color-container)]/80 rounded-2xl border border-[var(--td-component-border)] shadow-sm"
+    >
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-base font-bold text-[var(--td-text-color-primary)] m-0">本节点身份</h3>
+          <t-tag
+            :theme="identity.registryEnabled ? 'success' : 'default'"
+            variant="light-outline"
+            size="small"
+            shape="round"
+          >
+            {{ identity.registryEnabled ? '已接入注册中心' : '未配置注册中心' }}
+          </t-tag>
+        </div>
+        <t-button variant="outline" size="small" @click="handleResetSecret">
+          重置 64 位密钥
+        </t-button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 text-sm">
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-[var(--td-text-color-secondary)]">统一 ID（设备级，持久不变）</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[var(--td-text-color-primary)] truncate">{{ identity.nodeId }}</span>
+            <t-button variant="text" size="small" class="!px-1" @click="copyText(identity.nodeId)">复制</t-button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-[var(--td-text-color-secondary)]">64 位配对密钥</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[var(--td-text-color-primary)] truncate">{{ identity.secret }}</span>
+            <t-button variant="text" size="small" class="!px-1" @click="copyText(identity.secret)">复制</t-button>
+          </div>
+        </div>
+        <div v-if="identity.publicEndpoint" class="flex flex-col gap-1">
+          <span class="text-xs text-[var(--td-text-color-secondary)]">公网可达地址</span>
+          <span class="font-mono text-[var(--td-text-color-primary)] truncate">{{ identity.publicEndpoint }}</span>
+        </div>
+      </div>
+      <p class="text-xs text-[var(--td-text-color-secondary)] m-0 leading-relaxed">
+        将本节点的统一 ID 与 64 位密钥提供给主节点，即可在注册中心完成绑定；重置密钥后需在主节点侧同步新密钥。
+      </p>
     </div>
 
     <div class="relative min-h-[400px]">
@@ -527,11 +644,12 @@ onUnmounted(async () => {
         <t-form-item label="节点名称" name="nodeName">
           <t-input v-model="linkForm.nodeName" placeholder="请输入节点名称" />
         </t-form-item>
-        <t-form-item label="节点地址" name="nodeUrl">
-          <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:3888" />
+
+        <t-form-item label="子节点统一 ID" name="slaveNodeId" help="注册中心模式：填写子节点的 32 位设备统一 ID；留空则按下方直连地址绑定">
+          <t-input v-model="linkForm.slaveNodeId" placeholder="如 a1b2c3...（32 位）" />
         </t-form-item>
-        <t-form-item v-if="!isEdit" label="配对密钥" name="linkKey">
-          <t-input v-model="linkForm.linkKey" type="password" placeholder="请输入子节点的 LinkKey" />
+        <t-form-item v-if="!isEdit" label="64 位配对密钥" name="secret">
+          <t-input v-model="linkForm.secret" type="password" placeholder="子节点的 64 位配对密钥" />
         </t-form-item>
 
         <div
@@ -539,10 +657,16 @@ onUnmounted(async () => {
           @click="showAdvanced = !showAdvanced"
         >
           <chevron-down-icon class="transition-transform" :class="showAdvanced ? 'rotate-180' : ''" size="16px" />
-          高级选项（Logo、主节点地址、标签）
+          高级选项（直连地址、配对密钥、Logo、主节点地址、标签）
         </div>
 
         <template v-if="showAdvanced">
+          <t-form-item label="节点地址（直连兜底）" name="nodeUrl" help="未使用统一 ID 绑定时，填写子节点可达的 HTTP/HTTPS 地址">
+            <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:3888" />
+          </t-form-item>
+          <t-form-item v-if="!isEdit" label="直连配对密钥" name="linkKey">
+            <t-input v-model="linkForm.linkKey" type="password" placeholder="直连模式下子节点的 LinkKey" />
+          </t-form-item>
           <t-form-item label="节点Logo" name="nodeLogo">
             <t-input v-model="linkForm.nodeLogo" placeholder="请输入图片链接（可选，留空使用默认 Logo）" />
           </t-form-item>
