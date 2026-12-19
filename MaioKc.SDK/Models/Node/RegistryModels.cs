@@ -5,11 +5,11 @@ namespace MaioKc.SDK.Models.Node
 {
     /// <summary>
     /// 节点向云端注册中心注册 / 上报心跳的请求体。
-    /// 设备级统一 ID 由节点首次启动本地生成并持久化，重启、重装保持不变。
+    /// 节点 ID 取本机可达地址（IP:端口），由监听地址与本机内网 IPv4 解析得到。
     /// </summary>
     public class RegisterNodeRequest
     {
-        /// <summary>设备级持久节点 ID（32 位无连字符 GUID）。</summary>
+        /// <summary>节点 ID（本机可达地址 host:port）。</summary>
         [Required(ErrorMessage = "节点标识不能为空")]
         public string NodeId { get; set; } = string.Empty;
 
@@ -33,7 +33,7 @@ namespace MaioKc.SDK.Models.Node
     }
 
     /// <summary>
-    /// 主节点凭子节点统一 ID 向注册中心解析在线状态与可达端点的响应。
+    /// 主节点凭子节点地址（IP:端口）向注册中心解析在线状态与可达端点的响应。
     /// </summary>
     public class ResolveNodeResponse
     {
@@ -53,11 +53,11 @@ namespace MaioKc.SDK.Models.Node
     /// </summary>
     public class BindNodeRequest
     {
-        /// <summary>主节点自身设备 ID。</summary>
+        /// <summary>主节点自身地址（host:port）。</summary>
         [Required(ErrorMessage = "主节点标识不能为空")]
         public string MasterNodeId { get; set; } = string.Empty;
 
-        /// <summary>待绑定子节点设备 ID。</summary>
+        /// <summary>待绑定子节点地址（host:port）。</summary>
         [Required(ErrorMessage = "子节点标识不能为空")]
         public string SlaveNodeId { get; set; } = string.Empty;
 

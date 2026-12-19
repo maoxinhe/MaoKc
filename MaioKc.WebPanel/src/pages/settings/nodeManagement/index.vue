@@ -207,8 +207,10 @@ const handleLink = async () => {
     return;
   }
   if (useRegistry) {
-    if (f.slaveNodeId.trim().length !== 32) {
-      MessagePlugin.warning('统一 ID 应为 32 位节点标识');
+    const idVal = f.slaveNodeId.trim();
+    const hostPort = /^(\[[^\]]+\]|[^\s:/]+):\d{1,5}$/.test(idVal) || /^(\[[^\]]+\]|[^\s:/]+)$/.test(idVal);
+    if (!hostPort) {
+      MessagePlugin.warning('节点 ID 应为服务器地址 IP:端口（如 192.168.1.100:3888）');
       return;
     }
     if (f.secret.trim().length !== 64) {
@@ -455,7 +457,7 @@ onUnmounted(async () => {
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 text-sm">
         <div class="flex flex-col gap-1">
-          <span class="text-xs text-[var(--td-text-color-secondary)]">统一 ID（设备级，持久不变）</span>
+          <span class="text-xs text-[var(--td-text-color-secondary)]">节点地址（IP:端口）</span>
           <div class="flex items-center gap-2">
             <span class="font-mono text-[var(--td-text-color-primary)] truncate">{{ identity.nodeId }}</span>
             <t-button variant="text" size="small" class="!px-1" @click="copyText(identity.nodeId)">复制</t-button>
@@ -474,7 +476,7 @@ onUnmounted(async () => {
         </div>
       </div>
       <p class="text-xs text-[var(--td-text-color-secondary)] m-0 leading-relaxed">
-        将本节点的统一 ID 与 64 位密钥提供给主节点，即可在注册中心完成绑定；重置密钥后需在主节点侧同步新密钥。
+        将本节点的节点地址（IP:端口）与 64 位密钥提供给主节点，即可完成绑定；重置密钥后需在主节点侧同步新密钥。
       </p>
     </div>
 
@@ -645,8 +647,8 @@ onUnmounted(async () => {
           <t-input v-model="linkForm.nodeName" placeholder="请输入节点名称" />
         </t-form-item>
 
-        <t-form-item label="子节点统一 ID" name="slaveNodeId" help="注册中心模式：填写子节点的 32 位设备统一 ID；留空则按下方直连地址绑定">
-          <t-input v-model="linkForm.slaveNodeId" placeholder="如 a1b2c3...（32 位）" />
+        <t-form-item label="子节点地址" name="slaveNodeId" help="填写子节点可达的地址 IP:端口；留空则按下方直连地址绑定">
+          <t-input v-model="linkForm.slaveNodeId" placeholder="如 192.168.1.100:3888" />
         </t-form-item>
         <t-form-item v-if="!isEdit" label="64 位配对密钥" name="secret">
           <t-input v-model="linkForm.secret" type="password" placeholder="子节点的 64 位配对密钥" />
@@ -661,7 +663,7 @@ onUnmounted(async () => {
         </div>
 
         <template v-if="showAdvanced">
-          <t-form-item label="节点地址（直连兜底）" name="nodeUrl" help="未使用统一 ID 绑定时，填写子节点可达的 HTTP/HTTPS 地址">
+          <t-form-item label="节点地址（直连兜底）" name="nodeUrl" help="未使用地址绑定时，填写子节点可达的 HTTP/HTTPS 地址">
             <t-input v-model="linkForm.nodeUrl" placeholder="如 http://192.168.1.100:3888" />
           </t-form-item>
           <t-form-item v-if="!isEdit" label="直连配对密钥" name="linkKey">
@@ -684,7 +686,7 @@ onUnmounted(async () => {
     <t-dialog v-model:visible="detailsVisible" header="节点详情" :footer="false">
       <div class="flex flex-col gap-3 text-sm">
         <div class="flex justify-between border-b border-[var(--td-component-border)] pb-2">
-          <span class="text-[var(--td-text-color-secondary)]">节点标识</span>
+          <span class="text-[var(--td-text-color-secondary)]">节点地址</span>
           <span class="font-mono text-[var(--td-text-color-primary)]">{{ activeNodeDetails.nodeId }}</span>
         </div>
         <div class="flex justify-between border-b border-[var(--td-component-border)] pb-2">

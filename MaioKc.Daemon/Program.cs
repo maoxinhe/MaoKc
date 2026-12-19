@@ -249,8 +249,8 @@ builder.Services.AddTransient<NeoForgeInstallerService>();
 builder.Services.AddTransient<ServerDeploymentService>();
 
 // 资源下载相关服务注册
-builder.Services.AddHttpClient<IResourceProvider, CurseForgeService>();
-builder.Services.AddHttpClient<IResourceProvider, ModrinthService>();
+builder.Services.AddHttpClient<IResourceProvider, CurseForgeService>(c => c.Timeout = TimeSpan.FromSeconds(8));
+builder.Services.AddHttpClient<IResourceProvider, ModrinthService>(c => c.Timeout = TimeSpan.FromSeconds(8));
 builder.Services.AddTransient<IUnifiedResourceService, UnifiedResourceService>();
 
 // 配置真实IP回传协议

@@ -14,11 +14,13 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
     public class SlaveNodeController : ControllerBase
     {
         private readonly ILogger<SlaveNodeController> _logger;
+        private readonly NodeIdentityStore _identity;
         private static readonly HttpClient MasterProbeClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
-        public SlaveNodeController(ILogger<SlaveNodeController> logger)
+        public SlaveNodeController(ILogger<SlaveNodeController> logger, NodeIdentityStore identity)
         {
             _logger = logger;
+            _identity = identity;
         }
 
         [AllowAnonymous]
@@ -103,7 +105,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
                     _logger.LogWarning("{Message}", connectionError);
                     return BadRequest(new ApiResponse<object> { Code = 400, Message = connectionError });
                 }
-                var master = IConfigBase.MasterNodes.AcceptPairing(request);
+                var master = IConfigBase.MasterNodes.AcceptPairing(request, _identity.NodeId);
                 return Ok(new ApiResponse<object> { Code = 200, Message = "链接成功", Data = new { nodeId = master.NodeId, commsKey = master.CommsKey } });
             }
             finally { NodeModeService.OperationLock.Release(); }

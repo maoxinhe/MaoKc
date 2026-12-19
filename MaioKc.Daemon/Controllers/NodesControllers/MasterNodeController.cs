@@ -157,7 +157,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
 
         private async Task<string?> ResolveViaRegistryAsync(LinkNodeRequest request)
         {
-            if (!_identity.RegistryEnabled) return "当前主节点未配置注册中心，无法使用统一 ID 绑定";
+            if (!_identity.RegistryEnabled) return "当前主节点未配置注册中心，无法使用地址绑定";
 
             var payload = new
             {
@@ -208,7 +208,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
             bool isSlaveMode = bool.Parse(IConfigBase.Config.ReadConfigKey("IsSlaveMode")?.ToString() ?? "false");
             if (isSlaveMode) return BadRequest(new ApiResponse<object> { Code = 400, Message = "当前为主节点专有接口，子节点模式下不可用" });
 
-            // 注册中心模式：凭子节点统一 ID + 64 位密钥向 Registry 校验并解析可达端点。
+            // 注册中心模式：凭子节点地址（IP:端口）+ 64 位密钥向 Registry 校验并解析可达端点。
             bool useRegistry = !string.IsNullOrWhiteSpace(request.SlaveNodeId) && !string.IsNullOrWhiteSpace(request.Secret);
             if (useRegistry)
             {

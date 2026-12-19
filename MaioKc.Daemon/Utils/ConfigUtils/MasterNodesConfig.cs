@@ -85,7 +85,7 @@ namespace MaioKc.Daemon.Utils.ConfigUtils
             }
         }
 
-        public MasterNodeInfo AcceptPairing(AcceptLinkRequest request)
+        public MasterNodeInfo AcceptPairing(AcceptLinkRequest request, string nodeId)
         {
             _lock.EnterWriteLock();
             try
@@ -93,7 +93,7 @@ namespace MaioKc.Daemon.Utils.ConfigUtils
                 var existing = _mastersCache.FirstOrDefault(m => m["MasterId"]?.ToString() == request.MasterId)?.ToObject<MasterNodeInfo>();
                 if (existing != null && existing.PairingId == request.PairingId) return existing;
                 var master = new MasterNodeInfo { MasterId = request.MasterId, PairingId = request.PairingId,
-                    NodeId = Guid.NewGuid().ToString("N"), CommsKey = StringServices.GenerateRandomString(32),
+                    NodeId = nodeId, CommsKey = StringServices.GenerateRandomString(32),
                     MasterUrl = request.MasterUrl, LinkedAt = DateTime.Now };
                 var updated = (JArray)_mastersCache.DeepClone();
                 var target = updated.FirstOrDefault(m => m["MasterId"]?.ToString() == request.MasterId);

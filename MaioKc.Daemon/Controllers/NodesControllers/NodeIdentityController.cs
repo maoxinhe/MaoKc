@@ -14,7 +14,7 @@ namespace MaioKc.Daemon.Controllers.NodesControllers
 
         public NodeIdentityController(NodeIdentityStore identity) => _identity = identity;
 
-        /// <summary>读取本节点设备统一 ID、配对密钥与注册中心配置。</summary>
+        /// <summary>读取本节点地址（IP:端口）、配对密钥与注册中心配置。</summary>
         [Authorize(Roles = "admin")]
         [HttpGet("identity")]
         public IActionResult GetIdentity()

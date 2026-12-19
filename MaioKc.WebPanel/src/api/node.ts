@@ -8,7 +8,7 @@ export interface LinkNodePayload {
   nodeLogo?: string;
   masterUrl?: string;
   nodeTags?: string;
-  /** 注册中心模式：子节点统一 ID */
+  /** 注册中心模式：子节点地址（IP:端口） */
   slaveNodeId?: string;
   /** 注册中心模式：子节点 64 位密钥 */
   secret?: string;
@@ -47,7 +47,7 @@ export function postEditSlaveNode(id: string, data: Partial<LinkNodePayload>) {
   });
 }
 
-/** 本节点设备身份（统一 ID / 64 位密钥 / 注册中心配置）。 */
+/** 本节点身份（节点地址 IP:端口 / 64 位密钥 / 注册中心配置）。 */
 export interface NodeIdentity {
   nodeId: string;
   secret: string;
