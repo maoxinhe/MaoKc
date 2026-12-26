@@ -51,6 +51,8 @@ public class UserController : ControllerBase
         var user = IConfigBase.UserList.GetUserById(userId);
         if (user == null) return NotFound(new ApiResponse<object> { Code = 404, Message = "用户不存在" });
 
+        var passwordChanged = false;
+
         // 基本信息
         if (request.Name != null) user.Name = request.Name;
         if (request.Avatar != null) user.Avatar = request.Avatar;
@@ -114,6 +116,7 @@ public class UserController : ControllerBase
 
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
             user.TokenVersion++; // 修改密码后使得旧的全部 Token 失效
+            passwordChanged = true;
         }
 
         // 重置 ApiKey
@@ -125,6 +128,9 @@ public class UserController : ControllerBase
         // 保存到文件
         if (IConfigBase.UserList.UpdateUser(user))
         {
+            if (passwordChanged)
+                UserListConfig.CleanupInitialCredentialFiles();
+
             return Ok(new ApiResponse<object> { Code = 200, Message = "更新成功" });
         }
         else

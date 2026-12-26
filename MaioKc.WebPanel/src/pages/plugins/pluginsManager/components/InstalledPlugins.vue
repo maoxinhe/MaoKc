@@ -1,55 +1,26 @@
 <script setup lang="ts">
 import { getPageNodeId } from '@/utils/nodeTarget';
 const targetNodeId = getPageNodeId();
-import { getDaemonStatusInfo } from '@/api/update';
-import { onUnmounted as cleanupPluginPage } from 'vue';
-import { confirmNodeAction } from '@/utils/nodeDialog';
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
-import {
-  UserIcon,
-  LinkIcon,
-  HomeIcon,
-  ExtensionIcon,
-  StoreIcon,
-  DeleteIcon,
-  RocketFilledIcon,
-  UploadIcon,
-} from 'tdesign-icons-vue-next';
-import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next';
+import { computed, onMounted, ref } from 'vue';
+import { UserIcon, LinkIcon, HomeIcon, ExtensionIcon, DeleteIcon, UploadIcon } from 'tdesign-icons-vue-next';
+import { MessagePlugin } from 'tdesign-vue-next';
 
 import Result from '@/components/result/index.vue';
 import { useUserStore, useNodeStore } from '@/store';
 import defaultPluginLogo from '@/assets/logo.png';
 import { PluginMultiNodeSupport } from '@/api/model/plugins';
 import type { PluginListModel } from '@/api/model/plugins';
-import {
-  getPluginList,
-  postPluginAction,
-  postInstallPlugin,
-  getInstallPluginStatus,
-  getPluginUpdates,
-} from '@/api/plugins';
-import type { MarketPluginVersionModel } from '@/api/model/plugins';
-import NotificationPlugin from 'tdesign-vue-next/es/notification/plugin';
-import { DownloadIcon } from 'tdesign-icons-vue-next';
+import { getPluginList, postPluginAction } from '@/api/plugins';
 
 const userStore = useUserStore();
 const nodeStore = useNodeStore();
 const hasSlaveNodes = computed(() => targetNodeId !== 'local' || nodeStore.hasSlaveNodes);
-const targetSystemVersion = ref(targetNodeId === 'local' ? userStore.userInfo.version : '');
-onMounted(async () => {
-  try { targetSystemVersion.value = (await getDaemonStatusInfo(targetNodeId)).version || ''; }
-  catch { /* The target validates SDK compatibility again before installation. */ }
-});
 const loading = ref(true);
 const actionLoading = ref(false);
 const isError = ref(false);
 const plugins = ref<PluginListModel[]>([]);
 
-const availableUpdates = ref<Record<string, MarketPluginVersionModel & { appId: string }>>({});
-const updateState = reactive({ isUpdating: false, targetId: '', progress: 0, message: '', timer: null as any });
-
-const emit = defineEmits(['go-market', 'upload-plugin']);
+const emit = defineEmits(['upload-plugin']);
 
 async function getList() {
   try {
@@ -57,9 +28,6 @@ async function getList() {
     isError.value = false;
     const res = await getPluginList(undefined, targetNodeId);
     plugins.value = res;
-    if (plugins.value.length > 0) {
-      checkUpdates(plugins.value.map((p) => p.id));
-    }
   } catch (error: any) {
     console.error(error);
     isError.value = true;
@@ -113,175 +81,12 @@ const resolveUrl = (path: string) => {
   return `${root}${path.startsWith('/') ? '' : '/'}${path}`;
 };
 
-// 插件更新和检查更新相关
-const checkHasUpdate = (localVer: string, remoteVer: string): boolean => {
-  if (!localVer || !remoteVer) return false;
-
-  // 提取版本号
-  const cleanLocal = localVer.split('-')[0];
-  const cleanRemote = remoteVer.split('-')[0];
-
-  // 对比版本号
-  const localParts = cleanLocal.split('.');
-  const remoteParts = cleanRemote.split('.');
-
-  const maxLength = Math.max(localParts.length, remoteParts.length);
-
-  for (let i = 0; i < maxLength; i++) {
-    // 补0
-    const l = parseInt(localParts[i] || '0', 10);
-    const r = parseInt(remoteParts[i] || '0', 10);
-
-    if (isNaN(l) || isNaN(r)) return false;
-
-    if (r > l) return true; // 远端 > 本地，有更新
-    if (r < l) return false; // 远端 < 本地，无更新
-  }
-
-  // 无更新
-  return false;
-};
-
-async function checkUpdates(pluginIds: string[]) {
-  try {
-    const idsStr = pluginIds.join(',');
-    const res = await getPluginUpdates(idsStr);
-
-    const updateMap: Record<string, MarketPluginVersionModel & { appId: string }> = {};
-
-    res.forEach((item) => {
-      // 查找对应的本地插件当前版本
-      const localPlugin = plugins.value.find((p) => p.id === item.appId);
-      if (localPlugin && checkHasUpdate(localPlugin.version, item.versionName)) {
-        updateMap[item.appId] = item;
-      }
-    });
-
-    availableUpdates.value = updateMap;
-  } catch (error) {
-    console.error('检查插件更新失败:', error);
-  }
-}
-
-const handleUpdate = async (pluginId: string, currentVersion: string) => {
-  const updateInfo = availableUpdates.value[pluginId];
-  if (!updateInfo || updateInfo.versionName === currentVersion) return;
-
-  const executeUpdate = async () => {
-    updateState.isUpdating = true;
-    updateState.targetId = pluginId;
-    updateState.progress = 0;
-    updateState.message = '正在请求下载...';
-
-    const formatFileName = (appId: string) => {
-      return (
-        appId
-          .split('-')
-          .map((word) => (word.toLowerCase() === 'maiokc' ? 'MaioKc' : word.charAt(0).toUpperCase() + word.slice(1)))
-          .join('.') + '.dll'
-      );
-    };
-    const safeFileName = formatFileName(pluginId).replace(/[^a-zA-Z0-9_\-.]/g, '');
-
-    try {
-      const res = await postInstallPlugin(updateInfo.downloadLink, updateInfo.sha256, `${safeFileName}.new`, true, targetNodeId);
-      pollUpdateStatus(res.taskId, pluginId);
-    } catch (error: any) {
-      updateState.isUpdating = false;
-      updateState.targetId = '';
-      MessagePlugin.error(`提交更新失败: ${error.message}`);
-    }
-  };
-
-  // 检查minSdk
-  if (requiresHigherSdk(updateInfo.minSdkVersion)) {
-    MessagePlugin.error('插件要求更高的节点版本，请先升级目标节点');
-    return;
-  } else {
-    // 版本兼容
-    executeUpdate();
-  }
-};
-
-const pollUpdateStatus = (taskId: string, pluginId: string) => {
-  if (updateState.timer) clearInterval(updateState.timer);
-  updateState.timer = setInterval(async () => {
-    try {
-      const res = await getInstallPluginStatus(taskId, targetNodeId);
-      updateState.progress = res.progress;
-      updateState.message = res.message;
-
-      if (res.status === 'success') {
-        clearInterval(updateState.timer);
-        updateState.isUpdating = false;
-        updateState.targetId = '';
-        delete availableUpdates.value[pluginId]; // 移除已更新的标签
-
-        NotificationPlugin.success({
-          title: '插件更新成功',
-          content: res.message || '新版本插件已就绪！',
-          duration: 5000,
-          closeBtn: true,
-        });
-        setTimeout(async () => {
-          await getList(); // 重新拉取最新插件列表
-          const { pluginStateChanged } = await import('@/utils/pluginManager');
-          pluginStateChanged.value = true;
-        }, 1500);
-      } else if (res.status === 'error') {
-        clearInterval(updateState.timer);
-        updateState.isUpdating = false;
-        updateState.targetId = '';
-        MessagePlugin.error(`更新失败: ${res.message}`);
-      }
-    } catch (error: any) {
-      clearInterval(updateState.timer);
-      updateState.isUpdating = false;
-      updateState.targetId = '';
-      MessagePlugin.error(`查询更新进度异常: ${error.message}`);
-    }
-  }, 1000);
-};
-
-// minSdk版本对比
-const currentSystemVersion = computed(() => {
-  const rawVersion = targetSystemVersion.value || '';
-  const match = rawVersion.match(/v?(\d+(\.\d+)+)/);
-  return match ? match[1] : '0.0.0';
-});
-
-const compareVersion = (v1: string, v2: string) => {
-  if (!v1 || !v2) return 0;
-  const parts1 = v1.split('.').map(Number);
-  const parts2 = v2.split('.').map(Number);
-  const len = Math.max(parts1.length, parts2.length);
-  for (let i = 0; i < len; i++) {
-    const num1 = parts1[i] || 0;
-    const num2 = parts2[i] || 0;
-    if (num1 > num2) return 1;
-    if (num1 < num2) return -1;
-  }
-  return 0;
-};
-
-const requiresHigherSdk = (minSdk?: string) => {
-  if (!minSdk) return false;
-  return compareVersion(minSdk, currentSystemVersion.value) > 0;
-};
-
-const formatChangelog = (changelog?: string) => {
-  if (!changelog) return '暂无更新日志说明。';
-  return changelog.replace(/\\n/g, '\n').trim();
-};
-
 defineExpose({ getList });
 
 onMounted(() => {
   nodeStore.fetchNodes();
   getList();
 });
-
-cleanupPluginPage(() => { if (updateState.timer) clearInterval(updateState.timer); });
 </script>
 
 <template>
@@ -303,13 +108,9 @@ cleanupPluginPage(() => { if (updateState.timer) clearInterval(updateState.timer
       v-else-if="plugins.length === 0"
       class="flex flex-col items-center justify-center py-24 design-card bg-white/40 dark:bg-zinc-800/40 rounded-2xl border-2 border-dashed border-[var(--td-component-border)]"
     >
-      <result title="暂无已安装的插件" tip="当前系统目录暂无扩展，前往插件市场或上传本地插件" type="404">
+      <result title="暂无已安装的插件" tip="当前目录暂无扩展，上传本地插件即可热加载" type="404">
         <div class="flex items-center gap-3 mt-2">
-          <t-button theme="primary" size="large" class="!rounded-xl" @click="emit('go-market')">
-            <template #icon><store-icon /></template>
-            前往插件市场
-          </t-button>
-          <t-button theme="default" variant="outline" size="large" class="!rounded-xl" @click="emit('upload-plugin')">
+          <t-button theme="primary" size="large" class="!rounded-xl" @click="emit('upload-plugin')">
             <template #icon><upload-icon /></template>
             上传本地插件
           </t-button>
@@ -361,27 +162,6 @@ cleanupPluginPage(() => { if (updateState.timer) clearInterval(updateState.timer
               <t-tag size="small" variant="outline" theme="default" class="!px-2 !rounded-md">
                 v{{ item.version }}
               </t-tag>
-              <t-tooltip
-                v-if="availableUpdates[item.id] && availableUpdates[item.id].versionName !== item.version"
-              >
-                <template #content>
-                  <div class="whitespace-pre-wrap">
-                    {{ formatChangelog(availableUpdates[item.id].changelog) }}
-                  </div>
-                </template>
-                <t-tag
-                  size="small"
-                  :theme="requiresHigherSdk(availableUpdates[item.id].minSdkVersion) ? 'danger' : 'primary'"
-                  variant="light"
-                  class="!px-2 !rounded-md cursor-pointer hover:opacity-80"
-                >
-                  <template #icon><rocket-filled-icon /></template>
-                  新版本 v{{ availableUpdates[item.id].versionName }}
-                  <span v-if="requiresHigherSdk(availableUpdates[item.id].minSdkVersion)" class="ml-1 opacity-80">
-                    (需 猫慧云 >= {{ availableUpdates[item.id].minSdkVersion }})
-                  </span>
-                </t-tag>
-              </t-tooltip>
               <span class="text-xs font-mono text-[var(--td-text-color-secondary)] opacity-60 truncate"
                 >ID: {{ item.id }}</span
               >
@@ -443,34 +223,6 @@ cleanupPluginPage(() => { if (updateState.timer) clearInterval(updateState.timer
 
             <!-- 操作按钮区域 -->
             <div class="flex items-center gap-2 pl-4 border-l border-zinc-200 dark:border-zinc-700/60 ml-auto md:ml-0">
-              <!-- 更新按钮/进度条 -->
-              <div
-                v-if="availableUpdates[item.id] && availableUpdates[item.id].versionName !== item.version"
-                class="mr-2 border-r border-dashed border-zinc-200 dark:border-zinc-700/60 pr-4"
-              >
-                <!-- 正在更新时显示进度 -->
-                <div
-                  v-if="updateState.isUpdating && updateState.targetId === item.id"
-                  class="flex flex-col items-center w-[80px]"
-                >
-                  <span class="text-[10px] text-[var(--td-brand-color)] mb-1 font-bold">{{ updateState.message }}</span>
-                  <t-progress :percentage="updateState.progress" :label="false" size="small" class="w-full" />
-                </div>
-
-                <!-- 未更新时显示更新按钮 -->
-                <t-button
-                  v-else
-                  size="small"
-                  :theme="requiresHigherSdk(availableUpdates[item.id].minSdkVersion) ? 'danger' : 'success'"
-                  variant="outline"
-                  :disabled="actionLoading || updateState.isUpdating"
-                  @click="handleUpdate(item.id, item.version)"
-                >
-                  <template #icon><download-icon /></template>
-                  更新
-                </t-button>
-              </div>
-
               <!-- 公开页面开关（仅当插件声明了 hasPublicPages 时显示） -->
               <t-tooltip
                 v-if="item.hasPublicPages"

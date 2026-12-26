@@ -175,55 +175,6 @@ const onUserSubmit = async () => {
 
 defineExpose({ initData });
 
-// 绑定/解绑MSL账户
-const bindLoading = ref(false); // 绑定按钮 loading 状态
-
-const handleBindMSL = async () => {
-  bindLoading.value = true;
-  try {
-    const state = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    localStorage.setItem('oauth_state', state);
-    const callbackUrl = `${window.location.origin}/oauth/callback?mode=bind`;
-    const res: any = await request.get({
-      url: '/api/auth/oauth/url',
-      params: {
-        state: state,
-        callback: callbackUrl,
-      },
-    });
-
-    if (res && res.url) {
-      window.location.href = res.url;
-    } else {
-      MessagePlugin.error(res.message || '获取绑定地址失败');
-      bindLoading.value = false;
-    }
-  } catch (e: any) {
-    MessagePlugin.error(e.message || '请求失败');
-    bindLoading.value = false;
-  }
-};
-
-const handleUnbindMSL = () => {
-  const confirmDia = DialogPlugin.confirm({
-    header: '解除绑定',
-    theme: 'warning',
-    body: '确定要解除与统一账号的绑定吗？解绑后您将无法使用统一账号快捷登录。',
-    onConfirm: async () => {
-      try {
-        confirmDia.hide();
-        await request.post({
-          url: '/api/auth/oauth/unbind',
-        });
-        MessagePlugin.success('解绑成功');
-        await initData();
-      } catch (e: any) {
-        MessagePlugin.error(e.message || '解绑失败');
-      }
-    },
-  });
-};
-
 // 头像特效状态
 const isAvatarAnimating = ref(false);
 const handleAvatarClick = () => {
@@ -390,49 +341,6 @@ const handleAvatarClick = () => {
               </template>
             </t-input>
           </t-form-item>
-
-          <template v-if="!isInternalNetwork()">
-            <div class="h-px bg-dashed border-t border-dashed border-zinc-200/70 dark:border-zinc-700/60 my-6"></div>
-
-            <t-form-item label="统一账号绑定">
-              <template #help>
-                <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1.5 inline-block"
-                  >绑定后可使用猫慧云统一账号一键快捷登录本控制台。</span
-                >
-              </template>
-
-              <div v-if="userInfo.openMSLID && userInfo.openMSLID !== '0'" class="flex items-center gap-3">
-                <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-success)]/10 text-[var(--color-success)] font-bold text-xs border border-[var(--color-success)]/20 shadow-sm"
-                >
-                  <check-circle-icon size="15px" />
-                  已绑定 <span class="font-mono ml-1 opacity-80">(UID: {{ userInfo.openMSLID }})</span>
-                </span>
-                <t-button
-                  theme="danger"
-                  variant="text"
-                  size="small"
-                  class="hover:!bg-red-500/10"
-                  @click="handleUnbindMSL"
-                >
-                  解除绑定
-                </t-button>
-              </div>
-
-              <div v-else>
-                <t-button
-                  theme="primary"
-                  variant="outline"
-                  :loading="bindLoading"
-                  class="!border-[var(--color-primary)]/30 hover:!bg-[var(--color-primary)]/10"
-                  @click="handleBindMSL"
-                >
-                  <template #icon><link-icon /></template>
-                  绑定统一账号
-                </t-button>
-              </div>
-            </t-form-item>
-          </template>
 
           <div class="h-px bg-dashed border-t border-dashed border-zinc-200/70 dark:border-zinc-700/60 my-6"></div>
 

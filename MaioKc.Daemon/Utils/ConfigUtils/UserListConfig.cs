@@ -33,7 +33,7 @@ public class UserListConfig : IDisposable
                 Avatar = "/logo.png"
             });
             _logger.LogInformation($"已初始化默认管理员用户: user / {defaultPassword}");
-            _logger.LogInformation($"账号: user \n密码: {defaultPassword}");
+            _logger.LogInformation($"initial-credential 账号: user 密码: {defaultPassword}");
             ExportDefaultCredentialsFile("user", defaultPassword);
         }
     }
@@ -102,7 +102,7 @@ MaioKc-Daemon 初始化成功 - 默认管理员凭据
 【安全提示】
 请务必在首次登录控制台后，前往用户管理修改默认的用户名、密码！
 以防止您的守护进程面板被恶意扫描并控制。
-（注：出于安全考虑，本文件将在您首次登录成功后被自动删除）
+（注：本文件与 Configs/initial-credential.txt 会一直保留，直到您修改密码成功后自动清理）
 
 【账户信息】
 登录账号: {username}
@@ -112,12 +112,58 @@ MaioKc-Daemon 初始化成功 - 默认管理员凭据
 如果浏览器未自动打开，请手动访问配置的端口（默认 {defaultUrl}）
 ==================================================";
 
-            File.WriteAllText(txtPath, content, System.Text.Encoding.UTF8);
-            _logger.LogInformation($"已将初始账户密码导出至: {txtPath}");
+            // 双份落盘：主文件 + Configs 内的备份，任何一份在都能找回初始凭据。
+            var backupPath = Path.Combine(IConfigBase.GetAppConfigPath(), "initial-credential.txt");
+            WriteCredentialFile(txtPath, content);
+            WriteCredentialFile(backupPath, content);
+
+            _logger.LogInformation($"已将初始账户密码导出至: {txtPath}（备份: {backupPath}）");
         }
         catch (Exception ex)
         {
-            _logger.LogError($"导出默认账户密码文件失败: {ex.Message}");
+            _logger.LogError($"导出默认账户密码文件失败: {ex.Message}（日志中的 initial-credential 行仍可用）");
+        }
+    }
+
+    /// <summary>
+    /// 写入凭据文件：先落盘再记日志，失败会把绝对路径与原因写进 error 日志，不再静默跳过。
+    /// </summary>
+    private void WriteCredentialFile(string path, string content)
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+        File.WriteAllText(path, content, System.Text.Encoding.UTF8);
+        if (!OperatingSystem.IsWindows() && File.Exists(path))
+        {
+            try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite); } catch { /* 非关键 */ }
+        }
+        if (!File.Exists(path))
+            throw new IOException($"凭据文件写入后校验失败: {path}");
+    }
+
+    /// <summary>
+    /// 管理员修改密码成功后清理初始凭据文件（主文件 + 备份），并记录日志。
+    /// </summary>
+    public static void CleanupInitialCredentialFiles()
+    {
+        var logger = ApplicationLogging.CreateLogger<UserListConfig>();
+        var paths = new[]
+        {
+            Path.Combine(IConfigBase.GetAppDataPath(), "默认账户信息.txt"),
+            Path.Combine(IConfigBase.GetAppConfigPath(), "initial-credential.txt")
+        };
+        foreach (var path in paths)
+        {
+            try
+            {
+                if (!File.Exists(path)) continue;
+                File.Delete(path);
+                logger.LogInformation($"密码已修改，已清理初始凭据文件: {path}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning($"清理初始凭据文件失败: {path}, {ex.Message}");
+            }
         }
     }
 

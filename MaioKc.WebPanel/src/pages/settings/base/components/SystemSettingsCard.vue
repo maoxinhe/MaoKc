@@ -40,7 +40,6 @@ const sysData = reactive<SettingsModel>({
   listenPort: 3888,
   allowExternalAccess: false,
   isEmbeddedDaemon: false,
-  oAuthMSLClientID: '',
   downloadThreadCount: 5,
   enableCdnProxy: false,
   cdnProxyIpHeader: 'X-Forwarded-For',
@@ -135,11 +134,6 @@ const handleExportLogs = async () => {
 
 defineExpose({ initData });
 
-const callbackUrl = ref('');
-
-onMounted(() => {
-  callbackUrl.value = new URL('/oauth/callback', getNodeTarget(targetNodeId).baseUrl).toString();
-});
 </script>
 
 <template>
@@ -283,52 +277,6 @@ onMounted(() => {
             </template>
             <t-switch v-model="sysData.allowNormalUserOfflineDownload" />
           </t-form-item>
-
-          <template v-if="!isInternalNetwork()">
-            <div class="flex items-center gap-3 mt-8 mb-6">
-              <span class="text-xs font-extrabold text-[var(--td-text-color-secondary)] uppercase tracking-widest"
-                >账号快捷登录</span
-              >
-              <div class="h-px bg-zinc-200/60 dark:bg-zinc-700/60 flex-1"></div>
-            </div>
-
-            <t-form-item label="Client ID">
-              <template #help>
-                <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                  >应用密钥由用户中心服务端保管，面板无需填写 Client Secret。</span
-                >
-              </template>
-              <t-input v-model="sysData.oAuthMSLClientID" placeholder="请输入已登记应用的 Client ID" class="!w-full sm:!w-96">
-                <template #prefix-icon><server-icon class="opacity-60 text-zinc-400" /></template>
-              </t-input>
-            </t-form-item>
-
-            <t-form-item label="回调地址">
-              <template #help>
-                <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                  >请将此地址复制并填入用户中心 OAuth 应用配置的 [回调地址] 中。</span
-                >
-              </template>
-              <t-input
-                :value="callbackUrl"
-                readonly
-                placeholder="正在获取当前域名..."
-                class="!w-full sm:!w-96 !bg-zinc-50/50 dark:!bg-zinc-900/30"
-              >
-                <template #prefix-icon><link-icon class="opacity-60 text-zinc-400" /></template>
-                <template #suffix>
-                  <t-button
-                    variant="text"
-                    shape="square"
-                    class="hover:!bg-[var(--color-primary)]/10 hover:!text-[var(--color-primary)] !h-auto !w-auto !p-1.5 !rounded-md"
-                    @click="copyText(callbackUrl, true, '回调地址复制成功')"
-                  >
-                    <t-icon name="file-copy" />
-                  </t-button>
-                </template>
-              </t-input>
-            </t-form-item>
-          </template>
 
           <div class="flex items-center gap-3 mt-8 mb-6">
             <span class="text-xs font-extrabold text-[var(--td-text-color-secondary)] uppercase tracking-widest"

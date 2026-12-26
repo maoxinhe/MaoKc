@@ -31,9 +31,6 @@ Environment.SetEnvironmentVariable("DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE", "
 
 var builder = WebApplication.CreateBuilder(args);
 var appDataPath = IConfigBase.GetAppDataPath();
-// 检查是否初始化，初始化则预安装插件
-var shouldPreinstallPlugins = RecommendedPluginPreinstaller.IsFirstStartup(appDataPath);
-
 // 日志配置
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -226,8 +223,6 @@ builder.Services.AddKeyedTransient<Func<string, bool>>(MaioKc.SDK.SslCertificate
 var pluginManager = new PluginManager();
 builder.Services.AddSingleton(pluginManager);
 builder.Services.AddSingleton<PluginPackageService>();
-if (shouldPreinstallPlugins)
-    builder.Services.AddHostedService<RecommendedPluginPreinstaller>(); // 预安装插件服务
 builder.Services.AddSingleton<NodeSyncService>();
 builder.Services.AddSingleton<NodeIdentityStore>();
 builder.Services.AddHostedService<RegistryHeartbeatService>();
@@ -513,6 +508,26 @@ app.MapHub<SystemMonitorHub>("/api/hubs/system");
 app.MapHub<DaemonUpdateHub>("/api/hubs/daemonUpdate");
 app.MapControllers();
 
+
+// 带扩展名的静态资源请求如果文件不存在，直接 404；
+// 否则会被 SPA 回退成 index.html（200 text/html），一旦被 CDN/浏览器按资源缓存，
+// 字体、图片就会长时间“看起来丢了”。
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? string.Empty;
+    var ext = Path.GetExtension(path);
+    if (!string.IsNullOrEmpty(ext))
+    {
+        var file = embeddedProvider.GetFileInfo(context.Request.Path);
+        if (!file.Exists)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            context.Response.Headers.CacheControl = "no-store";
+            return;
+        }
+    }
+    await next();
+});
 
 // SPA
 app.MapFallbackToFile("index.html", new StaticFileOptions

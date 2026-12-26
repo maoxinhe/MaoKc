@@ -49,16 +49,23 @@ export const useUserStore = defineStore('user', {
       if (baseUrl && !/^(https?:)?\/\//.test(baseUrl)) {
         processedUrl = `http://${baseUrl}`;
       }
-      try {
-        await request.get({
-          url: '/api/ping',
-          baseURL: processedUrl || undefined,
-          timeout: 3000,
-        });
-        return true;
-      } catch {
-        return false;
+      // 移动网络 + CDN 场景下 3 秒太短，会出现“后端明明同源却弹服务器地址”的误判：
+      // 超时/网络错误按同源处理（页面本身就是这个源发出来的），只有明确 4xx/5xx 才判定为非同源。
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          await request.get({
+            url: '/api/ping',
+            baseURL: processedUrl || undefined,
+            timeout: 8000,
+          });
+          return true;
+        } catch (error: any) {
+          const status = error?.response?.status ?? error?.status ?? 0;
+          if (status >= 400) return false;
+          // 超时 / 网络中断：再等一次，仍失败就按同源处理
+        }
       }
+      return true;
     },
 
     // 登录
@@ -116,27 +123,6 @@ export const useUserStore = defineStore('user', {
       await this.getUserInfo();
       if (!this.token) throw new Error('无法初始化登录状态');
     },
-
-    // oauth 登录
-    async loginByOAuth(data: { token: string; userInfo?: any }) {
-      try {
-        clearMediaToken();
-        this.token = data.token;
-        localStorage.setItem(TOKEN_NAME, data.token);
-
-        if (!this.baseUrl) {
-          this.baseUrl = window.location.origin;
-          localStorage.setItem(BASE_URL_NAME, this.baseUrl);
-        }
-
-        await this.getUserInfo();
-
-      } catch (e) {
-        console.error('OAuth登录失败:', e);
-        throw e;
-      }
-    },
-
 
     // 用户信息
     async getUserInfo() {

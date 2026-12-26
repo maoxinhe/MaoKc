@@ -2,28 +2,20 @@
 import { getPageNodeId } from '@/utils/nodeTarget';
 const targetNodeId = getPageNodeId();
 import { ref } from 'vue';
-import { AppIcon, StoreIcon, RefreshIcon, SearchIcon, UploadIcon } from 'tdesign-icons-vue-next';
+import { AppIcon, RefreshIcon, UploadIcon } from 'tdesign-icons-vue-next';
 import { MessagePlugin } from 'tdesign-vue-next';
 import { postUploadLocalPlugin } from '@/api/plugins';
 
 import InstalledPlugins from './components/InstalledPlugins.vue';
-import PluginMarket from './components/PluginMarket.vue';
 import FileUploader from '@/pages/instance/files/components/FileUploader.vue';
 import { pluginStateChanged } from '@/utils/pluginManager';
 
-const activeTab = ref('installed');
-const searchKeyword = ref('');
 const showUploadDialog = ref(false);
 
 const installedRef = ref<InstanceType<typeof InstalledPlugins> | null>(null);
-const marketRef = ref<InstanceType<typeof PluginMarket> | null>(null);
 
 const triggerRefresh = () => {
   if (installedRef.value) installedRef.value.getList();
-};
-
-const triggerSearch = () => {
-  if (marketRef.value) marketRef.value.handleSearch(searchKeyword.value);
 };
 
 const handleRefreshPage = () => {
@@ -62,74 +54,31 @@ const onUploadSuccess = () => {
       <div class="flex flex-col gap-1.5 items-start">
         <h2 class="text-lg font-bold tracking-tight text-[var(--td-text-color-primary)] m-0">插件管理</h2>
         <div class="leading-relaxed text-sm text-[var(--td-text-color-secondary)] m-0">
-          <span v-if="activeTab === 'installed'"
-            >本地插件存放于
-            <code
-              class="bg-blue-100/60 dark:bg-blue-800/60 px-1.5 py-0.5 rounded text-xs mx-1 font-mono font-bold text-blue-600 dark:text-blue-300"
-              >DaemonData/Plugins</code
-            >
-            目录，支持热插拔与即时重载。</span
+          本地插件存放于
+          <code
+            class="bg-blue-100/60 dark:bg-blue-800/60 px-1.5 py-0.5 rounded text-xs mx-1 font-mono font-bold text-blue-600 dark:text-blue-300"
+            >DaemonData/Plugins</code
           >
-          <span v-else>浏览官方插件市场，发现更多功能，一键下载至本地安装 。</span>
+          目录，支持上传本地 .dll 热插拔与即时重载，无需联网获取。
         </div>
       </div>
 
       <div class="flex items-center gap-3 flex-wrap">
-        <t-radio-group
-          v-model="activeTab"
-          variant="default-filled"
-          class="!bg-zinc-100 dark:!bg-zinc-800/60 !p-1 rounded-xl"
-        >
-          <t-radio-button value="installed" class="!rounded-lg">
-            <div class="flex items-center gap-1 font-medium"><app-icon />已安装</div>
-          </t-radio-button>
-          <t-radio-button value="market" class="!rounded-lg">
-            <div class="flex items-center gap-1 font-medium"><store-icon />插件市场</div>
-          </t-radio-button>
-        </t-radio-group>
-
-        <div class="w-[1px] h-6 bg-zinc-200 dark:bg-zinc-700/60 mx-1 hidden sm:block"></div>
-
-        <t-button v-if="activeTab === 'installed'" variant="dashed" class="!rounded-xl" @click="triggerRefresh">
+        <t-button variant="dashed" class="!rounded-xl" @click="triggerRefresh">
           <template #icon><refresh-icon /></template>
           刷新列表
         </t-button>
 
-        <t-button
-          v-if="activeTab === 'installed'"
-          theme="primary"
-          variant="base"
-          class="!rounded-xl"
-          @click="showUploadDialog = true"
-        >
+        <t-button theme="primary" variant="base" class="!rounded-xl" @click="showUploadDialog = true">
           <template #icon><upload-icon /></template>
-          上传插件
+          上传本地插件
         </t-button>
-
-        <div v-if="activeTab === 'market'" class="w-full sm:w-auto">
-          <t-input
-            v-model="searchKeyword"
-            placeholder="搜索插件..."
-            clearable
-            class="!w-full sm:!w-64"
-            @enter="triggerSearch"
-            @clear="triggerSearch"
-          >
-            <template #prefixIcon><search-icon /></template>
-          </t-input>
-        </div>
       </div>
     </div>
 
     <transition name="fade" mode="out-in">
       <keep-alive>
-        <installed-plugins
-          v-if="activeTab === 'installed'"
-          ref="installedRef"
-          @go-market="activeTab = 'market'"
-          @upload-plugin="showUploadDialog = true"
-        />
-        <plugin-market v-else-if="activeTab === 'market'" ref="marketRef" />
+        <installed-plugins ref="installedRef" @upload-plugin="showUploadDialog = true" />
       </keep-alive>
     </transition>
 

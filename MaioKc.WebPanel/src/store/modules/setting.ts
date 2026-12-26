@@ -9,6 +9,28 @@ import {
 } from '@/config/color';
 import STYLE_CONFIG from '@/config/style';
 import { store } from '@/store';
+import { TOKEN_NAME } from '@/config/global';
+import pkg from '@/../package.json';
+
+const BRAND_FONT_CSS: Record<string, { family: string; css: string }> = {
+  nailao: { family: "'MaioKcNaiLao'", css: `/fonts/maioKc-nailao.css?v=${pkg.version}` },
+  cheese: { family: "'MaioKcCheese'", css: `/fonts/maioKc-cheese.css?v=${pkg.version}` },
+};
+
+/**
+ * 按需注入品牌字体的分片 CSS。
+ * 字体已按 unicode-range 切成多片，浏览器只会下载当前页面用到的字，
+ * 不再一次性拉取 10MB 整包字体；注入后由浏览器自己缓存（immutable）。
+ */
+const loadBrandFontCss = (key: string) => {
+  const font = BRAND_FONT_CSS[key];
+  if (!font || document.querySelector(`link[data-maio-font="${key}"]`)) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = font.css;
+  link.setAttribute('data-maio-font', key);
+  document.head.appendChild(link);
+};
 
 // 检查访客本地是否曾自定义过主题样式
 const getInitialCustomizedStatus = (): boolean => {
@@ -78,10 +100,18 @@ export const useSettingStore = defineStore('setting', {
         this.changeMode('auto');
       }
     },
-    /** 界面字体：cheese=猫慧云原字体，nailao=恋爱温柔奶烙体 */
+    /**
+     * 界面字体：cheese=猫慧云原字体，nailao=恋爱温柔奶烙体。
+     * 未登录（登录页 / 加载页）一律使用系统字体，登录进入主界面后才按需加载品牌字体分片。
+     */
     changeFontFamily(fontFamily: string) {
-      const family = fontFamily === 'cheese' ? "'MaioKcCheese'" : "'MaioKcNaiLao'";
-      document.documentElement.style.setProperty('--app-font-family', family);
+      const key = fontFamily === 'cheese' ? 'cheese' : 'nailao';
+      if (!localStorage.getItem(TOKEN_NAME)) {
+        document.documentElement.style.removeProperty('--app-font-family');
+        return;
+      }
+      loadBrandFontCss(key);
+      document.documentElement.style.setProperty('--app-font-family', BRAND_FONT_CSS[key].family);
     },
     changeBrandTheme(brandTheme: string) {
       applyBrandThemeStyle(brandTheme, this.displayMode, (color) => this.addColor(color));

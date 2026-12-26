@@ -40,7 +40,7 @@ function filterPermissionsRouters(routes: Array<RouteRecordRaw>, roles: Array<an
 
 export const usePermissionStore = defineStore('permission', {
   state: () => ({
-    whiteListRouters: ['/login','/oauth/callback'],
+    whiteListRouters: ['/login'],
     routers: [] as RouteRecordRaw[], // 有权限的路由
     removeRoutes: [] as RouteRecordRaw[], // 没权限的路由
     dynamicRoutesAdded: [] as string[],

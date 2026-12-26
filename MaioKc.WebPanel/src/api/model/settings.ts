@@ -14,7 +14,8 @@ export interface SettingsModel {
   listenPort: number;
   allowExternalAccess: boolean;
   isEmbeddedDaemon: boolean;
-  oAuthMSLClientID: string;
+  /** OAuth 功能已移除，仅保留后端字段兼容 */
+  oAuthMSLClientID?: string;
   downloadThreadCount: number;
   enableCdnProxy?: boolean;
   cdnProxyIpHeader?: string;

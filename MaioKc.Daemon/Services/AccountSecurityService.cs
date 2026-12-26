@@ -55,8 +55,8 @@ public sealed class AccountSecurityService(IMemoryCache cache, IDataProtectionPr
             EnsureVersion(current, authenticated.TokenVersion);
             current.LastLoginTime = DateTime.Now;
         });
-        var path = Path.Combine(IConfigBase.GetAppDataPath(), "默认账户信息.txt");
-        try { if (File.Exists(path)) File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        // 初始凭据文件不再在首次登录时删除：只有管理员真正改掉密码后才会清理，
+        // 避免“登录过一次却忘记密码”时陷入无凭据可查的死角。
         return LoginData(user);
     }
 

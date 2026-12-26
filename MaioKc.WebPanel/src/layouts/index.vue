@@ -58,6 +58,8 @@ const mainLayoutCls = computed(() => [{ 't-layout--with-sider': settingStore.sho
 
 onMounted(() => {
   webpanelStore.fetchSettings();
+  // 进入主界面后再加载品牌字体分片，登录页保持系统字体、首屏零字体下载
+  settingStore.changeFontFamily(settingStore.fontFamily || 'nailao');
 });
 
 watch(

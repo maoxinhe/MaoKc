@@ -23,7 +23,6 @@ const requiresTwoFactor = ref(false);
 let passkeyAbort: AbortController | undefined;
 const hasPasskeys = ref(false);
 const canPasskey = computed(() => !isChecking.value && isLocalBackend.value && hasPasskeys.value && passkeySupported());
-const allowOAuth = ref(false);
 const showPsw = ref(false);
 const isLocalBackend = ref(false); // 是否是同源后端
 const isChecking = ref(true); // 是否正在检测连接
@@ -68,17 +67,16 @@ const initCheck = async () => {
     isLocalBackend.value = false;
   }
 
-  // 检查是否允许OAuth登录
+  // 检查通行密钥登录能力（OAuth 已移除）
   try {
     const res: any = await request.get({
       url: '/api/auth/oauth/status',
       baseURL: window.location.origin,
       headers: { 'X-MaioKc-Public-Origin': window.location.origin },
+      // 必须带超时：否则链路一慢，“正在连接服务...”会永久转圈
+      timeout: 8000,
     });
     hasPasskeys.value = res.allowPasskey === true;
-    if (res.allowOAuth) {
-      allowOAuth.value = true;
-    }
     isChecking.value = false;
   } catch {
     isChecking.value = false;
@@ -161,37 +159,6 @@ onUnmounted(() => {
   cancelTwoFactor();
   passkeyAbort?.abort();
 });
-
-// MSL登录
-const handleMSLLogin = async () => {
-  try {
-    loading.value = true;
-
-    // state
-    const state = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    localStorage.setItem('oauth_state', state);
-
-    const callbackUrl = `${window.location.origin}/oauth/callback?mode=login`;
-
-    // 请求后端获取 OAuth 跳转链接
-    const res: any = await request.get({
-      url: '/api/auth/oauth/url',
-      params: {
-        state: state,
-        callback: callbackUrl,
-      },
-    });
-
-    if (res && res.url) {
-      window.location.href = res.url;
-    } else {
-      throw new Error(res.message || '获取授权地址失败');
-    }
-  } catch (e: any) {
-    MessagePlugin.error(e.message || '无法连接到认证服务器');
-    loading.value = false;
-  }
-};
 
 onMounted(() => {
   initCheck();
@@ -290,12 +257,9 @@ onMounted(() => {
               <t-icon name="rollback" /><span>返回密码登录</span>
             </button>
           </div>
-          <div v-else-if="canPasskey || allowOAuth" class="alternative-login">
-            <button v-if="canPasskey" type="button" class="msl-link-btn" :disabled="loading" @click="handlePasskey">
+          <div v-else-if="canPasskey" class="alternative-login">
+            <button type="button" class="msl-link-btn" :disabled="loading" @click="handlePasskey">
               <t-icon name="secured" /><span>使用通行密钥登录</span>
-            </button>
-            <button v-if="allowOAuth" type="button" class="msl-link-btn" :disabled="loading" @click="handleMSLLogin">
-              <t-icon name="user-transmit" /><span>使用猫慧云账户登录</span>
             </button>
           </div>
         </div>
