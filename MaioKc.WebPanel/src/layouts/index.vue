@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, watch } from 'vue';
+import { computed, onMounted, provide, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRoute } from 'vue-router';
 import { useSettingStore } from '@/store';
@@ -59,8 +59,28 @@ const mainLayoutCls = computed(() => [{ 't-layout--with-sider': settingStore.sho
 // 顶栏固定时会脱离文档流，内容需要让出高度，否则首屏卡片会被压在顶栏下面
 const headerIsFixed = computed(() => settingStore.showHeader && settingStore.isHeaderFixed);
 
+// 固定顶栏脱离文档流：用真实测量高度给内容让位，避免写死 56px 撑不住两行顶栏而继续压住内容
+const headerOffset = ref(0);
+const measureHeader = () => {
+  if (!headerIsFixed.value) {
+    headerOffset.value = 0;
+    return;
+  }
+  const el = document.querySelector('.t-layout .t-header') as HTMLElement | null;
+  const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+  headerOffset.value = h > 8 ? h : 56;
+};
+const contentStyle = computed(() => (headerIsFixed.value ? { paddingTop: `${headerOffset.value}px` } : {}));
+
 onMounted(() => {
   webpanelStore.fetchSettings();
+  // 顶栏高度随端(手机/桌面)与用户布局变化，挂载后测量并监听变化
+  requestAnimationFrame(measureHeader);
+  window.addEventListener('resize', measureHeader);
+  const headerEl = document.querySelector('.t-layout .t-header');
+  if (headerEl && 'ResizeObserver' in window) {
+    new ResizeObserver(() => measureHeader()).observe(headerEl);
+  }
   // 进入主界面后再加载品牌字体分片，登录页保持系统字体、首屏零字体下载
   settingStore.changeFontFamily(settingStore.fontFamily || 'nailao');
 });
@@ -68,7 +88,8 @@ onMounted(() => {
 watch(
   () => route.path,
   () => {
-    document.querySelector(`.${prefix}-layout`).scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector(`.${prefix}-layout`)?.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(measureHeader);
   },
 );
 </script>
@@ -92,7 +113,7 @@ watch(
         <t-aside><layout-side-nav /></t-aside>
         <t-layout>
           <t-header><layout-header /></t-header>
-          <t-content :class="{ 'header-offset': headerIsFixed }"><layout-content /></t-content>
+          <t-content :style="contentStyle"><layout-content /></t-content>
         </t-layout>
       </t-layout>
     </template>
@@ -100,7 +121,7 @@ watch(
     <template v-else>
       <t-layout key="no-side">
         <t-header><layout-header /> </t-header>
-        <t-layout :class="[mainLayoutCls, { 'header-offset': headerIsFixed }]">
+        <t-layout :class="mainLayoutCls" :style="contentStyle">
           <layout-side-nav />
           <layout-content />
         </t-layout>
