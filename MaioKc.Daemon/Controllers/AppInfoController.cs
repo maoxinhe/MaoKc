@@ -236,17 +236,40 @@ public class AppInfoController : ControllerBase
         return RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "linux-arm64" : "linux-x64";
     }
 
-    // 拉取云端 manifest.json 的 daemon 段；失败返回 null（不阻塞面板运行）
+    // 本地发行目录（与 app.liminalily.com 站点根一致），云端清单被 CDN 拦截时回退
+    private static string? GetLocalReleaseDir()
+    {
+        var dir = Environment.GetEnvironmentVariable("MAIOKC_UPDATE_DIR");
+        return string.IsNullOrWhiteSpace(dir) ? null : dir;
+    }
+
+    // 拉取云端 manifest.json 的 daemon 段；云端不可达时回退本地发行目录；均失败返回 null
     private async Task<JObject?> GetDaemonManifestAsync()
     {
         try
         {
             var manifestUrl = $"{GetUpdateBase()}/releases/manifest.json";
             var resp = await GeneralApi.GetAsync(manifestUrl, timeout: TimeSpan.FromSeconds(10));
-            if (!resp.IsSuccessStatusCode || string.IsNullOrWhiteSpace(resp.Content))
-                return null;
-            var root = JObject.Parse(resp.Content);
-            return root["daemon"] as JObject;
+            if (resp.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(resp.Content))
+            {
+                var root = JObject.Parse(resp.Content);
+                if (root["daemon"] is JObject online)
+                    return online;
+            }
+        }
+        catch
+        {
+            // 继续尝试本地清单
+        }
+
+        try
+        {
+            var localDir = GetLocalReleaseDir();
+            if (localDir == null) return null;
+            var localManifest = Path.Combine(localDir, "releases", "manifest.json");
+            if (!System.IO.File.Exists(localManifest)) return null;
+            var localRoot = JObject.Parse(await System.IO.File.ReadAllTextAsync(localManifest));
+            return localRoot["daemon"] as JObject;
         }
         catch
         {
@@ -329,7 +352,7 @@ public class AppInfoController : ControllerBase
 
     [HttpPost("api/update")]
     [Authorize(Roles = "admin")]
-    public IActionResult PostUpdate([FromQuery] bool autoRestart = true)
+    public async Task<IActionResult> PostUpdate([FromQuery] bool autoRestart = true)
     {
         if (IsEmbeddedDaemon())
         {
@@ -340,12 +363,226 @@ public class AppInfoController : ControllerBase
             });
         }
 
-        // 本地部署不提供在线更新，更新请通过重新部署发行包完成。
-        return BadRequest(new ApiResponse<object>
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
-            Code = 400,
-            Message = "当前部署方式不支持在线更新，请通过重新部署发行包完成升级。",
+            return BadRequest(new ApiResponse<object>
+            {
+                Code = 400,
+                Message = "Windows 部署暂不支持在线自更新，请下载发行包覆盖。",
+            });
+        }
+
+        // 读取云端清单，取当前平台的工件地址与校验值
+        var daemonManifest = await GetDaemonManifestAsync();
+        var platform = CurrentPlatformKey();
+        var artifact = daemonManifest?["artifacts"]?[platform] as JObject;
+        string artifactUrl = artifact?["url"]?.ToString() ?? "";
+        string sha256 = artifact?["sha256"]?.ToString() ?? "";
+        string remoteVersion = daemonManifest?["version"]?.ToString() ?? "";
+
+        if (string.IsNullOrWhiteSpace(artifactUrl))
+        {
+            return BadRequest(new ApiResponse<object>
+            {
+                Code = 400,
+                Message = "更新源未提供当前平台的更新包，请检查自更新清单。",
+            });
+        }
+
+        var localVersion = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version("0.0.0.0");
+        if (!IsNewerVersion(remoteVersion, localVersion))
+        {
+            return Ok(new ApiResponse<object>
+            {
+                Code = 200,
+                Message = "当前已是最新版本，无需更新。",
+                Data = new { currentVersion = localVersion.ToString(), latestVersion = remoteVersion, updated = false },
+            });
+        }
+
+        // 立即返回，更新在后台执行：下载 → 校验 → 替换 → 重启
+        _ = Task.Run(() => ApplyNativeUpdateAsync(artifactUrl, sha256, remoteVersion, autoRestart));
+
+        return Ok(new ApiResponse<object>
+        {
+            Code = 200,
+            Message = "已开始更新，守护进程将在完成后自动重启。",
+            Data = new { currentVersion = localVersion.ToString(), latestVersion = remoteVersion, updated = true, platform },
         });
+    }
+
+    /// <summary>
+    /// 原生部署自更新：下载新二进制、校验 SHA256、写替换脚本并退出，由脚本替换文件后重启服务。
+    /// </summary>
+    private async Task ApplyNativeUpdateAsync(string artifactUrl, string sha256, string remoteVersion, bool autoRestart)
+    {
+        string? dir = Path.GetDirectoryName(Environment.ProcessPath);
+        if (string.IsNullOrEmpty(dir))
+            throw new InvalidOperationException("无法定位守护进程所在目录");
+
+        string exeName = Path.GetFileName(Environment.ProcessPath)!;
+        string newPath = Path.Combine(dir, exeName + ".new");
+        string scriptPath = Path.Combine(dir, "apply-update.sh");
+
+        try
+        {
+            await SendUpdateProgressAsync(0, "0 KB/s", "downloading", $"正在下载 {remoteVersion} 更新包...");
+
+            bool downloaded = false;
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("MaioKcDaemon/1.0");
+
+                using var resp = await http.GetAsync(artifactUrl, HttpCompletionOption.ResponseHeadersRead);
+                resp.EnsureSuccessStatusCode();
+                long total = resp.Content.Headers.ContentLength ?? 0;
+                await using var src = await resp.Content.ReadAsStreamAsync();
+                await using var dst = new FileStream(newPath, FileMode.Create, FileAccess.Write, FileShare.None);
+                var buffer = new byte[81920];
+                long read = 0;
+                int n;
+                while ((n = await src.ReadAsync(buffer)) > 0)
+                {
+                    await dst.WriteAsync(buffer.AsMemory(0, n));
+                    read += n;
+                    if (total > 0)
+                        await SendUpdateProgressAsync(Math.Round(read * 100.0 / total, 1), "—", "downloading", "正在下载更新包...");
+                }
+                downloaded = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"远程下载失败，尝试本地发行目录: {ex.Message}");
+            }
+
+            // 云端下载失败时，从本机发行目录直接取同名工件（与站点根一致）
+            if (!downloaded)
+            {
+                var localDir = GetLocalReleaseDir();
+                var fileName = Path.GetFileName(new Uri(artifactUrl).AbsolutePath);
+                var localFile = localDir == null ? null : Path.Combine(localDir, "releases", fileName);
+                if (localFile == null || !System.IO.File.Exists(localFile))
+                    throw new InvalidOperationException("更新包下载失败，且本地发行目录中没有对应工件");
+
+                await SendUpdateProgressAsync(50, "—", "downloading", "正在从本机发行目录复制更新包...");
+                System.IO.File.Copy(localFile, newPath, true);
+            }
+
+            // 校验
+            if (!string.IsNullOrWhiteSpace(sha256))
+            {
+                await SendUpdateProgressAsync(100, "—", "verifying", "正在校验更新包...");
+                string actual;
+                await using (var fs = System.IO.File.OpenRead(newPath))
+                {
+                    actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(fs)).ToLowerInvariant();
+                }
+                if (!string.Equals(actual, sha256.Trim().ToLowerInvariant(), StringComparison.Ordinal))
+                {
+                    System.IO.File.Delete(newPath);
+                    throw new InvalidOperationException("更新包校验失败，已丢弃本次下载");
+                }
+            }
+
+            System.IO.File.SetUnixFileMode(newPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                                          | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
+                                          | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+
+            // 服务名：环境变量优先，缺省 maokc
+            string serviceName = Environment.GetEnvironmentVariable("MAIOKC_SERVICE_NAME") ?? "maokc";
+            int pid = Environment.ProcessId;
+
+            string script = $"""
+                #!/bin/sh
+                # 由猫慧云守护进程自动生成：等待旧进程退出后替换二进制并重启服务
+                DIR="{dir}"
+                PID={pid}
+                i=0
+                while [ $i -lt 60 ]; do
+                    kill -0 $PID 2>/dev/null || break
+                    sleep 1
+                    i=$((i+1))
+                done
+                mv -f "$DIR/{exeName}.new" "$DIR/{exeName}" || exit 1
+                chmod 755 "$DIR/{exeName}"
+                rm -f "$DIR/apply-update.sh"
+                if command -v systemctl >/dev/null 2>&1; then
+                    sudo -n systemctl restart {serviceName} 2>/dev/null || systemctl restart {serviceName} 2>/dev/null || true
+                fi
+                """;
+
+            await System.IO.File.WriteAllTextAsync(scriptPath, script.Replace("\r\n", "\n"));
+            System.IO.File.SetUnixFileMode(scriptPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                                            | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
+                                            | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+
+            if (_lifecycleService.HasRunningServers() && autoRestart)
+            {
+                await SendUpdateProgressAsync(100, "—", "preparing", "正在关闭运行中的实例...");
+                _lifecycleService.StopAllServers();
+            }
+
+            await SendUpdateProgressAsync(100, "—", "restarting", "更新已就绪，正在重启守护进程...");
+
+            // 必须让更新脚本脱离当前服务的 cgroup：systemd 停服务时会把同 cgroup 的子进程一起杀掉，
+            // 因此优先用 systemd-run 起一个独立的瞬态单元，失败再退回 setsid 后台运行。
+            string logPath = Path.Combine(dir, "apply-update.log");
+            string detachedCmd =
+                $"sudo -n systemd-run --collect --no-block --unit=maokc-selfupdate --property=Type=oneshot " +
+                $"--property=StandardOutput=append:{logPath} --property=StandardError=append:{logPath} " +
+                $"/bin/sh '{scriptPath}'";
+
+            bool submitted = false;
+            try
+            {
+                var psi = new ProcessStartInfo("/bin/sh", $"-c \"{detachedCmd}\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = dir,
+                };
+                using var proc = Process.Start(psi);
+                if (proc != null)
+                {
+                    proc.WaitForExit(8000);
+                    submitted = proc.HasExited && proc.ExitCode == 0;
+                    if (!submitted)
+                        Console.WriteLine($"systemd-run 提交更新脚本失败，退出码 {proc.ExitCode}，改用 setsid");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"systemd-run 提交异常: {ex.Message}");
+            }
+
+            if (!submitted)
+            {
+                var fallback = new ProcessStartInfo("/bin/sh", $"-c \"setsid /bin/sh '{scriptPath}' </dev/null >>'{logPath}' 2>&1 &\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = dir,
+                };
+                Process.Start(fallback);
+            }
+
+            await Task.Delay(800);
+            Environment.Exit(0);
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                if (System.IO.File.Exists(newPath)) System.IO.File.Delete(newPath);
+                await _updateHubContext.Clients.All.SendAsync("UpdateFailed", ex.Message);
+            }
+            catch
+            {
+                // 忽略通知失败
+            }
+            Console.WriteLine($"自更新失败: {ex}");
+        }
     }
 
     /// <summary>

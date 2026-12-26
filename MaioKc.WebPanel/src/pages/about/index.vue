@@ -8,10 +8,11 @@ import {
   TimeIcon,
   UserCircleIcon,
 } from 'tdesign-icons-vue-next';
-import { MessagePlugin } from 'tdesign-vue-next';
+import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next';
 
 import type { BuildInfoModel } from '@/api/model/buildInfo';
 import { getBuildInfo } from '@/api/buildInfo';
+import { applyUpdate, getUpdateInfo, UpdateInfoModel } from '@/api/update';
 import { UpdateLogDetailModel } from '@/api/mslapi/model/updateLog';
 import { getMaioKcUpdateLog } from '@/api/mslapi/updateLog';
 import HurryUpppppppp from '@/components/HurryUpppppppp.vue';
@@ -32,6 +33,46 @@ const buildInfo = ref<BuildInfoModel | null>(null);
 // 更新日志的状态
 const logLoading = ref(true);
 const updateLogs = ref<UpdateLogDetailModel[]>([]);
+
+// 自更新状态
+const updateInfo = ref<UpdateInfoModel | null>(null);
+const updateLoading = ref(false);
+const updating = ref(false);
+
+const fetchUpdateInfo = async () => {
+  try {
+    updateLoading.value = true;
+    updateInfo.value = await getUpdateInfo();
+  } catch (e) {
+    console.error('检查更新失败:', e);
+    updateInfo.value = null;
+    MessagePlugin.warning('检查更新失败，请稍后重试');
+  } finally {
+    updateLoading.value = false;
+  }
+};
+
+const handleUpdate = () => {
+  if (!updateInfo.value?.needUpdate || updating.value) return;
+  const dialog = DialogPlugin.confirm({
+    header: '确认更新守护进程',
+    body: `将从 ${updateInfo.value.currentVersion} 更新到 ${updateInfo.value.latestVersion}。更新过程中运行中的服务器实例会被关闭，完成后守护进程自动重启，页面需刷新。`,
+    confirmBtn: '开始更新',
+    onConfirm: async () => {
+      dialog.destroy();
+      try {
+        updating.value = true;
+        await applyUpdate();
+        MessagePlugin.success('更新已开始，请在约 10 秒后刷新页面');
+      } catch (e: any) {
+        console.error('更新失败:', e);
+        MessagePlugin.error(e?.message || '更新启动失败');
+      } finally {
+        updating.value = false;
+      }
+    },
+  });
+};
 
 const fetchBuildInfo = async () => {
   try {
@@ -77,6 +118,7 @@ const dependenciesList = computed(() => {
 onMounted(() => {
   fetchBuildInfo();
   fetchUpdateLogs();
+  fetchUpdateInfo();
 });
 </script>
 <template>
@@ -93,6 +135,63 @@ onMounted(() => {
 
       <div class="flex items-center gap-3">
         <img src="@/assets/logo.png" width="48px" alt="logo" />
+      </div>
+    </div>
+
+    <div
+      class="design-card flex flex-col gap-4 p-5 bg-[var(--td-bg-color-container)]/80 rounded-2xl border border-[var(--td-component-border)] shadow-sm text-left"
+    >
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-3">
+          <div class="w-1.5 h-6 bg-[var(--color-primary)] rounded-full opacity-90"></div>
+          <div class="flex flex-col">
+            <h2 class="text-base font-bold m-0 leading-none">守护进程版本与自更新</h2>
+            <span class="text-xs text-[var(--td-text-color-secondary)] mt-1.5">
+              清单状态：{{
+                updateLoading ? '检查中…' : updateInfo?.status === 'online' ? '云端清单可用' : '云端清单不可达'
+              }}
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <t-button size="small" variant="outline" :loading="updateLoading" @click="fetchUpdateInfo">检查更新</t-button>
+          <t-button
+            size="small"
+            theme="primary"
+            :disabled="!updateInfo?.needUpdate"
+            :loading="updating"
+            @click="handleUpdate"
+          >
+            立即更新
+          </t-button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div class="px-4 py-3 rounded-xl bg-[var(--td-bg-color-container)] border border-[var(--td-component-border)]">
+          <div class="text-xs text-[var(--td-text-color-secondary)] mb-1">当前版本</div>
+          <div class="font-bold">{{ updateInfo?.currentVersion || '—' }}</div>
+        </div>
+        <div class="px-4 py-3 rounded-xl bg-[var(--td-bg-color-container)] border border-[var(--td-component-border)]">
+          <div class="text-xs text-[var(--td-text-color-secondary)] mb-1">最新版本</div>
+          <div class="font-bold">{{ updateInfo?.latestVersion || '—' }}</div>
+        </div>
+        <div class="px-4 py-3 rounded-xl bg-[var(--td-bg-color-container)] border border-[var(--td-component-border)]">
+          <div class="text-xs text-[var(--td-text-color-secondary)] mb-1">状态</div>
+          <div class="font-bold">
+            <span v-if="updateInfo?.needUpdate" class="text-[var(--color-warning)]">有新版本可更新</span>
+            <span v-else-if="updateInfo?.status === 'online'">已是最新</span>
+            <span v-else class="text-[var(--td-text-color-secondary)]">无法获取版本信息</span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="updateInfo?.log"
+        class="text-xs leading-relaxed whitespace-pre-line px-4 py-3 rounded-xl bg-zinc-50/80 dark:bg-zinc-800/50 border border-[var(--td-component-border)] text-[var(--td-text-color-secondary)]"
+      >
+        {{ updateInfo.log }}
       </div>
     </div>
 
