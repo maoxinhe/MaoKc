@@ -22,7 +22,7 @@ export const useWebpanelStore = defineStore('webpanel', {
       webPanelStyleDarkBackground: '',
       webPanelColorizeLogLevel: 1,
       webPanelDefaultThemeMode: 'auto',
-      webPanelDefaultBrandTheme: 'default',
+      webPanelDefaultBrandTheme: '#facae8',
       webPanelDefaultLayout: 'side',
       webPanelDefaultEnableCustomTheme: false,
       webPanelDefaultExpandMutex: true,

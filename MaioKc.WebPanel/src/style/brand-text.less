@@ -1,0 +1,44 @@
+// 品牌色被当作“文字 / 前景色”使用的地方统一走 --td-brand-color-text。
+// 深色品牌色时它等于主题色本身；浅色品牌色（如 #facae8）时由 color.ts 自动压暗，
+// 保证链接、选中项、排序箭头在白底上仍然清晰可读。
+:root {
+  --td-brand-color-text: var(--td-brand-color);
+}
+
+.t-link--theme-primary,
+.t-link--theme-primary:hover {
+  color: var(--td-brand-color-text, var(--td-brand-color));
+}
+
+.t-tabs__nav-item.t-is-active,
+.t-tabs__nav-item.t-is-active .t-icon {
+  color: var(--td-brand-color-text, var(--td-brand-color));
+}
+
+.t-pagination__number.t-is-current {
+  color: var(--td-brand-color-text, var(--td-brand-color));
+}
+
+.t-table__sort-icon--active,
+.t-table th .t-table__sort-icon--active {
+  color: var(--td-brand-color-text, var(--td-brand-color));
+}
+
+// 品牌色作底色时，里面的文字/图标统一用 --td-text-color-anti：
+// 深色品牌色 = 白字，浅色品牌色（如 #facae8）= 深字，避免白字糊在浅粉上看不见。
+html .t-button--theme-primary.t-button--variant-base,
+html .t-button--theme-primary.t-button--variant-base .t-icon,
+html .t-button--theme-primary.t-button--variant-outline:hover {
+  color: var(--td-text-color-anti);
+}
+
+html .t-checkbox__input.t-is-checked,
+html .t-checkbox__input.t-is-checked .t-icon,
+html .t-radio__input.t-is-checked,
+html .t-radio__input.t-is-checked .t-icon {
+  color: var(--td-text-color-anti);
+}
+
+html .t-tag--theme-primary.t-tag--variant-dark {
+  color: var(--td-text-color-anti);
+}

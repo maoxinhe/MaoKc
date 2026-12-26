@@ -87,7 +87,7 @@ public class UpdateWebPanelStyleSettingsRequest
 
     // 默认主题样式设置
     public string WebPanelDefaultThemeMode { get; set; } = "auto";
-    public string WebPanelDefaultBrandTheme { get; set; } = "default";
+    public string WebPanelDefaultBrandTheme { get; set; } = "#facae8";
     public string WebPanelDefaultLayout { get; set; } = "side";
     public bool WebPanelDefaultEnableCustomTheme { get; set; } = false;
     public bool WebPanelDefaultExpandMutex { get; set; } = true;
