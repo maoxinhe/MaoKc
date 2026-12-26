@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { warnOnce, friendlyNetError } from '@/utils/messageOnce';
 import { onUnmounted, ref, watch, onMounted, computed, nextTick } from 'vue';
 import { type FormRules, MessagePlugin } from 'tdesign-vue-next';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
@@ -168,7 +169,7 @@ const fetchJavaVersions = async (force: boolean = false) => {
     }));
     if (force) MessagePlugin.success('已刷新Java版本列表');
   } catch (e: any) {
-    MessagePlugin.warning('获取在线Java版本失败: ' + e.message);
+    warnOnce(`在线 Java 版本列表获取失败（${friendlyNetError(e)}），可手动填写或稍后重试`);
   }
 };
 

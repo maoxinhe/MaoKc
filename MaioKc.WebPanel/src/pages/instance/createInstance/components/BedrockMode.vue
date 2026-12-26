@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { warnOnce, friendlyNetError } from '@/utils/messageOnce';
 import { onUnmounted, ref, onMounted, computed, nextTick, watch } from 'vue';
 import { type FormRules, MessagePlugin } from 'tdesign-vue-next';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
@@ -150,7 +151,7 @@ const fetchVersions = async () => {
       selectedVersion.value = '';
     }
   } catch (e: any) {
-    MessagePlugin.warning('获取基岩版版本列表失败: ' + e.message);
+    warnOnce(`基岩版版本列表获取失败（${friendlyNetError(e)}），可手动填写版本`);
   } finally {
     isFetchingVersions.value = false;
   }
@@ -542,6 +543,13 @@ const goToHome = () => {
                     class="!w-full"
                     filterable
                   />
+                  <div
+                    v-if="!isFetchingVersions && availableVersions.length === 0"
+                    class="mt-1 flex items-center gap-2 text-[11px] text-[var(--td-text-color-placeholder)]"
+                  >
+                    <span>版本列表为空</span>
+                    <t-button size="small" variant="text" theme="primary" @click="fetchVersions">重新获取</t-button>
+                  </div>
                 </div>
               </t-form-item>
             </div>
