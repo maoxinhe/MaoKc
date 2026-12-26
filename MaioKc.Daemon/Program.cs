@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.StaticFiles;
+using System.IO.Compression;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -30,6 +33,25 @@ System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Inst
 Environment.SetEnvironmentVariable("DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE", "false");
 
 var builder = WebApplication.CreateBuilder(args);
+
+// 响应压缩：单文件发布下仍由 Kestrel 直接压 JS/CSS/字体，不依赖外层反代或 CDN 是否开启压缩
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+    {
+        "application/javascript",
+        "text/javascript",
+        "application/json",
+        "image/svg+xml",
+        "application/font-woff2",
+        "application/manifest+json"
+    });
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
 var appDataPath = IConfigBase.GetAppDataPath();
 // 日志配置
 Log.Logger = new LoggerConfiguration()
@@ -437,10 +459,12 @@ Action<StaticFileResponseContext> setCacheControl = ctx =>
     var ext = Path.GetExtension(fileName).ToLowerInvariant();
     var contentType = ctx.Context.Response.ContentType ?? "";
 
-    // HTML响应 缓存3分钟
+    // 入口 HTML 必须每次回源校验：发版后旧 HTML 会引用已删除的哈希资源，一旦被 CDN/浏览器长缓存就是长时间白屏
     if (ext == ".html" || ext == ".htm" || contentType.StartsWith("text/html", StringComparison.OrdinalIgnoreCase))
     {
-        ctx.Context.Response.Headers.CacheControl = "public, max-age=180";
+        ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate, max-age=0";
+        ctx.Context.Response.Headers.Pragma = "no-cache";
+        ctx.Context.Response.Headers.Expires = "0";
         return;
     }
 
@@ -470,6 +494,8 @@ Action<StaticFileResponseContext> setCacheControl = ctx =>
             break;
     }
 };
+
+app.UseResponseCompression();
 
 app.UseStaticFiles(new StaticFileOptions
 {

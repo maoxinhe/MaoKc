@@ -319,16 +319,16 @@ const handleCloseDrawer = () => {
           </div>
           <div class="flex flex-col gap-3">
             <div
-              class="drawer-card flex items-center justify-between p-4 rounded-xl border transition-colors"
+              class="drawer-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-xl border transition-colors"
             >
-              <div class="flex flex-col">
-                <span class="text-[14px] font-bold text-[var(--td-text-color-primary)]">当前布局</span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[14px] font-bold text-[var(--td-text-color-primary)] whitespace-nowrap">当前布局</span>
                 <span class="text-[11px] text-zinc-400 mt-0.5">移动端默认顶栏，自定义后保留所选布局</span>
               </div>
 
               <!-- 滑动底座 -->
               <div
-                class="relative flex items-center bg-zinc-200/60 dark:bg-zinc-800/80 rounded-lg p-1 w-[130px] h-[34px]"
+                class="relative flex items-center shrink-0 bg-zinc-200/60 dark:bg-zinc-800/80 rounded-lg p-1 w-full sm:w-[136px] h-[34px]"
               >
                 <!-- 动态滑块 -->
                 <div
@@ -338,7 +338,7 @@ const handleCloseDrawer = () => {
 
                 <!-- 侧边栏按钮 -->
                 <div
-                  class="relative z-10 flex-1 flex items-center justify-center text-[12px] font-medium rounded-md cursor-pointer transition-colors duration-300 select-none"
+                  class="relative z-10 flex-1 flex items-center justify-center whitespace-nowrap text-[12px] font-medium rounded-md cursor-pointer transition-colors duration-300 select-none"
                   :class="
                     formData.layout === 'side'
                       ? 'text-zinc-800 dark:text-zinc-100'
@@ -350,7 +350,7 @@ const handleCloseDrawer = () => {
                 </div>
                 <!-- 顶栏按钮 -->
                 <div
-                  class="relative z-10 flex-1 flex items-center justify-center text-[12px] font-medium rounded-md cursor-pointer transition-colors duration-300 select-none"
+                  class="relative z-10 flex-1 flex items-center justify-center whitespace-nowrap text-[12px] font-medium rounded-md cursor-pointer transition-colors duration-300 select-none"
                   :class="
                     formData.layout === 'top'
                       ? 'text-zinc-800 dark:text-zinc-100'
@@ -379,13 +379,13 @@ const handleCloseDrawer = () => {
         <!-- 访客自定义状态与恢复默认 -->
         <div
           v-if="settingStore.isThemeCustomized"
-          class="flex items-center justify-between p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40"
+          class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40"
         >
-          <div class="flex flex-col">
-            <span class="text-[13px] font-bold text-amber-900 dark:text-amber-200">当前已自定义样式</span>
+          <div class="flex flex-col min-w-0">
+            <span class="text-[13px] font-bold text-amber-900 dark:text-amber-200 whitespace-nowrap">当前已自定义样式</span>
             <span class="text-[11px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">当前使用您偏好的专属外观配置</span>
           </div>
-          <t-button variant="outline" theme="warning" size="small" @click="handleResetDefault">
+          <t-button variant="outline" theme="warning" size="small" class="shrink-0 self-start sm:self-auto" @click="handleResetDefault">
             恢复默认
           </t-button>
         </div>
@@ -411,6 +411,13 @@ const handleCloseDrawer = () => {
 }
 :deep(.custom-color-picker .t-color-picker__panel) {
   @apply !bg-transparent;
+}
+
+/* 中文标签禁止逐字断行（避免窄屏被挤成竖排） */
+:deep(.drawer-card span),
+:deep(.drawer-card .t-button),
+:deep(.t-drawer__body) .whitespace-nowrap {
+  word-break: keep-all;
 }
 
 /* 淡入动画 */
