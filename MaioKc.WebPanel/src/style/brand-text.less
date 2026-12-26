@@ -15,8 +15,18 @@
   color: var(--td-brand-color-text, var(--td-brand-color));
 }
 
-.t-pagination__number.t-is-current {
-  color: var(--td-brand-color-text, var(--td-brand-color));
+// 当前页码：浅色品牌色做底会糊成一片，改成实心深品牌色圆角块 + 白字
+html .t-pagination .t-pagination__number.t-is-current,
+html .t-pagination .t-pagination__number.t-is-current:hover {
+  background: var(--td-brand-color-text, var(--td-brand-color));
+  color: #fff;
+  border-radius: 6px;
+}
+
+// 移动端分页：总条数不再被挤掉换行成「共 1 …」
+html .t-pagination__total {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .t-table__sort-icon--active,

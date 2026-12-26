@@ -259,6 +259,14 @@ const handleDelete = (row: AdminUserDto) => {
   });
 };
 
+// 移动端卡片上时间尽量短，避免把「编辑 / 删除」挤到第二行
+function formatTime(value: string | number | Date) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 const paginationConfig = computed(() => ({
   defaultPageSize: 20,
   total: displayData.value.length,
@@ -450,12 +458,12 @@ onMounted(async () => {
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-              <div class="text-[11px] text-[var(--td-text-color-secondary)]">
-                <span v-if="row.lastLoginTime">{{ new Date(row.lastLoginTime).toLocaleString() }}</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
+              <div class="text-[11px] text-[var(--td-text-color-secondary)] min-w-0 truncate">
+                <span v-if="row.lastLoginTime">{{ formatTime(row.lastLoginTime) }}</span>
                 <span v-else>从未登录</span>
               </div>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1 shrink-0 ml-auto">
                 <t-button variant="text" theme="primary" size="small" @click="handleEdit(row)">编辑</t-button>
                 <t-button
                   variant="text"
@@ -470,7 +478,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="sm:hidden mt-4 flex justify-center overflow-x-auto">
+        <div class="sm:hidden mt-4 flex justify-center gap-2 overflow-x-auto">
           <t-pagination v-bind="paginationConfig" size="small" />
         </div>
       </div>
