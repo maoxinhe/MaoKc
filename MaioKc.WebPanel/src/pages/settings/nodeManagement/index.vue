@@ -420,13 +420,15 @@ onUnmounted(async () => {
         </p>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <t-button v-if="userStore.isAdmin" variant="outline" @click="showSyncDialog = true">从主节点同步</t-button>
-        <t-button variant="dashed" @click="fetchNodes(true)">
+      <div class="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center sm:gap-3">
+        <t-button v-if="userStore.isAdmin" variant="outline" class="w-full sm:w-auto" @click="showSyncDialog = true">
+          从主节点同步
+        </t-button>
+        <t-button variant="dashed" class="w-full sm:w-auto" @click="fetchNodes(true)">
           <template #icon><refresh-icon /></template>
           刷新
         </t-button>
-        <t-button theme="primary" @click="handleAddNode">
+        <t-button theme="primary" class="col-span-2 w-full sm:col-span-1 sm:w-auto" @click="handleAddNode">
           <template #icon><add-icon /></template>
           添加节点
         </t-button>

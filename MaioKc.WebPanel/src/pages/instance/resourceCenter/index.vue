@@ -453,8 +453,8 @@ watch(isDark, (val) => {
           </span>
         </div>
       </div>
-      <div class="flex flex-wrap items-center sm:justify-end gap-3">
-        <node-switcher @change="handleNodeChange" />
+      <div class="grid grid-cols-2 gap-2.5 w-full sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:w-auto">
+        <node-switcher class="col-span-2 sm:col-span-1" @change="handleNodeChange" />
         <t-select
           v-if="filter.type === 0 || filter.type === 5"
           v-model="selectedInstanceId"
@@ -463,20 +463,20 @@ watch(isDark, (val) => {
           placeholder="直装到目标实例 (可选)"
           clearable
           filterable
-          style="width: 200px"
+          class="col-span-2 sm:col-span-1 sm:w-[200px]"
         />
         <t-select
           v-model="filter.provider"
           :options="providerOptions"
           placeholder="全部来源"
-          style="width: 120px"
+          class="w-full sm:w-[120px]"
           @change="handleSearch"
         />
         <t-select
           v-model="filter.type"
           :options="typeOptions"
           placeholder="资源类型"
-          style="width: 120px"
+          class="w-full sm:w-[120px]"
           @change="handleTypeChange"
         />
         <t-select
@@ -485,7 +485,7 @@ watch(isDark, (val) => {
           placeholder="全部版本"
           clearable
           filterable
-          style="width: 140px"
+          class="w-full sm:w-[140px]"
           @change="handleSearch"
         />
         <t-select
@@ -494,15 +494,21 @@ watch(isDark, (val) => {
           :options="loaderOptions"
           placeholder="全部加载器"
           clearable
-          style="width: 120px"
+          class="w-full sm:w-[120px]"
           @change="handleSearch"
         />
-        <t-input v-model="filter.query" placeholder="搜索资源..." clearable style="width: 200px" @enter="handleSearch">
+        <t-input
+          v-model="filter.query"
+          placeholder="搜索资源..."
+          clearable
+          class="col-span-2 sm:col-span-1 sm:w-[200px]"
+          @enter="handleSearch"
+        >
           <template #suffixIcon>
             <search-icon style="cursor: pointer" @click="handleSearch" />
           </template>
         </t-input>
-        <t-button theme="primary" @click="handleSearch">搜索</t-button>
+        <t-button theme="primary" class="col-span-2 sm:col-span-1 sm:w-auto" @click="handleSearch">搜索</t-button>
       </div>
     </div>
 

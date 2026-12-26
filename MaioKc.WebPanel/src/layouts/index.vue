@@ -66,8 +66,9 @@ const measureHeader = () => {
     headerOffset.value = 0;
     return;
   }
-  const el = document.querySelector('.t-layout .t-header') as HTMLElement | null;
-  const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+  // 固定顶栏的真身是内部这个脱离文档流的元素；.t-header 只是占位壳，高度会被压成 0
+  const fixedEl = document.querySelector('.maiokc-webpanel-header-menu-fixed') as HTMLElement | null;
+  const h = fixedEl ? Math.ceil(fixedEl.getBoundingClientRect().height) : 0;
   headerOffset.value = h > 8 ? h : 56;
 };
 const contentStyle = computed(() => (headerIsFixed.value ? { paddingTop: `${headerOffset.value}px` } : {}));
@@ -77,7 +78,7 @@ onMounted(() => {
   // 顶栏高度随端(手机/桌面)与用户布局变化，挂载后测量并监听变化
   requestAnimationFrame(measureHeader);
   window.addEventListener('resize', measureHeader);
-  const headerEl = document.querySelector('.t-layout .t-header');
+  const headerEl = document.querySelector('.maiokc-webpanel-header-menu-fixed') || document.querySelector('.t-layout .t-header');
   if (headerEl && 'ResizeObserver' in window) {
     new ResizeObserver(() => measureHeader()).observe(headerEl);
   }
@@ -95,7 +96,11 @@ watch(
 </script>
 
 <template>
-  <div class="global-layout-bg" :class="{ 'custom-theme-enabled': enableCustomTheme }" :style="customThemeVars">
+  <div
+    class="global-layout-bg"
+    :class="{ 'custom-theme-enabled': enableCustomTheme, 'header-fixed': headerIsFixed }"
+    :style="customThemeVars"
+  >
     <!-- 注入终端开启背景美化后的毛玻璃 不会被lightningcss干掉喵 -->
     <component :is="'style'" v-if="enableCustomTheme">
       .global-layout-bg.custom-theme-enabled .terminal-wrapper {
@@ -298,5 +303,18 @@ body .global-layout-bg.custom-theme-enabled,
 :global(html.dark) {
   border: 0 !important;
   outline: none !important;
+}
+// 固定顶栏已经脱离文档流，外层 .t-header 只是占位壳。
+// 不再让它自带高度占位，改由内容的 paddingTop（= 顶栏真实高度）精确让位，避免顶部多出一大块空白。
+.global-layout-bg.header-fixed {
+  :deep(.t-header),
+  :deep(.t-layout__header) {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
 }
 </style>
