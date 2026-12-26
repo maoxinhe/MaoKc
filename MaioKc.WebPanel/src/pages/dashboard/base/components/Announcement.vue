@@ -30,16 +30,24 @@ async function fetchAnnouncement() {
 
   notice.value = '';
   for (const url of sources) {
+    // 每个来源最多等 3 秒，避免公告源不可达时一直转圈
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 3000);
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
       if (!res.ok) continue;
+      const contentType = res.headers.get('content-type') || '';
+      // SPA 回退会把未命中的路径返回 index.html，这里直接丢弃 HTML，避免把页面源码当公告渲染
+      if (/text\/html/i.test(contentType)) continue;
       const text = (await res.text()).trim();
-      if (text && !staleMarkdown.test(text)) {
+      if (text && !text.startsWith('<') && !staleMarkdown.test(text)) {
         notice.value = text;
         break;
       }
     } catch (err) {
       console.error('获取公告失败:', url, err);
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 

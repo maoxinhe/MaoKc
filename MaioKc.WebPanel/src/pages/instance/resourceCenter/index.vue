@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { ref, reactive, onMounted, onBeforeUnmount, computed, watch } from 'vue';
-import { SearchIcon } from 'tdesign-icons-vue-next';
+import { SearchIcon, FilterIcon } from 'tdesign-icons-vue-next';
 import { searchResources, getResourceVersions, getResourceDetail } from '@/api/resourceCenter';
 import type { ResourceModel, ResourceVersionModel } from '@/api/model/resourceCenter';
 import { getServerCoreGameVersion } from '@/api/mslapi/serverCore';
@@ -278,6 +278,22 @@ const nodeStore = useNodeStore();
 const instanceStore = useInstanceListStore();
 const selectedInstanceId = ref<number | null>(null);
 
+const isNarrow = ref(false);
+const updateNarrow = () => {
+  isNarrow.value = window.innerWidth < 640;
+};
+const filterPanelOpen = ref(false);
+const activeFilterCount = computed(() => {
+  let count = 0;
+  if (filter.provider !== -1) count += 1;
+  if (filter.type !== 0) count += 1;
+  if (filter.gameVersion) count += 1;
+  if (selectedLoader.value) count += 1;
+  if (selectedInstanceId.value) count += 1;
+  return count;
+});
+
+
 const handleNodeChange = (_val?: string) => {
   selectedInstanceId.value = null;
   instanceStore.refreshInstanceList();
@@ -292,12 +308,15 @@ watch(
 );
 
 onMounted(() => {
+  updateNarrow();
+  window.addEventListener('resize', updateNarrow);
   loadVanillaVersions();
   handleSearch();
   instanceStore.refreshInstanceList();
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateNarrow);
   if (currentAbortController) {
     currentAbortController.abort();
     currentAbortController = null;
@@ -453,62 +472,75 @@ watch(isDark, (val) => {
           </span>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 w-full sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:w-auto">
-        <node-switcher class="col-span-2 sm:col-span-1" @change="handleNodeChange" />
-        <t-select
-          v-if="filter.type === 0 || filter.type === 5"
-          v-model="selectedInstanceId"
-          :options="instanceStore.instanceList"
-          :keys="{ label: 'name', value: 'id' }"
-          placeholder="直装到目标实例 (可选)"
-          clearable
-          filterable
-          class="col-span-2 sm:col-span-1 sm:w-[200px]"
-        />
-        <t-select
-          v-model="filter.provider"
-          :options="providerOptions"
-          placeholder="全部来源"
-          class="w-full sm:w-[120px]"
-          @change="handleSearch"
-        />
-        <t-select
-          v-model="filter.type"
-          :options="typeOptions"
-          placeholder="资源类型"
-          class="w-full sm:w-[120px]"
-          @change="handleTypeChange"
-        />
-        <t-select
-          v-model="filter.gameVersion"
-          :options="versionOptions"
-          placeholder="全部版本"
-          clearable
-          filterable
-          class="w-full sm:w-[140px]"
-          @change="handleSearch"
-        />
-        <t-select
-          v-if="loaderOptions.length > 0"
-          v-model="selectedLoader"
-          :options="loaderOptions"
-          placeholder="全部加载器"
-          clearable
-          class="w-full sm:w-[120px]"
-          @change="handleSearch"
-        />
+      <div class="flex flex-col gap-2.5 w-full sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:w-auto">
         <t-input
           v-model="filter.query"
           placeholder="搜索资源..."
           clearable
-          class="col-span-2 sm:col-span-1 sm:w-[200px]"
+          class="order-1 w-full sm:order-none sm:w-[200px]"
           @enter="handleSearch"
         >
           <template #suffixIcon>
             <search-icon style="cursor: pointer" @click="handleSearch" />
           </template>
         </t-input>
-        <t-button theme="primary" class="col-span-2 sm:col-span-1 sm:w-auto" @click="handleSearch">搜索</t-button>
+
+        <div
+          v-show="!isNarrow || filterPanelOpen"
+          class="order-3 grid grid-cols-2 gap-2.5 w-full sm:order-none sm:contents"
+        >
+          <node-switcher class="col-span-2 sm:col-span-1" @change="handleNodeChange" />
+          <t-select
+            v-if="filter.type === 0 || filter.type === 5"
+            v-model="selectedInstanceId"
+            :options="instanceStore.instanceList"
+            :keys="{ label: 'name', value: 'id' }"
+            placeholder="直装到目标实例 (可选)"
+            clearable
+            filterable
+            class="col-span-2 sm:col-span-1 sm:w-[200px]"
+          />
+          <t-select
+            v-model="filter.provider"
+            :options="providerOptions"
+            placeholder="全部来源"
+            class="w-full sm:w-[120px]"
+            @change="handleSearch"
+          />
+          <t-select
+            v-model="filter.type"
+            :options="typeOptions"
+            placeholder="资源类型"
+            class="w-full sm:w-[120px]"
+            @change="handleTypeChange"
+          />
+          <t-select
+            v-model="filter.gameVersion"
+            :options="versionOptions"
+            placeholder="全部版本"
+            clearable
+            filterable
+            class="w-full sm:w-[140px]"
+            @change="handleSearch"
+          />
+          <t-select
+            v-if="loaderOptions.length > 0"
+            v-model="selectedLoader"
+            :options="loaderOptions"
+            placeholder="全部加载器"
+            clearable
+            class="w-full sm:w-[120px]"
+            @change="handleSearch"
+          />
+        </div>
+
+        <div class="order-2 grid grid-cols-2 gap-2.5 w-full sm:order-none sm:contents">
+          <t-button theme="primary" class="w-full sm:w-auto" @click="handleSearch">搜索</t-button>
+          <t-button v-if="isNarrow" variant="outline" class="w-full" @click="filterPanelOpen = !filterPanelOpen">
+            <template #icon><filter-icon /></template>
+            筛选{{ activeFilterCount ? ` (${activeFilterCount})` : '' }}
+          </t-button>
+        </div>
       </div>
     </div>
 

@@ -95,7 +95,14 @@ body:has(.@{starter-prefix}-header-layout) .t-notification-list__show[style*='to
 
   @media (max-width: 768px) {
     &-content-layout {
-      padding: var(--td-comp-paddingTB-s) var(--td-comp-paddingLR-s);
+      // 底部留出 iPhone 手势条/圆角安全区，最后一张卡片不再被遮住
+      padding: var(--td-comp-paddingTB-s) var(--td-comp-paddingLR-s)
+        calc(var(--td-comp-paddingTB-s) + env(safe-area-inset-bottom, 0px) + 4px);
+    }
+
+    &-layout {
+      // 移动端禁用横向回弹，避免整页跟着手指左右晃
+      overscroll-behavior-x: none;
     }
   }
 
