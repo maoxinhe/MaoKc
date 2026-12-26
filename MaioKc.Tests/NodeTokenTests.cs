@@ -29,7 +29,8 @@ public class NodeTokenTests
             IConfigBase.MasterNodes = masters;
             masters.AddOrUpdateMaster(new MasterNodeInfo { MasterId = "legacy-repair-test", CommsKey = "legacy-comms-proof" });
             var controller = new MaioKc.Daemon.Controllers.NodesControllers.SlaveNodeController(
-                NullLogger<MaioKc.Daemon.Controllers.NodesControllers.SlaveNodeController>.Instance);
+                NullLogger<MaioKc.Daemon.Controllers.NodesControllers.SlaveNodeController>.Instance,
+                new NodeIdentityStore());
             var update = new UpdateLinkRequest { NodeId = "preserved-node", CommsKey = "legacy-comms-proof", MasterUrl = "http://master.test" };
             Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(controller.UpdateLink(update));
             Assert.NotNull(masters.GetMasterById("preserved-node"));

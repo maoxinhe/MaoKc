@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using MaioKc.Daemon.Controllers.NodesControllers;
+using MaioKc.Daemon.Services.NodeServices;
 using MaioKc.Daemon.Utils;
 using MaioKc.SDK.Models;
 using MaioKc.SDK.Models.Node;
@@ -25,7 +26,7 @@ public class NodeLinkErrorsTests
     {
         var context = new DefaultHttpContext();
         context.Request.Scheme = scheme;
-        var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance)
+        var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance, new NodeIdentityStore())
         {
             ControllerContext = new ControllerContext { HttpContext = context }
         };
@@ -38,9 +39,9 @@ public class NodeLinkErrorsTests
     [Theory]
     [InlineData(404, "not found", "HTTP 404")]
     [InlineData(502, "<html>Bad Gateway</html>", "HTTP 502")]
-    [InlineData(200, "<html>Another service</html>", "未收到有效的 MaioKc 接口响应")]
-    [InlineData(200, "{", "未收到有效的 MaioKc 接口响应")]
-    [InlineData(200, "{\"code\":999999999999999999999999}", "未收到有效的 MaioKc 接口响应")]
+    [InlineData(200, "<html>Another service</html>", "未收到有效的 猫慧云 接口响应")]
+    [InlineData(200, "{", "未收到有效的 猫慧云 接口响应")]
+    [InlineData(200, "{\"code\":999999999999999999999999}", "未收到有效的 猫慧云 接口响应")]
     [InlineData(401, "{\"code\":401,\"message\":\"子节点 LinkKey 错误\"}", "HTTP 401）：子节点 LinkKey 错误")]
     [InlineData(200, "{\"code\":400,\"message\":\"当前并非子节点模式，拒绝链接请求\"}", "当前并非子节点模式")]
     public void LinkResponse_PreservesActualCause_InsteadOfReportingProtocolMismatch(int status, string content, string expected)
@@ -78,7 +79,7 @@ public class NodeLinkErrorsTests
     [InlineData(200, "{\"code\":200,\"data\":{\"protocolVersion\":1,\"pairingId\":\"0123456789abcdef0123456789abcdef\"}}", null)]
     [InlineData(200, "{\"code\":200,\"data\":{\"protocolVersion\":1}}", "未确认本次配对")]
     [InlineData(200, "{\"code\":200,\"data\":{\"protocolVersion\":1,\"pairingId\":\"another-pairing\"}}", "未确认本次配对")]
-    [InlineData(200, "<html>Wrong port</html>", "响应不是有效的 MaioKc 接口数据")]
+    [InlineData(200, "<html>Wrong port</html>", "响应不是有效的 猫慧云 接口数据")]
     [InlineData(404, "not found", "HTTP 404")]
     public async Task ReverseProbe_RequiresConfirmationFromCurrentMaster(int status, string content, string? expected)
     {
@@ -111,7 +112,7 @@ public class NodeLinkErrorsTests
     [Fact]
     public void Protocol_OnlyConfirmsCurrentlyActivePairing_AndKeepsOrdinaryResponseCompatible()
     {
-        var controller = new SlaveNodeController(NullLogger<SlaveNodeController>.Instance);
+        var controller = new SlaveNodeController(NullLogger<SlaveNodeController>.Instance, new NodeIdentityStore());
         Assert.IsType<OkObjectResult>(controller.Protocol());
         Assert.IsType<BadRequestObjectResult>(controller.Protocol("unknown"));
         var field = typeof(MasterNodeController).GetField("_activePairingId", BindingFlags.Static | BindingFlags.NonPublic)!;
@@ -129,7 +130,7 @@ public class NodeLinkErrorsTests
 
     private static string? ReadResponse(HttpService.HttpResponse response)
     {
-        var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance);
+        var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance, new NodeIdentityStore());
         return (string?)typeof(MasterNodeController).GetMethod("ReadLinkResponse", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(controller, [response, "请求子节点配对", null]);
     }

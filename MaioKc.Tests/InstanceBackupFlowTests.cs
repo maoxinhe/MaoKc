@@ -366,7 +366,7 @@ public class InstanceBackupFlowTests : IDisposable
         var console = new InstanceConsoleService(hub, events);
         var tasks = new BackgroundTaskManager(NullLogger<BackgroundTaskManager>.Instance, new CreationTaskTracker());
         var lifecycle = new InstanceLifecycleService(NullLogger<InstanceLifecycleService>.Instance, hub,
-            new TestLifetime(), null!, events, state, console, null!, null!, commands);
+            new TestLifetime(), events, state, console, null!, null!, commands);
         return (new InstanceBackupOperations(state, tasks, console, commands, events,
             NullLogger<InstanceBackupOperations>.Instance), tasks, state, lifecycle, commands);
     }

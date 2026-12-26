@@ -517,10 +517,9 @@ public class AppInfoController : ControllerBase
                                             | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
                                             | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
 
-            if (_lifecycleService.HasRunningServers() && autoRestart)
+            if (autoRestart)
             {
-                await SendUpdateProgressAsync(100, "—", "preparing", "正在关闭运行中的实例...");
-                _lifecycleService.StopAllServers();
+                await StopInstancesForUpdateAsync(100);
             }
 
             await SendUpdateProgressAsync(100, "—", "restarting", "更新已就绪，正在重启守护进程...");
@@ -649,11 +648,7 @@ public class AppInfoController : ControllerBase
 
             if (autoRestart)
             {
-                if (_lifecycleService.HasRunningServers())
-                {
-                    await SendUpdateProgressAsync(100, "0 KB/s", "preparing", "正在关闭运行中的实例...");
-                    _lifecycleService.StopAllServers();
-                }
+                await StopInstancesForUpdateAsync(100);
 
                 await SendUpdateProgressAsync(100, "0 KB/s", "preparing", "准备重启守护进程...");
                 await StartUpdateScriptAndExitAsync(newFileTempName, isWindows);
@@ -716,11 +711,7 @@ public class AppInfoController : ControllerBase
             "brew upgrade mslteam/tap/maiokc-daemon",
             upgradeResult);
 
-        if (_lifecycleService.HasRunningServers())
-        {
-            await SendUpdateProgressAsync(90, "0 KB/s", "preparing", "正在关闭运行中的实例...");
-            _lifecycleService.StopAllServers();
-        }
+        await StopInstancesForUpdateAsync(90);
 
         await SendUpdateProgressAsync(100, "0 KB/s", "restarting", "Homebrew 更新完成，正在重启服务...");
         await Task.Delay(1000);
@@ -1015,6 +1006,18 @@ rm -- ""$0""
         Thread.Sleep(500);
         _appLifetime.StopApplication();
     }
+
+    internal Task StopInstancesForUpdateAsync(double progress) =>
+        _lifecycleService.StopAllServersAsync(ids =>
+        {
+            var instances = ids.Select(id =>
+            {
+                var name = IConfigBase.ServerList.GetServer(id)?.Name;
+                return string.IsNullOrWhiteSpace(name) ? $"#{id}" : $"{name} (#{id})";
+            });
+            return SendUpdateProgressAsync(progress, "0 KB/s", "preparing",
+                $"正在关闭 {ids.Count} 个实例（{string.Join("、", instances)}）");
+        });
 
     private async Task SendUpdateProgressAsync(double progress, object speed, string stage, string message)
     {

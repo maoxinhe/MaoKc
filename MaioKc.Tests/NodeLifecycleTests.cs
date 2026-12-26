@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using MaioKc.Daemon.Controllers.NodesControllers;
+using MaioKc.Daemon.Services.NodeServices;
 using MaioKc.Daemon.Services;
 using MaioKc.Daemon.Services.InstanceServices;
 using MaioKc.Daemon.Utils;
@@ -22,10 +23,12 @@ public class NodeLifecycleTests
         try
         {
             var request = new AcceptLinkRequest { MasterId = "pairing-test", PairingId = Guid.NewGuid().ToString("N"), MasterUrl = "http://master.test" };
-            var first = config.AcceptPairing(request);
-            Assert.Equal(first.NodeId, config.AcceptPairing(request).NodeId);
+            // 节点身份改为 IP:Port 后由调用方传入；同一 PairingId 重试必须复用同一条记录。
+            var first = config.AcceptPairing(request, "127.0.0.1:3888");
+            Assert.Equal(first.NodeId, config.AcceptPairing(request, "127.0.0.1:3888").NodeId);
+            Assert.Equal(first.CommsKey, config.AcceptPairing(request, "127.0.0.1:3888").CommsKey);
             request.PairingId = Guid.NewGuid().ToString("N");
-            var next = config.AcceptPairing(request);
+            var next = config.AcceptPairing(request, "127.0.0.1:3889");
             Assert.NotEqual(first.NodeId, next.NodeId);
             Assert.NotEqual(first.CommsKey, next.CommsKey);
             Assert.False(config.RemoveRelationship(first.NodeId, first.CommsKey));
@@ -48,7 +51,7 @@ public class NodeLifecycleTests
             IConfigBase.NodeList = config;
             var node = new SlaveNodeConfig { NodeId = "unlink-test", CommsKey = "old-proof" };
             config.AddOrUpdateNode(node);
-            var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance);
+            var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance, new NodeIdentityStore());
             Assert.IsType<ConflictObjectResult>(controller.UnlinkNode(node.NodeId, true));
             Assert.IsType<OkObjectResult>(controller.UnlinkNode(node.NodeId));
             Assert.False(config.UpdateActiveNode(node));
@@ -81,7 +84,7 @@ public class NodeLifecycleTests
             };
             config.AddOrUpdateNode(node);
             IConfigBase.NodeList = config;
-            var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance);
+            var controller = new MasterNodeController(NullLogger<MasterNodeController>.Instance, new NodeIdentityStore());
 
             // Empty nodeId -> BadRequest
             Assert.IsType<BadRequestResult>(await controller.GetPublicNodeTarget(""));

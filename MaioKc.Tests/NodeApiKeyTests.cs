@@ -46,7 +46,7 @@ public sealed class NodeApiKeyTests : IDisposable
     }
 
     private static MasterNodeController Controller(ClaimsPrincipal? principal = null) =>
-        new(NullLogger<MasterNodeController>.Instance)
+        new(NullLogger<MasterNodeController>.Instance, new NodeIdentityStore())
         { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = principal ?? new ClaimsPrincipal() } } };
 
     private static async Task<DefaultHttpContext> Authenticate(string key, string path = "/api/node/session", string? token = null, bool query = false)
