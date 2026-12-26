@@ -2240,8 +2240,8 @@ const goToHome = () => {
       v-model:visible="showMetadataDialog"
       header="检测到实例配置元数据"
       width="400px"
-      @confirm="applyMetadata"
-      @cancel="showMetadataDialog = false"
+      :on-confirm="applyMetadata"
+      :on-cancel="() => (showMetadataDialog = false)"
     >
       <p class="text-sm text-[var(--td-text-color-secondary)]">该整合包包含原本的服务端配置参数 (例如内存、Java版本和启动参数)。是否要自动应用这些配置？</p>
     </t-dialog>

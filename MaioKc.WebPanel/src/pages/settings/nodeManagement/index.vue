@@ -643,8 +643,13 @@ onUnmounted(async () => {
     </div>
 
     <!-- 链接/编辑 节点弹窗 -->
-    <t-dialog v-model:visible="linkVisible" :header="isEdit ? '编辑节点' : '链接新节点'" @confirm="handleLink">
-      <t-form :data="linkForm">
+    <t-dialog
+      v-model:visible="linkVisible"
+      class="maiokc-node-dialog"
+      :header="isEdit ? '编辑节点' : '链接新节点'"
+      :on-confirm="handleLink"
+    >
+      <t-form :data="linkForm" label-align="top" label-width="auto">
         <t-form-item label="节点名称" name="nodeName">
           <t-input v-model="linkForm.nodeName" placeholder="请输入节点名称" />
         </t-form-item>
@@ -657,11 +662,15 @@ onUnmounted(async () => {
         </t-form-item>
 
         <div
-          class="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-[var(--td-text-color-secondary)] py-1"
+          class="mt-2 mb-3 flex items-start gap-2 cursor-pointer select-none border-t border-dashed border-[var(--td-component-border)] pt-3 pb-1 text-xs leading-5 font-medium text-[var(--td-text-color-secondary)]"
           @click="showAdvanced = !showAdvanced"
         >
-          <chevron-down-icon class="transition-transform" :class="showAdvanced ? 'rotate-180' : ''" size="16px" />
-          高级选项（直连地址、配对密钥、Logo、主节点地址、标签）
+          <chevron-down-icon
+            class="mt-0.5 shrink-0 transition-transform"
+            :class="showAdvanced ? 'rotate-180' : ''"
+            size="16px"
+          />
+          <span class="min-w-0 break-words">高级选项（直连地址、配对密钥、Logo、主节点地址、标签）</span>
         </div>
 
         <template v-if="showAdvanced">
