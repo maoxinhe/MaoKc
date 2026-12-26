@@ -3,13 +3,26 @@ import { Tag as TTag, Icon as TIcon, Tooltip as TTooltip } from 'tdesign-vue-nex
 import { useUserStore } from '@/store';
 import pkg from '@/../package.json';
 import { useInstanceListStore } from '@/store/modules/instance';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { getPageNodeId } from '@/utils/nodeTarget';
 import { getDaemonStatusInfo } from '@/api/update';
 import { changeUrl } from '@/router';
 const userStore = useUserStore();
 const instanceListStore = useInstanceListStore();
 const targetNodeId = getPageNodeId();
+
+// 版本号只比较主版本段，忽略 -release-<commit> 之类的后缀，避免误报“请更新”
+const baseVersion = (v?: string) => {
+  const core = (v || '').toString().trim().replace(/^v/i, '').split(/[-+]/)[0];
+  const nums = core.match(/\d+/g);
+  return nums ? nums.slice(0, 3).join('.') : core;
+};
+const versionMatched = computed(() => {
+  const panel = baseVersion(pkg.version);
+  const target = baseVersion(nodeInfo.value?.targetFrontendVersion?.panel as string);
+  if (!target) return true;
+  return panel === target || panel.startsWith(target + '.') || target.startsWith(panel + '.');
+});
 const nodeInfo = ref(userStore.userInfo);
 const loading = ref(true);
 const loadError = ref('');
@@ -157,10 +170,10 @@ onMounted(async () => {
         </span>
         <span class="flex justify-end pl-2">
           <t-tag
-            :theme="pkg.version.startsWith(nodeInfo.targetFrontendVersion.panel) ? 'success' : 'danger'"
+            :theme="versionMatched ? 'success' : 'danger'"
             shape="round"
           >
-            {{ pkg.version.startsWith(nodeInfo.targetFrontendVersion.panel) ? '正确匹配' : '请更新' }}
+            {{ versionMatched ? '正确匹配' : '请更新' }}
           </t-tag>
         </span>
       </div>

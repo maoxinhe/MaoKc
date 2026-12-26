@@ -73,9 +73,14 @@ namespace MaioKc.Daemon.Middleware
             string token = extractedToken.ToString();
             if (path.StartsWithSegments("/api/hubs"))
             {
+                // SignalR 在浏览器端无法自定义请求头：依次尝试 Bearer、标准 access_token、以及前端沿用的 x-user-token 查询参数
                 var bearer = context.Request.Headers.Authorization.ToString();
-                if (bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) token = bearer[7..];
-                else if (context.Request.Query.TryGetValue("access_token", out var accessToken)) token = accessToken.ToString();
+                if (bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    token = bearer[7..];
+                else if (context.Request.Query.TryGetValue("access_token", out var accessToken))
+                    token = accessToken.ToString();
+                else if (context.Request.Query.TryGetValue(TokenHeaderName, out var queryToken))
+                    token = queryToken.ToString();
             }
 
             if (!string.IsNullOrEmpty(token))

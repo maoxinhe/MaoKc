@@ -98,6 +98,7 @@ public class AdminUpdateUserRequest
 {
     public bool ResetTotp { get; set; }
     public string? Name { get; set; }
+    public string? Username { get; set; } // 为空不改
     public string? Avatar { get; set; }
     public string? Password { get; set; } // 为空不改
     public string? Role { get; set; } // 为空不改

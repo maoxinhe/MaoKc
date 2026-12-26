@@ -56,6 +56,9 @@ const enableCustomTheme = computed(() => settingStore.enableCustomTheme);
 
 const mainLayoutCls = computed(() => [{ 't-layout--with-sider': settingStore.showSidebar }]);
 
+// 顶栏固定时会脱离文档流，内容需要让出高度，否则首屏卡片会被压在顶栏下面
+const headerIsFixed = computed(() => settingStore.showHeader && settingStore.isHeaderFixed);
+
 onMounted(() => {
   webpanelStore.fetchSettings();
   // 进入主界面后再加载品牌字体分片，登录页保持系统字体、首屏零字体下载
@@ -89,7 +92,7 @@ watch(
         <t-aside><layout-side-nav /></t-aside>
         <t-layout>
           <t-header><layout-header /></t-header>
-          <t-content><layout-content /></t-content>
+          <t-content :class="{ 'header-offset': headerIsFixed }"><layout-content /></t-content>
         </t-layout>
       </t-layout>
     </template>
@@ -97,7 +100,7 @@ watch(
     <template v-else>
       <t-layout key="no-side">
         <t-header><layout-header /> </t-header>
-        <t-layout :class="mainLayoutCls">
+        <t-layout :class="[mainLayoutCls, { 'header-offset': headerIsFixed }]">
           <layout-side-nav />
           <layout-content />
         </t-layout>
@@ -117,6 +120,16 @@ watch(
 </template>
 
 <style lang="less" scoped>
+.header-offset {
+  padding-top: var(--td-comp-size-xxxl);
+}
+
+@media (max-width: 480px) {
+  .header-offset {
+    padding-top: 56px;
+  }
+}
+
 .global-layout-bg {
   width: 100%;
   min-height: 100vh;

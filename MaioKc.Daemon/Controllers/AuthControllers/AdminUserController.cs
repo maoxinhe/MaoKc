@@ -110,6 +110,23 @@ public class AdminUserController : ControllerBase
 
         bool requireTokenVersionBump = false;
 
+        if (!string.IsNullOrWhiteSpace(request.Username) && request.Username != user.Username)
+        {
+            var newName = request.Username.Trim();
+            if (newName.Length < 2 || newName.Length > 32)
+                return BadRequest(new ApiResponse<object> { Code = 400, Message = "用户名长度必须在 2-32 位之间" });
+            if (!newName.All(ch => char.IsLetterOrDigit(ch) || ch == '_' || ch == '-' || ch == '.'))
+                return BadRequest(new ApiResponse<object> { Code = 400, Message = "用户名只能包含字母、数字、下划线、短横线或点" });
+            var exists = IConfigBase.UserList.GetAllUsers()
+                .Any(u => !string.Equals(u.Id, user.Id, StringComparison.OrdinalIgnoreCase)
+                          && string.Equals(u.Username, newName, StringComparison.OrdinalIgnoreCase));
+            if (exists)
+                return BadRequest(new ApiResponse<object> { Code = 400, Message = "该用户名已被占用" });
+
+            user.Username = newName;
+            requireTokenVersionBump = true;
+        }
+
         if (request.Name != null) user.Name = request.Name;
         if (request.Avatar != null) user.Avatar = request.Avatar;
         

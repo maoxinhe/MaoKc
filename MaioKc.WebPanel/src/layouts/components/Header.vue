@@ -313,6 +313,10 @@ const handleAvatarClick = () => {
     top: 0;
     z-index: 1001;
     width: 100%;
+    // 固定顶栏加一层半透明毛玻璃底，避免与滚动上来的内容文字叠在一起看不清
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--td-bg-color-page) 82%, transparent) !important;
 
     &-side {
       left: 232px;
