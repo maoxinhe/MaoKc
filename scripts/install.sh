@@ -5,13 +5,17 @@
 # 目标：把「下载两个 tar.gz -> 手动解压 -> chmod -> 装 .NET -> 配 systemd」这一
 #       整套流程压缩成一条命令。服务器常驻场景只需 Daemon，不需要 Desktop 壳。
 #
-# 一条命令安装（脚本 + .NET + Daemon + 服务全部搞定）：
+# 一条命令安装（国内首选，CNB 源，脚本 + .NET + Daemon + 服务全部搞定）：
+#   curl -fsSL https://cnb.cool/maio.ke/panel/-/git/raw/dev/scripts/install.sh | sudo bash -s -- --mirror cnb
+#
+# 海外 / GitHub 源：
 #   curl -fsSL https://raw.githubusercontent.com/maoxinhe/MaoKc/dev/scripts/install.sh | sudo bash
 #
 # 其他用法：
 #   sudo bash install.sh                    # 安装（默认 latest 版本，端口 3888）
 #   sudo bash install.sh --port 9000        # 指定端口
-#   sudo bash install.sh --version v1.8.4   # 指定版本
+#   sudo bash install.sh --mirror cnb --port 9000
+#   sudo bash install.sh --version v1.8.17  # 指定版本
 #   sudo bash install.sh update             # 升级（保留 DaemonData）
 #   sudo bash install.sh uninstall          # 卸载（默认保留数据）
 #   sudo bash install.sh status|logs|start|stop|restart
@@ -58,7 +62,7 @@ CNB_REPO="maio.ke/panel"
 # 注意：release 下载必须用 cnb.cool 域名（匿名 GET 可用）；api.cnb.cool 域名匿名会 401
 CNB_RELEASE_DL="https://cnb.cool/${CNB_REPO}/-/releases/download"
 CNB_RAW_BASE="https://cnb.cool/${CNB_REPO}/-/git/raw/dev/scripts"
-MIRROR="${MIRROR:-github}"        # github（默认）| cnb
+MIRROR="${MIRROR:-cnb}"           # cnb（默认，国内镜像 maio.ke/panel）| github
 CNB_VERSION_FILE="https://cnb.cool/${CNB_REPO}/-/git/raw/dev/Version.props"
 
 # 脚本所在目录（用于定位随脚本分发的离线 .NET 运行时包）
