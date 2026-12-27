@@ -14,7 +14,7 @@ import { getSettings, updateSettings } from '@/api/settings';
 import type { SettingsModel } from '@/api/model/settings';
 import { copyText } from '@/utils/clipboard';
 import { isInternalNetwork, generateRandomString } from '@/utils/tools';
-import { exportLogsZip } from '@/api/logs';
+import { exportLogsZip, shareLogs } from '@/api/logs';
 
 const loading = ref(false);
 const submitLoading = ref(false);
@@ -132,6 +132,22 @@ const handleExportLogs = async () => {
   }
 };
 
+const sharingLogs = ref(false);
+const handleShareLogs = async () => {
+  sharingLogs.value = true;
+  try {
+    const res: any = await shareLogs({ source: 'maiokc-webpanel' });
+    const data = res?.data ?? res;
+    if (!data?.url) throw new Error('日志平台未返回分享地址');
+    await copyText(data.url, true, '日志已上传，分享链接已复制到剪贴板');
+    MessagePlugin.success(`已上传到猫慧云 Log 平台：${data.url}`);
+  } catch (e: any) {
+    MessagePlugin.error(e.message || '上传日志失败');
+  } finally {
+    sharingLogs.value = false;
+  }
+};
+
 defineExpose({ initData });
 
 </script>
@@ -208,18 +224,29 @@ defineExpose({ initData });
           <t-form-item label="导出日志">
             <template #help>
               <span class="text-[11px] font-medium text-[var(--td-text-color-secondary)] mt-1 inline-block"
-                >打包下载本地守护进程日志（ZIP），本地部署不做联网日志上报。</span
+                >打包下载本地守护进程日志（ZIP）；也可以一键分享到猫慧云 Log 平台，生成 7 天有效的在线链接。</span
               >
             </template>
-            <t-button
-              theme="default"
-              :loading="exportingLogs"
-              class="!bg-zinc-50 dark:!bg-zinc-800/50 hover:!bg-zinc-100 dark:hover:!bg-zinc-800 !border-zinc-200/80 dark:!border-zinc-700/80 !text-zinc-700 dark:!text-zinc-300"
-              @click="handleExportLogs"
-            >
-              <template #icon><download-icon class="opacity-70" /></template>
-              导出日志压缩包
-            </t-button>
+            <t-space break-line>
+              <t-button
+                theme="default"
+                :loading="exportingLogs"
+                class="!bg-zinc-50 dark:!bg-zinc-800/50 hover:!bg-zinc-100 dark:hover:!bg-zinc-800 !border-zinc-200/80 dark:!border-zinc-700/80 !text-zinc-700 dark:!text-zinc-300"
+                @click="handleExportLogs"
+              >
+                <template #icon><download-icon class="opacity-70" /></template>
+                导出日志压缩包
+              </t-button>
+              <t-button
+                theme="default"
+                :loading="sharingLogs"
+                class="!bg-zinc-50 dark:!bg-zinc-800/50 hover:!bg-zinc-100 dark:hover:!bg-zinc-800 !border-zinc-200/80 dark:!border-zinc-700/80 !text-zinc-700 dark:!text-zinc-300"
+                @click="handleShareLogs"
+              >
+                <template #icon><link-icon class="opacity-70" /></template>
+                分享到 Log 平台
+              </t-button>
+            </t-space>
           </t-form-item>
 
           <t-form-item label="安装镜像源">

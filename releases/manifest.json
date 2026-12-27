@@ -1,24 +1,24 @@
 {
   "daemon": {
-    "version": "1.8.17",
-    "publishedAt": "2026-12-27T14:50:00+08:00",
-    "releaseNotes": "1.8.17 更新\n\n【守护进程/实例生命周期】\n· 移植上游 5cb77a93：停止实例时优先执行实例自身配置的停止命令，超时后再强制结束进程\n· 更新流程改为按实例逐个优雅停止，避免更新期间直接把业务进程 kill 掉导致存档损坏\n· 新增 StopAllServersAsync / StopProcessForDaemonAsync / TryStopProcessGracefully 等能力，补齐实例生命周期单元测试\n\n【自更新源】\n· 自更新清单改由 CNB 仓库直出（releases/manifest.json），工件走 CNB Release 直链，境内拉取不再依赖自有 VPS\n· 仍支持环境变量 MAIOKC_UPDATE_BASE 覆盖更新源，国内网络异常可切回自建源\n\n【网页控制台】\n· 移动端节点弹窗重排（标题吸顶、标签上对齐、高级选项分隔），修复 dialog 确认按钮\n· 分页当前页实心块可读性、共 N 条不截断、用户卡片按钮不换行\n· 在线资源接口直连上游 api.mslmc.cn，错误提示去重与友好化\n· 默认主题色改为 #facae8，浅色品牌色自动压暗保证文字可读；修复字体图标丢失与窄屏文字竖排",
+    "version": "1.8.18",
+    "publishedAt": "2026-12-27T16:00:00+08:00",
+    "releaseNotes": "1.8.18 更新\n\n【新增：猫慧云 Log 平台对接】\n· 实例控制台的「AI 错误日志分析」新增「分享日志链接」：一键把 latest.log 上传到 log.camzy.tech，直接拿到 7 天有效的公开链接，发给任何人都能打开\n· 系统设置 →「导出日志」新增「分享到 Log 平台」：把守护进程本地日志上传并自动复制链接，不用再导 ZIP 手动发\n· 后端新增 POST /api/logs/share：支持 files / content 两种入参，自动补 source（maiokc/版本号）与 metadata，按平台配额校验（200 文件 / 20 MiB），失败时区分「连不上平台」与「平台拒绝」\n· 上传走平台公开接口，无需登录、无需密钥；删除令牌随响应返回给管理端\n\n【升级说明】\n· 更新源仍为 CNB（releases/manifest.json），从 1.8.16 / 1.8.17 可直接在线更新\n· 环境变量 MAIOKC_LOG_API 可覆盖日志平台地址，默认 https://log.camzy.tech",
     "artifacts": {
       "linux-x64": {
-        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-x64.tar.gz",
-        "sha256": "1665723460b9339ca74359249eb2567cfd7a618f38b4830c4972298d4ce54b5e"
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.18/MaioKc-Daemon_v1.8.18_linux-x64.tar.gz",
+        "sha256": "06835b2e91bf0330f6cfe9bb415b4d5b4015aa7f909ea6fb7109199563de9897"
       },
       "linux-arm64": {
-        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-arm64.tar.gz",
-        "sha256": "1eebc9a561dce2079e06921efd6a3b2ec410d827194b2cb5d7014988a50e718e"
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.18/MaioKc-Daemon_v1.8.18_linux-arm64.tar.gz",
+        "sha256": "0a105bae78ce926767b3db67d87ac0d6991737b6436db0d1050700f303015a85"
       },
       "linux-musl-x64": {
-        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-musl-x64.tar.gz",
-        "sha256": "0100b9b3f259028643edee7c4df4bffd00bd8861965b71e32ec42142e8221145"
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.18/MaioKc-Daemon_v1.8.18_linux-musl-x64.tar.gz",
+        "sha256": "e34b55c90286fd4bf4130d7f70e002677768439ace898910c768ce290e56df4d"
       },
       "linux-musl-arm64": {
-        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-musl-arm64.tar.gz",
-        "sha256": "1b3475d17eacf03569dc03ae4afb7116f270504f1c15675975710222b194bc00"
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.18/MaioKc-Daemon_v1.8.18_linux-musl-arm64.tar.gz",
+        "sha256": "5d42146f6b6eb759eaacd887ad73717345dea4bb6f51536ab6f3f6166dd5d34a"
       }
     }
   }

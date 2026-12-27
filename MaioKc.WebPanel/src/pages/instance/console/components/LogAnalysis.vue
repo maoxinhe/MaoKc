@@ -8,10 +8,12 @@ import {
   FileIcon,
   TimeIcon,
   CopyFilledIcon,
+  LinkIcon,
 } from 'tdesign-icons-vue-next';
 import { MessagePlugin } from 'tdesign-vue-next';
 import { getInstanceInfo } from '@/api/instance';
 import { getFileContent, getPluginsOrModsList } from '@/api/files';
+import { shareLogs, type LogShareResult } from '@/api/logs';
 import { getAIServiceModelsList, getAIServiceUsage, postAIAnalysis } from '@/api/msl-user/aiLogAnalysis';
 import { MdPreview, type Themes } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
@@ -179,6 +181,39 @@ async function handleCopy() {
   await copyText(finalText,true,'完整内容已经复制到剪贴板，您可以前往其他的AI粘贴寻求解决方案！');
 }
 
+// 分享到猫慧云 Log 平台
+const sharing = ref(false);
+const shareVisible = ref(false);
+const shareResult = ref<LogShareResult | null>(null);
+
+async function handleShare() {
+  if (!formData.logContent) {
+    MessagePlugin.warning('没有可分享的日志内容');
+    return;
+  }
+  sharing.value = true;
+  try {
+    const res: any = await shareLogs({
+      content: formData.logContent,
+      source: 'maiokc-webpanel',
+      metadata: [{ key: 'version', value: formData.coreVersion || '未知', label: '服务端核心' }],
+    });
+    const data: LogShareResult = res?.data ?? res;
+    shareResult.value = data;
+    shareVisible.value = true;
+    MessagePlugin.success(data?.deduplicated ? '平台已有相同日志，已返回原分享地址' : '日志已上传到猫慧云 Log 平台');
+  } catch (e: any) {
+    MessagePlugin.error(e.message || '上传日志失败');
+  } finally {
+    sharing.value = false;
+  }
+}
+
+async function handleCopyShareLink() {
+  if (!shareResult.value?.url) return;
+  await copyText(shareResult.value.url, true, '分享链接已复制到剪贴板');
+}
+
 // md暗黑模式逻辑
 const isDark = useDark();
 const mdTheme = ref(isDark.value ? 'dark' : 'light');
@@ -290,6 +325,16 @@ watch(isDark, () => {
               <template #icon><copy-filled-icon /></template> 复制内容
             </t-button>
             <t-button
+              :loading="sharing"
+              block
+              theme="default"
+              size="large"
+              class="!rounded-xl !h-12 !font-bold shadow-sm shrink-0 mt-2"
+              @click="handleShare"
+            >
+              <template #icon><link-icon /></template> 分享日志链接
+            </t-button>
+            <t-button
               :loading="analysing"
               block
               theme="primary"
@@ -337,6 +382,39 @@ watch(isDark, () => {
         </div>
       </div>
     </t-loading>
+  </t-dialog>
+
+  <t-dialog
+    v-model:visible="shareVisible"
+    header="日志分享链接"
+    width="520px"
+    :confirm-btn="{ content: '复制链接', theme: 'primary' }"
+    cancel-btn="关闭"
+    attach="body"
+    @confirm="handleCopyShareLink"
+  >
+    <div v-if="shareResult" class="flex flex-col gap-3">
+      <div class="text-[12px] text-[var(--td-text-color-secondary)]">
+        已上传到 {{ shareResult.platform || '猫慧云 Log 平台' }}，默认保留 7 天；把链接发给任何人即可直接查看。
+      </div>
+      <t-input :value="shareResult.url" readonly>
+        <template #prefix-icon><link-icon /></template>
+      </t-input>
+      <div class="flex flex-wrap items-center gap-2 text-[11px] text-[var(--td-text-color-secondary)]">
+        <t-tag size="small" variant="light" theme="primary" class="!rounded">日志 ID：{{ shareResult.id }}</t-tag>
+        <t-tag size="small" variant="light" class="!rounded">文件数：{{ shareResult.fileCount }}</t-tag>
+        <t-tag v-if="shareResult.deduplicated" size="small" variant="light" theme="warning" class="!rounded">
+          内容重复，已复用原日志
+        </t-tag>
+      </div>
+      <a
+        :href="shareResult.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-[12px] font-bold text-[var(--td-brand-color)] hover:underline"
+        >在新标签页打开 →</a
+      >
+    </div>
   </t-dialog>
 </template>
 

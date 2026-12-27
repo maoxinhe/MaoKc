@@ -1,8 +1,8 @@
 ﻿<Project>
     <PropertyGroup>
-        <DaemonBaseVersion>1.8.17</DaemonBaseVersion>
-        <DesktopBaseVersion>1.8.17</DesktopBaseVersion>
-        <PanelBaseVersion>1.8.17</PanelBaseVersion>
+        <DaemonBaseVersion>1.8.18</DaemonBaseVersion>
+        <DesktopBaseVersion>1.8.18</DesktopBaseVersion>
+        <PanelBaseVersion>1.8.18</PanelBaseVersion>
         
         <VersionSuffix>-release</VersionSuffix>
     </PropertyGroup>
