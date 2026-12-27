@@ -1,0 +1,25 @@
+{
+  "daemon": {
+    "version": "1.8.17",
+    "publishedAt": "2026-12-27T14:50:00+08:00",
+    "releaseNotes": "1.8.17 更新\n\n【守护进程/实例生命周期】\n· 移植上游 5cb77a93：停止实例时优先执行实例自身配置的停止命令，超时后再强制结束进程\n· 更新流程改为按实例逐个优雅停止，避免更新期间直接把业务进程 kill 掉导致存档损坏\n· 新增 StopAllServersAsync / StopProcessForDaemonAsync / TryStopProcessGracefully 等能力，补齐实例生命周期单元测试\n\n【自更新源】\n· 自更新清单改由 CNB 仓库直出（releases/manifest.json），工件走 CNB Release 直链，境内拉取不再依赖自有 VPS\n· 仍支持环境变量 MAIOKC_UPDATE_BASE 覆盖更新源，国内网络异常可切回自建源\n\n【网页控制台】\n· 移动端节点弹窗重排（标题吸顶、标签上对齐、高级选项分隔），修复 dialog 确认按钮\n· 分页当前页实心块可读性、共 N 条不截断、用户卡片按钮不换行\n· 在线资源接口直连上游 api.mslmc.cn，错误提示去重与友好化\n· 默认主题色改为 #facae8，浅色品牌色自动压暗保证文字可读；修复字体图标丢失与窄屏文字竖排",
+    "artifacts": {
+      "linux-x64": {
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-x64.tar.gz",
+        "sha256": "1665723460b9339ca74359249eb2567cfd7a618f38b4830c4972298d4ce54b5e"
+      },
+      "linux-arm64": {
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-arm64.tar.gz",
+        "sha256": "1eebc9a561dce2079e06921efd6a3b2ec410d827194b2cb5d7014988a50e718e"
+      },
+      "linux-musl-x64": {
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-musl-x64.tar.gz",
+        "sha256": "0100b9b3f259028643edee7c4df4bffd00bd8861965b71e32ec42142e8221145"
+      },
+      "linux-musl-arm64": {
+        "url": "https://cnb.cool/maio.ke/panel/-/releases/download/v1.8.17/MaioKc-Daemon_v1.8.17_linux-musl-arm64.tar.gz",
+        "sha256": "1b3475d17eacf03569dc03ae4afb7116f270504f1c15675975710222b194bc00"
+      }
+    }
+  }
+}

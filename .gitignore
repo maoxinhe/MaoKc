@@ -368,3 +368,7 @@ FodyWeavers.xsd
 /.apifox/
 /.local/
 /MKC.Tests/.local/
+
+# 自更新清单（随仓库直出，供 Daemon 拉取）
+!releases/
+!releases/manifest.json

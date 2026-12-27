@@ -220,8 +220,8 @@ public class AppInfoController : ControllerBase
         );
     }
 
-    // 云端自更新源基址：环境变量优先，缺省回退自有 VPS
-    private const string DefaultUpdateBase = "https://app.liminalily.com";
+    // 云端自更新源基址：环境变量优先，缺省回退 CNB 仓库（清单 releases/manifest.json，工件走 CNB Release 直链）
+    private const string DefaultUpdateBase = "https://cnb.cool/maio.ke/panel/-/git/raw/dev";
 
     private static string GetUpdateBase() =>
         Environment.GetEnvironmentVariable("MAIOKC_UPDATE_BASE")?.TrimEnd('/') ?? DefaultUpdateBase;
